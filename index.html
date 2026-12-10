@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경영캔버스 입력폼 (Business Model Canvas · 농장디자인)</title>
+<meta name="description" content="농장디자인 경영캔버스를 온라인으로 작성하고 docx·pdf로 저장하거나 강사에게 제출하는 입력폼 — ㈜스마트경영연구소">
+<meta property="og:title" content="경영캔버스 입력폼 (농장디자인)">
+<meta property="og:description" content="품목별 작성예시·우수사례, 산출근거 자동계산, 음성으로듣기, docx·pdf 저장, 온라인 제출">
+<meta property="og:type" content="website">
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--bg:#f5f7fb;--warn:#c62828;--ok:#2E7D32}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.55}
+  header.top{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .rainbow{height:6px;background:linear-gradient(90deg,#e11d48,#f59e0b,#eab308,#16a34a,#0891b2,#2563eb,#7c3aed,#db2777)}
+  .top-in{max-width:1200px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+  .brand{font-size:12.5px;color:#fff;font-weight:700;background:linear-gradient(135deg,#16a34a,#0891b2);border-radius:6px;padding:4px 9px}
+  .top h1{margin:0;font-size:21px;flex:1;background:linear-gradient(90deg,#16a34a,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .top h1 small{font-size:13px;color:var(--sub);-webkit-text-fill-color:var(--sub);font-weight:400;margin-left:6px}
+  .prog{font-size:13px;color:#374151;white-space:nowrap}.prog b{font-size:15px;color:#2563eb}
+  .saved{font-size:12px;color:#9ca3af}
+  .btn{border:0;border-radius:9px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .08s,filter .15s}
+  .btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+  .btn-reset{background:#fff;color:var(--warn);border:2px solid var(--warn)}
+  .btn-reset:hover{background:var(--warn);color:#fff}
+  main{max-width:1200px;margin:0 auto;padding:16px 18px}
+  /* ---- 품목 선택 패널 ---- */
+  .picker{background:linear-gradient(135deg,#fff7ed,#ecfeff 50%,#f5f3ff);border:2px solid #fde68a;border-radius:16px;padding:14px 16px;margin-bottom:14px}
+  .picker-title{font-weight:800;color:#b45309;margin-bottom:8px;font-size:16px}
+  .picker-grid{display:grid;grid-template-columns:repeat(3,1fr) 190px;gap:12px;align-items:end}
+  .pk label{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+  .pk .row{display:flex;gap:6px}
+  .pk input{flex:1;min-width:0}
+  .pk-main label{color:#15803d}.pk-sub label{color:#1d4ed8}.pk-oth label{color:#7e22ce}
+  .b-main{background:#16a34a;color:#fff}.b-sub{background:#2563eb;color:#fff}.b-oth{background:#9333ea;color:#fff}
+  .b-ex{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:17px;height:44px;width:100%}
+  .pk .btn{padding:8px 12px;font-size:14px;white-space:nowrap}
+  .picker-note{font-size:12.5px;color:#6b7280;margin-top:8px}
+  #infoBox{margin-top:12px;display:none}
+  .info{background:#fff;border-radius:12px;border-left:7px solid #16a34a;padding:12px 16px;margin-top:10px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .info h4{margin:0 0 6px;font-size:16.5px}
+  .info .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+  .info table{border-collapse:collapse;width:100%;font-size:14px}
+  .info td{padding:4px 6px;border-bottom:1px dashed #e5e7eb;vertical-align:top}
+  .info td:first-child{width:130px;font-weight:700;color:#374151;white-space:nowrap}
+  .info .cases li{margin-bottom:3px}
+  .info .links a{display:inline-block;margin:6px 6px 0 0;padding:4px 10px;border-radius:20px;font-size:13px;text-decoration:none;color:#fff;font-weight:700}
+  .info .warnline{font-size:12.5px;color:#92400e;background:#fffbeb;border-radius:6px;padding:5px 8px;margin-top:6px}
+  #exBanner{display:none;background:#fef3c7;border:2px dashed #f59e0b;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+  .guide{background:#fff;border:1px dashed #a5b4fc;border-radius:10px;padding:10px 14px;font-size:14px;color:#444;margin-bottom:14px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label.f{display:block;font-weight:700;font-size:14px;margin-bottom:4px;color:#333}
+  label.f .req{color:var(--warn);margin-left:2px}
+  .hint{font-weight:400;color:#9ca3af;font-size:12px;margin-left:4px}
+  input[type=text],input[type=tel],input[type=email],input[type=date],textarea,select{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:15px;font-family:inherit;background:#fff;transition:border .15s,box-shadow .15s}
+  textarea{resize:vertical;min-height:44px;overflow:hidden}
+  ::placeholder{color:#b8bec9;opacity:1;font-style:italic}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--c,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+  .band{margin:24px 0 12px;display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 14px;color:#fff;background:var(--c)}
+  .band span.no{background:#fff;color:var(--c);font-weight:800;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+  .band h2{margin:0;font-size:20px}
+  .band .en{font-size:13px;opacity:.85;margin-left:auto}
+  .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .block{background:#fff;border:1px solid #e5e7eb;border-top:6px solid var(--c);border-radius:14px;padding:13px 15px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .block.wide{grid-column:1/-1}
+  .block h3{margin:0 0 10px;font-size:17px;color:var(--c)}
+  .block h3:before{content:"❖ "}
+  .block h3 .sub{font-size:12.5px;color:#9ca3af;font-weight:400}
+  .grp{margin:10px 0 6px;font-weight:700;color:#fff;font-size:13.5px;background:var(--c);display:inline-block;padding:2px 10px;border-radius:20px;opacity:.9}
+  .item{margin-bottom:9px}
+  .item.inline{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:start}
+  .item.inline label.f{margin:8px 0 0;font-size:13.5px}
+  .block.wide .item.inline{grid-template-columns:200px 1fr}
+  .num-row{display:flex;align-items:center;gap:6px}
+  .num-row input{text-align:right}.num-row .u{color:#666;font-size:14px;white-space:nowrap}
+  .sum{margin:4px 0 10px;padding:8px 10px;background:#eef2ff;border-radius:8px;font-weight:700;color:#3730a3;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .calc{border:1px solid #cbd5e1;border-radius:10px;padding:8px;background:#f8fafc}
+  .calc-head,.calc-row{display:grid;grid-template-columns:1fr 70px 58px 120px 120px 30px;gap:5px;align-items:center}
+  .calc-head{font-size:12px;font-weight:700;color:#475569;padding:0 2px 4px}
+  .calc-row{margin-bottom:5px}
+  .calc-row input{padding:6px 7px;font-size:14px}
+  .calc-row .c-qty,.calc-row .c-price{text-align:right}
+  .calc-row .c-amt{text-align:right;font-weight:700;color:#1e3a8a;font-size:14px;white-space:nowrap}
+  .calc-row .c-del{border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;height:30px;cursor:pointer;font-weight:700}
+  .calc-add{border:1px dashed #64748b;background:#fff;color:#334155;border-radius:7px;padding:4px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+  .calc-total{margin-top:6px}
+  .calc-total input{background:#eef2ff !important;font-weight:700;color:#1e3a8a}
+  @media (max-width:640px){.calc-head{display:none}.calc-row{grid-template-columns:1fr 1fr 1fr;border-bottom:1px dashed #cbd5e1;padding-bottom:5px}.calc-row .c-name{grid-column:1/-1}.calc-row .c-amt{grid-column:1/3}}
+  textarea.basis{margin-top:6px;font-size:14px;background:#f8fafc;border-style:dashed}
+  .basis-lbl{font-size:12px;color:#64748b;font-weight:700;margin-top:6px;display:block}
+  .sum .bd{flex-basis:100%;font-weight:400;font-size:12.5px;color:#475569}
+  .sum.bad{background:#fee2e2;color:var(--warn)}
+  .filled-ex{background:#fffbeb !important}
+  .bottom{background:#fff;border:3px solid transparent;border-radius:16px;padding:18px;margin:24px 0 10px;text-align:center;background-image:linear-gradient(#fff,#fff),linear-gradient(90deg,#e11d48,#f59e0b,#16a34a,#2563eb,#7c3aed);background-origin:border-box;background-clip:padding-box,border-box}
+  .row-btn{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .btn-voice{background:#0891b2;color:#fff;min-width:180px}
+  .btn-voice.on{background:#e11d48}
+  .btn-docx{background:#2b579a;color:#fff;min-width:180px}
+  .btn-pdf{background:#c0392b;color:#fff;min-width:180px}
+  .btn-submit{background:linear-gradient(135deg,#16a34a,#0d9488);color:#fff;font-size:20px;padding:15px 20px;width:100%;max-width:520px;border-radius:12px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  #msg{margin-top:12px;font-weight:700;min-height:22px}
+  .foot{text-align:center;color:#9ca3af;font-size:12.5px;padding:10px 0 30px}
+  .addr-row{margin-top:12px}
+  .addr-grid{display:grid;grid-template-columns:130px 120px 1fr;gap:8px}
+  .addr-grid .detail{grid-column:1/-1}
+  .btn-addr{background:#0f766e;color:#fff;padding:8px 10px;font-size:14px}
+  #addrLayer{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45)}
+  #addrLayer .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);height:min(560px,86vh);background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  #addrLayer .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#0f766e;color:#fff;font-weight:700}
+  #addrLayer .bar button{background:#fff;color:#0f766e;border:0;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer}
+  #addrNote{font-size:12.5px;color:#92400e;background:#fffbeb;padding:5px 10px}
+  #addrNote:empty{display:none}
+  #addrEmbed{flex:1;position:relative}
+  @media (max-width:640px){.addr-grid{grid-template-columns:1fr 110px}.addr-grid #addr1{grid-column:1/-1}}
+  #pdfArea{position:absolute;left:0;top:0;width:794px;background:#fff;z-index:-1}
+  #pdfArea:empty{display:none}
+  #busy{display:none;position:fixed;inset:0;z-index:50;background:rgba(255,255,255,.94);align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#2563eb}
+  @media (max-width:860px){.picker-grid{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .top h1{font-size:17px}.top h1 small,.brand,.saved{display:none}
+    .blocks{grid-template-columns:1fr}
+    .item.inline,.block.wide .item.inline{grid-template-columns:1fr}
+    .item.inline label.f{margin:0}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="rainbow"></div>
+  <div class="top-in">
+    <span class="brand">농장디자인</span>
+    <h1>경영캔버스 입력폼<small>Business Model Canvas</small></h1>
+    <span class="prog">작성 <b id="progN">0</b>/<span id="progT">0</span> <span class="saved" id="savedAt"></span></span>
+    <button type="button" class="btn btn-reset" id="btnReset">초기화</button>
+  </div>
+</header>
+
+<main>
+  <section class="picker">
+    <div class="picker-title">🌱 품목을 고르면 공공기관 정보와 작성 예시를 보여드립니다</div>
+    <div class="picker-grid">
+      <div class="pk pk-main"><label>주품목 (농산물·임산물·축산물)</label>
+        <div class="row"><input type="text" id="selMain" data-k="selMain" list="dlItems" placeholder="목록에서 고르거나 직접 입력"><button type="button" class="btn b-main" id="btnMain">주품목</button></div></div>
+      <div class="pk pk-sub"><label>부품목 (선택)</label>
+        <div class="row"><input type="text" id="selSub" data-k="selSub" list="dlItems" placeholder="예: 블루베리"><button type="button" class="btn b-sub" id="btnSub">부품목</button></div></div>
+      <div class="pk pk-oth"><label>기타분야 (가공·치유·마을기업 등 아무 키워드)</label>
+        <div class="row"><input type="text" id="selOther" data-k="selOther" list="dlOthers" placeholder="예: 치유농업, 마을기업"><button type="button" class="btn b-oth" id="btnOther">기타분야</button></div></div>
+      <div class="pk"><button type="button" class="btn b-ex" id="btnExample">✨ 예시작성</button></div>
+    </div>
+    <datalist id="dlItems"></datalist><datalist id="dlOthers"></datalist>
+    <div class="picker-note">※ 목록에 없는 품목·키워드도 입력할 수 있습니다. 품목을 정하면 빈 칸의 회색 작성예시가 그 품목에 맞게 바뀝니다.</div>
+    <div id="infoBox"></div>
+  </section>
+
+  <div id="exBanner"></div>
+
+  <section class="card">
+    <div class="info-grid">
+      <div><label class="f">농장명<span class="req">*</span></label><input type="text" id="farmName" data-k="farmName" placeholder="예) 햇살가득농장"></div>
+      <div><label class="f">농장주<span class="req">*</span></label><input type="text" id="owner" data-k="owner" placeholder="성명"></div>
+      <div><label class="f">연락처</label><input type="tel" id="phone" data-k="phone" placeholder="010-0000-0000"></div>
+      <div><label class="f">이메일 <span class="hint">(선택)</span></label><input type="email" id="email" data-k="email" placeholder="example@gmail.com"></div>
+      <div><label class="f">작성일</label><input type="date" id="wdate" data-k="wdate"></div>
+    </div>
+    <div class="addr-row">
+      <label class="f">농장주소 <span class="hint">[주소 검색]을 눌러 도로명주소를 고르면 자동 입력됩니다</span></label>
+      <div class="addr-grid">
+        <input type="text" id="zip" data-k="zip" placeholder="우편번호" readonly>
+        <button type="button" class="btn btn-addr" id="btnAddr">🔍 주소 검색</button>
+        <input type="text" id="addr1" data-k="addr1" placeholder="도로명주소 (검색하거나 직접 입력)">
+        <input type="text" id="addr2" data-k="addr2" class="detail" placeholder="상세주소 (예: 농장 동·호수, 건물명)">
+      </div>
+    </div>
+  </section>
+
+  <div id="formRoot"></div>
+
+  <section class="bottom">
+    <div class="row-btn">
+      <button type="button" class="btn btn-voice" id="btnVoice">🔊 음성으로듣기</button>
+      <button type="button" class="btn btn-docx" id="btnDocx">📄 docx저장하기</button>
+      <button type="button" class="btn btn-pdf" id="btnPdf">📕 pdf저장하기</button>
+    </div>
+    <button type="button" class="btn btn-submit" id="btnSubmit">✉ 제출</button>
+    <div id="msg"></div>
+  </section>
+  <div class="foot">㈜스마트경영연구소 · 경영캔버스(농장디자인) 입력폼</div>
+</main>
+<div id="pdfArea"></div>
+<div id="addrLayer"><div class="box"><div class="bar"><span>🔍 도로명주소 검색</span><button type="button" id="btnAddrClose">닫기 ✕</button></div><div id="addrNote"></div><div id="addrEmbed"></div></div></div>
+<div id="busy">PDF 파일을 만드는 중입니다...</div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.iife.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!--PRELOAD-->
+<script id="mainjs">
+const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+/* =====================================================================
+   [설정] 제출 시 Gmail 자동 발송 주소 (Make 웹훅 — 설정 완료)
+   ===================================================================== */
+const SUBMIT_URL = "https://hook.us2.make.com/5llmrlajkivz6m1x5mnfa1ibglf2zffx";
+const RECEIVER_EMAIL = "kyouyeol9287@gmail.com";
+const STORE_KEY = window.__PRELOAD ? "bmc_form_v2_" + window.__PRELOAD.__id : "bmc_form_v2";
+
+/* ===================== 품목·분야 정보 DB ===================== */
+const SRC = {
+  mafra26:{t:"농림축산식품부 보도자료(2026.10.21) 「2026년 농촌융복합산업 우수사례 경진대회」",u:"https://www.mafra.go.kr/bbs/home/792/579517/artclView.do"},
+  mafra24:{t:"농림축산식품부 보도자료(2025.6.30) — 2024년 경진대회 수상자 소개",u:"https://www.mafra.go.kr/bbs/home/792/574524/artclView.do"},
+  y2021:{t:"데일리안(2021.12.2) 「제9회 농촌융복합산업 우수사례 경진대회」",u:"https://www.dailian.co.kr/news/view/1059213/"},
+  y2016:{t:"서울신문(2017.11.6) 「6차산업 우수사례 경진대회 수상 영농법인」",u:"https://m.seoul.co.kr/news/2017/11/06/20171106500034"},
+  kofpi:{t:"한국임업진흥원 「6차산업 활성화」(코리아사이언스 수록)",u:"https://koreascience.or.kr/article/JAKO201571748953392.pdf"},
+  exp:{t:"농림축산식품부 「농촌체험 프로그램 개발 지원사업 성과보고회」 자료",u:"https://www.mafra.go.kr/bbs/home/792/583388/download.do"},
+  rda22:{t:"농촌진흥청 보도자료 「제22회 생활원예·치유농업 중앙경진대회 결과」",u:"https://m.korea.kr/briefing/pressReleaseView.do?newsId=156786495"},
+  kfs:{t:"헤럴드경제(2025.11.9) 「산림청, 11월의 임업인 선정」",u:"https://www.heraldk.com/article/2025110920263339352"}
+};
+const CASES = {
+  hanyoung:{n:"한영석의 발효연구소",d:"독자적인 누룩 기술과 스마트 양조장으로 전통주 개발·체험 운영, 민간투자 유치와 지역 농산물 사용·고용 확대",a:"2026 농촌융복합산업 우수사례 경진대회 대상",s:"mafra26"},
+  jeongnammi:{n:"정남미 그룹",d:"지역 농산물로 '구황작물 빵'을 개발·수출하고 판로 개척",a:"2026 농촌융복합산업 우수사례 경진대회 최우수상",s:"mafra26"},
+  boksun:{n:"복순도가",d:"울산 쌀을 사용한 고품질 막걸리 생산·수출, 안정적 매출",a:"2026 농촌융복합산업 우수사례 경진대회 최우수상",s:"mafra26"},
+  ipul:{n:"이풀원예",d:"식물원 기반 문화예술·생태교육 확대 및 지역 상생모델",a:"2026 농촌융복합산업 우수사례 경진대회 우수상",s:"mafra26"},
+  hyeseong:{n:"혜성",d:"지역농산물 활용 가공제품 생산, 창업자·경력단절 여성 일자리 창출",a:"2026 농촌융복합산업 우수사례 경진대회 우수상",s:"mafra26"},
+  taesin:{n:"㈜태신목장(충남 예산)",d:"목장을 기반으로 한 농촌융복합산업 경영체",a:"2021 제9회 농촌융복합산업 우수사례 경진대회 대상",s:"y2021"},
+  geumsan:{n:"금산흑삼㈜",d:"흑삼 가공 농촌융복합산업 경영체",a:"2021 제9회 농촌융복합산업 우수사례 경진대회 최우수상",s:"y2021"},
+  greenpear:{n:"아름답게그린배 영농조합법인",d:"배 생산 기반 농촌융복합산업 경영체",a:"2021 제9회 농촌융복합산업 우수사례 경진대회 최우수상",s:"y2021"},
+  sanmeoru:{n:"산머루농원 영농조합법인",d:"지역 머루로 와인·머루즙·잼 생산, 2009년 체험관 건립 후 연간 방문객 8만여 명",a:"2016 6차산업 우수사례 경진대회 대상",s:"y2016"},
+  geomundo:{n:"거문도해풍쑥 영농조합법인(전남 여수)",d:"해풍쑥으로 떡류·엑기스·과채가공품 HACCP 인증, 향토산업육성사업 선정",a:"2016 6차산업 우수사례 경진대회 최우수상",s:"y2016"},
+  baram:{n:"바람햇살농장 영농조합법인",d:"40년 역사의 대추 농장, 친환경 대추 생산·가공 및 직거래로 유통단계 최소화",a:"2013 6차산업 우수사례 경진대회 금상",s:"y2016"},
+  mungyeong:{n:"문경오미자밸리",d:"오미자를 기반으로 한 6차산업 마을",a:"농업 6차산업 경진대회 은상 수상 마을",s:"kofpi"},
+  geumhyang:{n:"금향다원(경남 하동)",d:"전통 차 문화와 다도체험을 현대적으로 해석한 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 우수사례(2위)",s:"exp"},
+  yeolmae:{n:"열매가푸른날(경남 밀양)",d:"블루베리 묘목심기·수확 등 가족단위 체험 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 우수사례(3위)",s:"exp"},
+  hallim:{n:"한림알로에(경남 김해)",d:"건강과 웰빙을 주제로 한 체험 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 우수사례(6위)",s:"exp"},
+  harye:{n:"제주 서귀포 하례1리 마을",d:"막걸리 만들기 등 전통 체험과 제주 자연을 결합한 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 최우수상(농식품부 장관상)",s:"exp"},
+  changpyeong:{n:"담양 창평권역 체험마을",d:"지역 특산물을 활용한 전통 음식 체험 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 우수사례(5위)",s:"exp"},
+  ulmorae:{n:"완도 울모래마을",d:"해양과 농촌을 융합한 유리공예 등 체험 프로그램",a:"농식품부 농촌체험 프로그램 성과보고회 우수사례(4위)",s:"exp"},
+  greenity:{n:"'그리니티' 농장(경남 산청)",d:"치유농업 프로그램 운영",a:"제22회 생활원예·치유농업 중앙경진대회 치유농업 프로그램 부문 대상(농식품부장관상)",s:"rda22"},
+  supna:{n:"숲나농원 김정미 대표(충남 부여)",d:"밤 재배와 밤가공품 개발로 부가가치 창출",a:"산림청 2025년 11월 '이달의 임업인' 선정",s:"kfs"}
+};
+const KIND_CASES = {fruit:["sanmeoru","greenpear","yeolmae"],vfac:["jeongnammi","hyeseong"],vopen:["jeongnammi","hyeseong"],grain:["boksun","hanyoung"],special:["geumsan","geomundo"],forest:["supna","baram","mungyeong"],live:["taesin"],other:["hanyoung","hyeseong"]};
+
+/* i(이름, 분류, 종류, 특성, 시기, 예시규모, 가공품[], 체험[], 위험요인, 소비트렌드, 우수사례[], 별칭[], 계절프로그램[봄,여름,가을,겨울]) */
+function I(n,cat,kind,feat,season,scale,proc,exp,risk,trend,cases,al,sea){return {n,cat,kind,feat,season,scale,proc,exp,risk,trend,cases:cases||[],al:al||[],sea};}
+const ITEMS = [
+ I("벼(쌀)","농산물","grain","논에서 재배하는 주곡작물로 기계화율이 높고 들녘경영체·공동육묘 등 규모화가 활발함","5월 이앙 ~ 9·10월 수확","논 3ha",["쌀누룩·막걸리 등 전통주","떡·쌀빵","누룽지·쌀과자"],["모내기·벼베기 체험","막걸리 빚기","떡메치기"],"쌀 소비 감소·가격 하락, 집중호우·도열병·벼멸구","밥쌀 소비는 줄고 가공용 쌀·전통주·간편식 수요 증가",["boksun","hanyoung"],["쌀","벼","수도작","논"],["모내기 체험","논 생물 관찰","벼베기·햅쌀 축제","떡·막걸리 빚기"]),
+ I("딸기","농산물","vfac","시설하우스 재배 중심이며 고설(수경)재배·스마트팜 도입이 활발한 겨울~봄 과채류","9월 정식 ~ 12월~이듬해 5월 수확","연동하우스 3,300㎡(고설재배)",["딸기잼·딸기청","동결건조 딸기","딸기 디저트 원료"],["딸기 따기","딸기 케이크·잼 만들기","겨울방학 가족체험"],"겨울철 난방비·전기료 상승, 잿빛곰팡이병·응애, 이상고온","선물용 대과·프리미엄 품종, 체험형 소비, 디저트 원료 수요",[],["strawberry"],["딸기 따기 마무리·모종 관찰","하우스 휴식기 딸기잼 교실","정식(모종 심기) 체험","딸기 따기·딸기 케이크 만들기"]),
+ I("토마토(방울토마토)","농산물","vfac","시설재배 과채류로 수경·스마트팜 재배가 늘고 작형에 따라 연중 생산이 가능함","작형별 연중(봄·가을 작형)","연동하우스 3,300㎡",["토마토주스·퓨레","반건조 토마토","토마토 소스·피클"],["토마토 수확체험","토마토 피자·스파게티 만들기"],"토마토뿔나방·황화잎말림바이러스, 고온기 열과","간식용 소포장·기능성 토마토 수요",[],["토마토","방울토마토","대추방울토마토"]),
+ I("수박","농산물","vfac","하우스·터널 재배가 많은 대표 여름 과채류","봄 정식 ~ 6·7월 수확(작형별 상이)","비닐하우스 6,600㎡",["수박주스·수박청","수박 젤리·소르베"],["수박 수확·수박화채 만들기","수박씨 멀리뱉기 여름축제"],"장마·일조부족, 덩굴마름병·탄저병, 가격 변동","1~2인 가구용 소형 수박·조각 판매 확대",[],["시설수박","애플수박"],["모종 심기 체험","수박 수확·화채 축제","하우스 후작 체험","수박 장아찌·청 만들기"]),
+ I("참외","농산물","vfac","하우스 재배 중심의 여름 과채류","봄~여름 수확","비닐하우스 6,600㎡",["참외 장아찌","참외 주스·젤리"],["참외 따기","참외 장아찌 담그기"],"고온·일조부족, 흰가루병, 가격 변동","소포장·선물용 수요",[],[]),
+ I("고추","농산물","vopen","노지·시설에서 재배하는 대표 양념채소로 건고추·풋고추로 출하","4·5월 정식 ~ 7~10월 수확","노지 1ha",["고춧가루","고추장","고추부각"],["고추장 담그기","고추 따기 체험"],"탄저병·바이러스, 수확 노동력 부족, 수입산 가격경쟁","국산 고춧가루 선호, 소포장 HACCP 가공품",[],["건고추","풋고추"]),
+ I("마늘","농산물","vopen","가을에 심어 초여름에 수확하는 양념채소(난지형·한지형)","9·10월 파종 ~ 5·6월 수확","노지 1ha",["흑마늘·흑마늘즙","깐마늘·다진마늘","마늘장아찌"],["마늘 캐기","흑마늘 만들기"],"수확 노동력, 저장 중 부패, 수입산 경쟁","손질 간편 마늘·흑마늘 등 기능성 수요",[],[]),
+ I("양파","농산물","vopen","가을 정식·초여름 수확의 양념채소","10·11월 정식 ~ 5·6월 수확","노지 1ha",["양파즙","양파 장아찌","양파 분말"],["양파 캐기","양파즙·장아찌 만들기"],"가격 변동, 저장 손실, 노균병","즙·분말 등 가공 수요",[],[]),
+ I("감자","농산물","vopen","봄·가을 재배와 고랭지 여름재배가 가능한 서류작물","봄감자 3월 파종 ~ 6월 수확","노지 1ha",["감자빵·감자칩","감자전분·옹심이"],["감자 캐기","감자 요리 체험"],"역병·더뎅이병, 가격 변동","지역 특산 디저트(감자빵 등)·간편식 원료 수요",["jeongnammi"],[]),
+ I("고구마","농산물","vopen","척박지에서도 잘 자라고 저장성이 좋은 서류작물","5월 정식 ~ 9·10월 수확","노지 1ha",["고구마 말랭이·군고구마","고구마빵·디저트"],["고구마 캐기","고구마 말랭이 만들기"],"저장 중 부패, 멧돼지 피해","간식·다이어트 식품, 품종 차별화",["jeongnammi"],[]),
+ I("콩","농산물","grain","논콩·밭콩 재배가 늘고 장류 원료로 쓰이는 식량작물","6월 파종 ~ 10·11월 수확","논 2ha(논콩)",["된장·간장·청국장","두부·콩물"],["장 담그기","두부 만들기"],"습해, 노린재, 수매가 변동","식물성 단백질·전통장 수요",[],["논콩","대두","장류"]),
+ I("사과","농산물","fruit","온대 대표 과수로 고밀식·다축재배 등 생력화가 확산","4월 개화 ~ 8~11월 수확(품종별)","과원 1ha",["사과즙·사과칩","사과잼·사과식초","사과와인(시드르)"],["사과 따기","사과잼·파이 만들기","꽃 따기 체험"],"기후변화에 따른 재배적지 북상, 탄저병·갈색무늬병, 냉해·우박","소과·간편 과일 선호, 못난이 과일 가공",[],[]),
+ I("배","농산물","fruit","저장성이 좋아 명절 선물 수요가 큰 과수","4월 개화 ~ 9·10월 수확","과원 1ha",["배즙·배도라지청","배잼·배말랭이"],["배 봉지씌우기·수확 체험","배숙 만들기"],"화상병 등 검역병해, 명절 의존 판매, 노동력","소포장·가공품(배즙) 확대",["greenpear"],[]),
+ I("포도(샤인머스캣)","농산물","fruit","비가림·시설재배가 늘고 샤인머스캣 등 청포도 비중이 큰 과수","7~10월 수확","비가림 시설 6,600㎡",["포도즙","와인","건포도·젤리"],["포도 수확","와인 만들기·시음"],"공급 과잉에 따른 가격 하락, 노균병·탄저병","고품질 선별·수출",["sanmeoru"],["포도","샤인머스캣","캠벨"]),
+ I("머루","농산물","fruit","덩굴성 과수로 와인·즙 가공과 체험 연계에 강점","8·9월 수확","재배지 1ha",["머루와인","머루즙","머루잼"],["와인 투어·시음","머루 따기"],"가격 변동, 병해충","지역 특산주·와이너리 관광 수요",["sanmeoru"],["산머루"]),
+ I("복숭아","농산물","fruit","여름철 대표 과수로 저장성이 짧아 신속한 유통이 중요","6~9월 수확(품종별)","과원 1ha",["복숭아 병조림·잼","복숭아 음료"],["복숭아 따기","복숭아 병조림 만들기"],"저장성 짧음, 탄저병·세균구멍병, 동해","선물용 고당도 품종 선호",[],[]),
+ I("감귤","농산물","fruit","노지·하우스·만감류로 재배되는 남부지역 대표 과수","노지 10~12월, 하우스·만감류 연중","과원 1ha",["감귤주스·감귤청","감귤칩","감귤 디저트"],["귤 따기","감귤 잼·청 만들기"],"태풍·한파, 가격 변동, 노동력","만감류(레드향·천혜향 등) 선호, 비상품과 가공",[],["귤","한라봉","천혜향","레드향","만감류"],["귤꽃 향기 산책","하우스 감귤 따기","풋귤청 만들기","노지 귤 따기·감귤청"]),
+ I("블루베리","농산물","fruit","산성토양을 좋아하는 소과류로 체험농장 연계가 쉬운 품목","6~7월 수확","과원 3,300㎡",["냉동 블루베리","블루베리 잼·즙","블루베리 와인"],["블루베리 수확체험","잼 만들기","묘목심기"],"수입 냉동품 경쟁, 장마철 열과·조류 피해","생과·건강식품 수요, 가족체험",["yeolmae"],[],["묘목심기 체험","블루베리 따기 축제","잼·청 만들기","전정·가지치기 교실"]),
+ I("감(단감·곶감)","농산물","fruit","단감은 남부 중심, 떫은감은 곶감·감말랭이 가공으로 부가가치가 큰 과수","10·11월 수확, 곶감 건조 11~1월","과원 1ha",["곶감·감말랭이","감식초","홍시 디저트"],["곶감 깎기","감식초 만들기"],"건조기 이상기후(곶감 곰팡이), 노동력","간식형 감말랭이·선물용 곶감",[],["감","단감","곶감","떫은감"]),
+ I("인삼","농산물","special","해가림 시설에서 4~6년을 키워 수확하는 장기 작물","4~6년차 가을 수확","해가림 시설 1ha",["홍삼·흑삼","인삼정과·인삼청"],["인삼 캐기","홍삼정과 만들기"],"연작장해, 장기 투자 회수","건강기능식품·간편 홍삼스틱 수요",["geumsan"],["홍삼","흑삼","수삼"]),
+ I("오미자","농산물","special","다섯 가지 맛을 지닌 덩굴성 열매로 청·와인 가공에 강점","8·9월 수확","재배지 1ha",["오미자청·원액","오미자 와인·스파클링","오미자차"],["오미자 따기","오미자청 담그기"],"가격 변동, 병해충","건강음료·지역 특산주 수요",["mungyeong"],[]),
+ I("차(녹차)","농산물","special","남부 산지에서 재배하는 차나무로 덖음차·발효차로 가공","4·5월 첫물차 수확","다원 1ha",["녹차·발효차","말차 디저트"],["찻잎 따기·덖기","다도 체험"],"동해, 노동력, 커피 등 대체음료 경쟁","말차 디저트·웰니스 관광",["geumhyang"],["녹차","차","다원","말차"]),
+ I("쑥","농산물","special","봄철 해풍·노지에서 생산되는 향토 약초성 작물","3·4월 수확","노지 5,000㎡",["쑥떡","쑥 엑기스·쑥차"],["쑥 캐기","쑥떡 만들기"],"수확 노동력, 가격 변동","건강 간식·전통 떡 수요",["geomundo"],["해풍쑥"]),
+ I("상추·엽채류","농산물","vfac","시설·수경 재배로 연중 생산이 가능한 잎채소","연중(작형별)","비닐하우스 1,650㎡",["샐러드 키트","쌈채소 꾸러미"],["쌈채소 수확","샐러드 만들기"],"고온기 품질 저하, 가격 변동","샐러드·밀키트·정기배송 수요",[],["상추","엽채류","쌈채소","샐러드"]),
+ I("한우","축산물","live","번식·비육 일관 또는 전문 사육 형태의 대표 축종","번식 ~ 출하 약 30개월 내외","한우 50두",["육포·떡갈비 등 육가공","정육식당"],["목장 견학","송아지 먹이주기"],"사료비 상승, 소값 하락, 가축질병","온라인 정육 직판·부위별 소포장",[],["소","한우"]),
+ I("낙농(목장)","축산물","live","젖소 사육·원유 생산을 바탕으로 유가공·목장체험 연계가 가능한 축종","연중 착유","젖소 60두",["치즈·요구르트·아이스크림"],["치즈·아이스크림 만들기","송아지 우유주기"],"사료비 상승, 원유 수급 변동, 가축질병","목장 관광·수제 유제품 수요",["taesin"],["낙농","젖소","목장","치즈"]),
+ I("표고버섯","임산물","forest","원목·톱밥배지로 재배하는 대표 버섯류 임산물","원목 봄·가을 발생, 톱밥배지 연중","재배사 990㎡",["건표고·표고분말","표고 장아찌·칩"],["표고 따기","원목 종균 넣기"],"고온기 발생 불량, 수입산 경쟁","건강식·간편 육수 수요",[],["표고","버섯"]),
+ I("밤","임산물","forest","임야에서 재배하는 수실류로 맛밤·밤빵 등 가공 확장성이 큼","9·10월 수확","밤나무 임야 3ha",["깐밤·맛밤","밤빵·밤 디저트","밤막걸리"],["알밤 줍기","밤 요리 체험"],"밤바구미, 고령화로 수확 노동력 부족","간식·디저트용 수요",["supna"],["알밤"]),
+ I("대추","임산물","forest","가을에 수확하는 수실류로 건대추·가공 수요가 큼","9·10월 수확","대추밭 1ha",["건대추·대추칩","대추고·대추차"],["대추 따기","대추고 만들기"],"열과, 노동력, 가격 변동","건강차·간식 수요",["baram"],[]),
+ I("호두","임산물","forest","임야·밭에서 재배하는 수실류로 껍질 처리·건조가 중요","9월 수확","재배지 1ha",["깐호두","호두과자 원료","호두기름"],["호두 털기·까기","호두과자 만들기"],"수입산 경쟁, 탄저병","견과류 간식 수요",[],[]),
+ I("산양삼","임산물","forest","산림 속에서 자연 상태에 가깝게 키우는 삼","수년 재배 후 수확","산림 3ha",["산양삼 꿀절임·청","산양삼 요리"],["산양삼 캐기","숲 체험"],"도난·야생동물 피해, 장기 투자","건강·선물 수요",[],["장뇌삼"]),
+ I("산나물(곰취·취나물)","임산물","forest","산림·임간에서 재배·채취하는 봄철 산채류","4·5월 수확","임간 재배지 1ha",["묵나물(건나물)","산나물 장아찌"],["산나물 채취","나물밥 만들기"],"채취 시기 집중, 저장성","건강 식재료·로컬푸드 수요",[],["산나물","곰취","취나물","두릅","고사리"])
+];
+/* 기타분야 */
+function O(n,feat,proc,exp,risk,trend,law,cases,al){return {n,cat:"기타분야",kind:"other",feat,season:"연중 운영",scale:"체험·가공시설 200㎡",proc,exp,risk,trend,law,cases:cases||[],al:al||[]};}
+const OTHERS = [
+ O("가공제조","지역 농산물을 원료로 식품을 제조·가공해 부가가치를 높이는 2차 산업",["지역 농산물 잼·청·즙","건조·분말 제품","선물세트"],["가공품 만들기 교실","공장 견학"],"원료 수급 불안, 위생·인증 비용, 재고","간편식·건강식·소포장 수요","식품제조가공업 영업등록(또는 즉석판매제조가공업), HACCP, 품목제조보고",["hyeseong","jeongnammi"],["가공","제조","식품가공","6차"]),
+ O("전통주(양조)","지역 쌀·과일로 술을 빚어 판매하고 양조장 체험·관광을 결합",["막걸리·약주","과실주","증류주"],["술 빚기 체험","양조장 투어·시음"],"주류 면허·세무 관리, 품질 편차","지역특산주·프리미엄 막걸리 수요","주류제조면허(지역특산주 등), 식품위생 관련 신고",["hanyoung","boksun","sanmeoru"],["양조","막걸리","와인","술","전통주"]),
+ O("치유농업","농업·농촌 자원을 활용해 신체·정서·사회적 건강을 회복시키는 서비스",["치유 프로그램 이용권","허브·원예 키트"],["원예치유 활동","동물교감·텃밭 가꾸기"],"전문인력 확보, 안전관리, 수요 계절성","고령화·정신건강 관심 증가로 수요 확대","치유농업사 자격, 치유농장 조성·인증 관련 제도(치유농업법)",["greenity"],["치유","힐링","치유농장","케어팜"]),
+ O("농촌체험관광","농장·마을 자원을 활용한 체험·관광 프로그램 운영",["체험 이용권","체험 키트"],["수확체험","전통음식·공예 체험"],"계절·날씨 의존, 안전사고","가족·교육 단위 체험 수요","농어촌체험휴양마을 지정, 영업배상책임보험",["harye","changpyeong","ulmorae"],["체험","관광","농촌관광","체험농장"]),
+ O("마을공동체","주민이 함께 지역 자원으로 소득사업을 운영하는 공동체",["마을 공동 브랜드 농산물","마을 가공품"],["마을 체험","마을 축제"],"주민 간 갈등, 리더 의존, 운영 지속성","지역 상생·로컬 가치 소비",["농어촌체험휴양마을, 농촌공동체회사 등 관련 지원제도"],["harye","changpyeong"],["공동체","체험마을","마을"]),
+ O("마을기업","지역 자원을 활용해 주민 소득·일자리를 만드는 마을 단위 기업",["지역 특산 가공품","마을 카페·식당"],["마을 투어","공예·요리 교실"],"초기 판로 부족, 회계·운영 역량","착한 소비·로컬 브랜드 수요","행정안전부 마을기업 지정(지자체 신청)",["hyeseong"],["마을기업","사회적기업","협동조합"]),
+ O("로컬푸드·직거래","생산자가 소비자에게 직접 판매해 유통단계를 줄이는 사업",["꾸러미·정기배송","직매장 판매"],["농장 장터","수확 꾸러미 체험"],"물류비, 고객관리 부담","신선·안심 먹거리, 정기구독 수요","통신판매업 신고(온라인 판매 시)",["baram"],["직거래","로컬푸드","온라인판매","스마트스토어"]),
+ O("농가맛집·농촌민박","농장 식재료로 음식·숙박을 제공하는 농촌 관광 서비스",["향토음식 코스","숙박 패키지"],["향토음식 만들기","농촌 하룻밤 체험"],"위생·안전 관리, 인력","농촌 여행·로컬 미식 수요","일반·휴게음식점 영업신고, 농어촌민박사업 신고",["changpyeong"],["농가맛집","민박","숙박","식당"]),
+ O("스마트팜","ICT로 온·습도·양액 등을 자동 제어해 생산성을 높이는 농업",["고품질 연중 생산 농산물"],["스마트팜 견학·교육"],"초기 투자비, 시스템 고장, 전기료","청년농·데이터 농업 확산","스마트팜 관련 정책자금·보조사업 요건 확인",[],["스마트농업","ICT","수경재배"]),
+ O("산림휴양·숲체험","숲과 임산물을 활용한 휴양·교육·체험 서비스(임업 서비스)",["숲 체험 이용권","임산물 꾸러미"],["숲 해설·숲길 걷기","목공·임산물 요리 체험"],"안전사고, 산지 이용 규제","산림복지·웰니스 수요","산지관리법상 개발행위·산림복지 관련 제도 확인",["supna","mungyeong"],["숲","임업","산림","숲체험","휴양림"]),
+ O("곤충산업","식용·사료용·학습용 곤충을 사육·가공하는 산업",["곤충 단백질 가공품","학습용 곤충 키트"],["곤충 생태 체험","곤충 관찰 교실"],"소비자 인식, 판로 제한","대체 단백질·생태교육 수요","곤충 사육·판매업 신고(곤충산업법)",[],["곤충","굼벵이","귀뚜라미"]),
+ O("화훼·정원","꽃·식물 생산과 정원·식물원 기반 문화·교육 서비스",["화분·꽃다발","정원 굿즈"],["가드닝 교실","식물원 해설·문화행사"],"난방비, 수입 화훼 경쟁","반려식물·정원 문화 확산",["정원 관련 등록·인증 제도(수목원·정원법) 확인"],["ipul","hallim"],["화훼","꽃","정원","식물원","원예"])
+];
+
+
+/* ---------------- 양식 구조 (첨부 경영캔버스 기준) ---------------- */
+const BANDS = [{c:"#16a34a",l:"#ecfdf5",en:"Resource Analysis"},{c:"#2563eb",l:"#eff6ff",en:"Goal & Value"},{c:"#ea580c",l:"#fff7ed",en:"Value Delivery"},{c:"#9333ea",l:"#faf5ff",en:"Operation"}];
+const ACC = ["#16a34a","#0891b2","#ca8a04","#e11d48","#7c3aed","#0d9488","#db2777","#2563eb","#ea580c","#65a30d","#4f46e5","#be123c"];
+const S = [
+ {band:"자원조사 및 분석", blocks:[
+  {t:"4C", items:[
+   {k:"c4_res", l:"농장/마을 자원특징", h:"농장위치, 용도지역, 산지구분, 규모, 주요생산물, 농장주의 역량(기술·자격증), 인력 등", r:4},
+   {g:"경쟁시장분석"},
+   {k:"c4_comp_size", l:"경쟁사의 규모와 위치", in:1},
+   {k:"c4_comp_tech", l:"재배 및 생산 기술", in:1},
+   {k:"c4_comp_prod", l:"제품과 서비스", in:1},
+   {k:"c4_comp_price", l:"가격전략과 판매 채널", in:1},
+   {k:"c4_trend", l:"소비자트렌드", h:"감성빅데이터, 이미지분석"},
+   {k:"c4_climate", l:"기후여건", h:"미세먼지, 폭염, 산사태, 화재요소"}]},
+  {t:"SWOT분석", items:[{k:"sw_s", l:"강점(S)", in:1},{k:"sw_w", l:"약점(W)", in:1},{k:"sw_o", l:"기회(O)", in:1},{k:"sw_t", l:"제약(T)", in:1}]},
+  {t:"벤치마킹", items:[{k:"bench", l:"벤치마킹 농장·사례", h:"농장명, 위치, 배울 점", r:3}]},
+  {t:"STP", items:[
+   {g:"시장세분화"},
+   {k:"stp_s_demo", l:"인구통계학적", h:"연령대/성별", in:1},
+   {k:"stp_s_space", l:"공간별", h:"타깃도시/타깃관광지 등", in:1},
+   {k:"stp_s_need", l:"내용별", h:"몸/마음/영성", in:1},
+   {k:"stp_target", l:"표적시장 설정", h:"매력성, 경쟁우위, 적합성"},
+   {k:"stp_pos", l:"위상정립 (남들과 차별화되는 것)", h:"등록가능한 상표/특허, 특별한 기술관련 자격증/학위 등, 실천가능성", r:3}]},
+  {t:"ERRC", items:[{k:"errc_e", l:"없앨 것", in:1},{k:"errc_r", l:"줄일 것", in:1},{k:"errc_r2", l:"늘릴 것", in:1},{k:"errc_c", l:"창조할 것", in:1}]},
+  {t:"비전 및 발전목표 설정", items:[{k:"vis_vision", l:"비전", in:1},{k:"vis_goal", l:"발전목표", in:1, r:3}]},
+  {t:"컨셉", items:[{k:"concept", l:"농장 컨셉", h:"한 줄로 표현한 농장의 정체성", r:2}]}
+ ]},
+ {band:"목표와 가치", blocks:[
+  {t:"농장디자인 목표 및 사업시행계획", wide:1, items:[
+   {k:"pl_value", l:"가치기준", in:1},
+   {k:"pl_vision", l:"농장 비전(장기목표)", in:1},
+   {g:"농장비즈니스 유형"},
+   {k:"pl_p1", l:"1차 농생산물", type:"pct", in:1},
+   {k:"pl_p2", l:"2차 가공품", type:"pct", in:1},
+   {k:"pl_p3", l:"3차 여가·치유·숙박·교육·음식", type:"pct", in:1},
+   {sum:"pct", id:"pctSum", keys:["pl_p1","pl_p2","pl_p3"], label:"비즈니스 유형 합계"},
+   {k:"pl_build", l:"건축 및 시설물 보완", h:"주거시설, 생산시설, 저장/가공시설, 체험/휴양시설, 정원시설(테마별), 기타공간", r:3},
+   {g:"소요자금"},
+   {k:"fd_land", l:"토지매입/임대비", type:"won", in:1},
+   {k:"fd_civil", l:"토목비", type:"won", in:1},
+   {k:"fd_build", l:"건축비", type:"won", in:1},
+   {k:"fd_etc", l:"기타시설비", type:"won", in:1},
+   {k:"fd_cost", l:"생산원가", type:"won", in:1},
+   {k:"fd_oper", l:"운영관리비", type:"won", in:1},
+   {sum:"won", id:"needSum", keys:["fd_land","fd_civil","fd_build","fd_etc","fd_cost","fd_oper"], label:"소요자금 총계"},
+   {g:"자금조달"},
+   {k:"fs_own", l:"자기자본", type:"won", in:1},
+   {k:"fs_loan", l:"차입", type:"won", in:1},
+   {k:"fs_gwi", l:"귀농지원자금", type:"won", in:1},
+   {k:"fs_sub", l:"보조금", type:"won", in:1},
+   {sum:"won", id:"fundSum", keys:["fs_own","fs_loan","fs_gwi","fs_sub"], label:"자금조달 총계", cmp:"needSum"},
+   {g:"단계별 추진계획"},
+   {k:"st_short", l:"단기(1~2년)", in:1},
+   {k:"st_mid", l:"중기(3~5년)", in:1},
+   {k:"st_long", l:"장기(5년 이후)", in:1}]}
+ ]},
+ {band:"가치 전달", blocks:[
+  {t:"4P MIX", sub:"(벤치마킹 농장과 비교)", items:[
+   {g:"농장 특화상품"},
+   {k:"p_myeongin", l:"명인", in:1},{k:"p_myeongjak", l:"명작", in:1},{k:"p_myeongso", l:"명소", in:1},
+   {g:"가격결정"},
+   {k:"p_price_lv", l:"가격대", type:"sel", opts:["","고가","중고가","중간가","중저가","저가"], in:1},
+   {k:"p_price", l:"가격결정 근거", in:1},
+   {g:"유통/장소전략"},
+   {k:"p_pl1", l:"잠재적 시장의 강화", h:"작은직거래판매장, 전시판매장", in:1},
+   {k:"p_pl2", l:"지나가는 시장 유입", h:"안내시설, 도로직판장", in:1},
+   {k:"p_pl3", l:"찾아가는 시장", h:"축제·이벤트·온라인시장", in:1},
+   {g:"프로모션"},
+   {k:"pr_name", l:"브랜드네이밍", h:"통합네이밍, 각 상품별 네이밍", in:1},
+   {k:"pr_tm", l:"상표등록/특허", h:"키프리스 확인", in:1},
+   {k:"pr_logo", l:"로고제작", h:"심볼 등", in:1},
+   {k:"pr_char", l:"캐릭터제작", in:1},
+   {k:"pr_slogan", l:"광고슬로건", in:1},
+   {k:"pr_domain", l:"도메인주소", in:1},
+   {k:"pr_mail", l:"이메일주소", in:1},
+   {k:"pr_card", l:"명함", in:1},
+   {k:"pr_chan", l:"유통채널 정하기", h:"검색어기반, 커뮤니티기반, 타게팅기반", in:1},
+   {k:"pr_interior", l:"인테리어", h:"이랑주 참고", in:1}]},
+  {t:"내 이미지 만들기", items:[
+   {k:"im_hair", l:"헤어스타일", in:1},{k:"im_cloth", l:"복장", h:"모자, 바지, 윗옷 등", in:1},
+   {k:"im_study", l:"나의 독서 및 공부", in:1},{k:"im_book", l:"나의 책쓰기", h:"제목과 큰 줄거리", in:1, r:3}]},
+  {t:"위기대응", items:[{k:"cr_inherit", l:"증여/상속", in:1},{k:"cr_ins", l:"보험", in:1}]},
+  {t:"스토리창출", items:[{k:"story", l:"농장 스토리", h:"농장·농장주의 이야기, 지역 유래 등", r:4}]},
+  {t:"나의 각오", items:[{k:"my_motto", l:"좌우명", in:1},{k:"my_resolve", l:"성공다짐", in:1, r:2}]}
+ ]},
+ {band:"운영관리", blocks:[
+  {t:"프로그램개발", wide:1, items:[
+   {g:"정중동 공간프로그램"},
+   {k:"pg_jeong", l:"정(靜)", in:1},{k:"pg_jung", l:"중(中)", in:1},{k:"pg_dong", l:"동(動)", in:1},
+   {g:"치유프로그램"},
+   {k:"pg_ji", l:"지(地)", in:1},{k:"pg_su", l:"수(水)", in:1},{k:"pg_hwa", l:"화(火)", in:1},{k:"pg_pung", l:"풍(風)", in:1},
+   {g:"오감프로그램"},
+   {k:"pg_eye", l:"안(眼)", in:1},{k:"pg_ear", l:"이(耳)", in:1},{k:"pg_nose", l:"비(鼻)", in:1},{k:"pg_tongue", l:"설(舌)", in:1},{k:"pg_body", l:"신(身)", in:1},
+   {g:"계절별 프로그램"},
+   {k:"pg_spring", l:"봄", in:1},{k:"pg_summer", l:"여름", in:1},{k:"pg_fall", l:"가을", in:1},{k:"pg_winter", l:"겨울", in:1},
+   {g:"환경제약에 따른 프로그램"},
+   {k:"pg_rain", l:"우천 시", in:1},{k:"pg_snow", l:"눈이 왔을 때", in:1},{k:"pg_heat", l:"폭염이 심할 때", in:1},{k:"pg_dust", l:"미세먼지가 심할 때", in:1}]}
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => Number(n||0).toLocaleString("ko-KR");
+const num = v => Number(String(v||"").replace(/[^\d.]/g,""))||0;
+const josa = (w,a,b) => { const c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) return w+a; return w+(((c-0xAC00)%28)?a:b); }; // 을/를 등
+const man = n => { n=Number(n||0); if(n>=100000000){const e=Math.floor(n/100000000),r=Math.round((n%100000000)/10000);return e+"억"+(r?" "+r.toLocaleString("ko-KR")+"만":"")+"원";} return n>=10000?(Math.round(n/10000)).toLocaleString("ko-KR")+"만원":fmt(n)+"원"; };
+function breakdown(it,d){
+  const tot=it.keys.reduce((a,k)=>a+num(d[k]),0); if(!tot) return "";
+  const lab=k=>{let l=k;S.forEach(b=>b.blocks.forEach(bl=>bl.items.forEach(x=>{if(x.k===k)l=x.l;})));return l;};
+  return it.keys.filter(k=>num(d[k])).map(k=>`${lab(k)} ${man(num(d[k]))}(${(num(d[k])/tot*100).toFixed(1)}%)`).join(" + ")+` = ${man(tot)}`;
+}
+const lawTxt = x => Array.isArray(x)?x.join(", "):(x||"");
+
+/* ---------------- 품목 찾기 ---------------- */
+const norm = s => String(s||"").replace(/\s|\(|\)|·/g,"").toLowerCase();
+function findIn(list,name){
+  const q=norm(name); if(!q) return null;
+  let hit=list.find(it=>norm(it.n)===q||it.al.some(a=>norm(a)===q));
+  if(!hit) hit=list.find(it=>norm(it.n).includes(q)||q.includes(norm(it.n).replace(/\(.*$/,""))||it.al.some(a=>q.includes(norm(a))||norm(a).includes(q)));
+  return hit||null;
+}
+function lookupItem(name){
+  const v=String(name||"").trim(); if(!v) return null;
+  const hit=findIn(ITEMS,v)||findIn(OTHERS,v);
+  if(hit) return hit;
+  return {n:v,cat:"미등록 품목",kind:"fruit",unknown:true,feat:"",season:"",scale:"재배지 1ha",proc:[v+" 가공품(즙·청·건조품 등)",v+" 선물세트"],exp:[v+" 수확체험",v+" 요리·가공 체험"],risk:"기상재해·병해충, 가격 변동",trend:"",cases:[],al:[]};
+}
+function lookupOther(name){
+  const v=String(name||"").trim(); if(!v) return null;
+  const hit=findIn(OTHERS,v)||findIn(ITEMS,v);
+  if(hit) return hit;
+  return {n:v,cat:"기타분야(미등록 키워드)",kind:"other",unknown:true,feat:"",season:"연중 운영",scale:"사업장 200㎡",proc:[v+" 관련 상품",v+" 이용권·패키지"],exp:[v+" 체험·교육 프로그램",v+" 원데이 클래스"],risk:"초기 인지도 부족, 인력·안전관리",trend:"",law:"",cases:[],al:[]};
+}
+function ctx(){
+  let M=lookupItem($("selMain").value), Sb=lookupItem($("selSub").value), Ot=lookupOther($("selOther").value);
+  if(!M && Ot){M=Ot;Ot=null;}
+  return {M,Sb,Ot};
+}
+
+/* ---------------- 작성 예시 생성 ---------------- */
+function caseList(C){
+  const ids=[]; [C.M,C.Sb,C.Ot].forEach(x=>{ if(x) (x.cases.length?x.cases:(KIND_CASES[x.kind]||[])).forEach(id=>{if(!ids.includes(id))ids.push(id);}); });
+  if(!ids.length) ids.push(...KIND_CASES.other);
+  return ids.slice(0,4).map(id=>CASES[id]);
+}
+function examples(C){
+  const M=C.M||{n:"○○(주품목)",kind:"fruit",scale:"재배지 1ha",proc:["○○ 가공품(잼·즙·청)","○○ 선물세트"],exp:["○○ 수확체험","○○ 요리 체험"],risk:"기상재해·병해충, 가격 변동",trend:"건강·간편·체험형 소비 증가",season:"",cases:[]};
+  const Sb=C.Sb, Ot=C.Ot, P=M.n.replace(/\(.*\)/,""), Sn=Sb?Sb.n.replace(/\(.*\)/,""):"", On=Ot?Ot.n:"";
+  const pr=M.proc, ex=M.exp, oex=Ot?Ot.exp:[], all=P+(Sn?"·"+Sn:"");
+  const sea=M.sea||[P+" 심기·꽃 관찰",(ex[0]||"농장 물놀이")+"",P+" 수확 축제",(pr[0]||"가공품")+" 만들기 교실"];
+  const cs=caseList(C);
+  const loc = $("addr1").value.trim() ? $("addr1").value.trim().split(" ").slice(0,3).join(" ") : "";
+  const isLive=M.kind==="live", isOther=M.kind==="other";
+  const res= isOther
+    ? `${loc||"○○도 ○○군 ○○면"} 소재, ${M.scale} 규모로 '${P}' 사업 운영. 대표자 관련 교육 이수·자격 취득(예: ${M.law?lawTxt(M.law).split(",")[0]:"관련 자격"}), 가족 2명+지역 주민 협력, 인근 관광지·농산물 생산 기반 보유`
+    : `${loc||"○○도 ○○군 ○○면"} 소재(계획관리지역), ${M.scale}에서 ${josa(all,"을","를")} ${isLive?"사육":"재배"}. 농장주 경력 10년, GAP·농산물품질관리사 등 자격 준비, 가족 노동력 2명+수확기 계절 고용${On?", '"+On+"' 교육 이수":""}. 마을 인근 관광지·저수지 등 자연경관 보유`;
+  const p3 = Ot||isOther ? 25 : 15, p2 = 25, p1 = 100-p2-p3;
+  return {
+    c4_res:res,
+    c4_comp_size:`반경 30km 안에 ${P} 농가 다수, 그중 선도농가 2~3곳이 직판장·체험장 운영(규모 ${M.scale} 이상)`,
+    c4_comp_tech:`경쟁농가는 관행 방식 중심, 선도농가는 GAP·친환경 인증과 스마트 환경제어(온습도 자동관리) 도입`,
+    c4_comp_prod:`대부분 ${P} 원물 출하 위주, 가공품은 ${pr[0]} 정도로 제한적, 체험은 단발성`,
+    c4_comp_price:`도매시장·농협 계통출하 중심(가격 변동 큼), 일부 직거래·스마트스토어 판매`,
+    c4_trend:`${M.trend||"건강·간편·체험형 소비 증가"}\n(네이버 데이터랩·썸트렌드에서 '${P}' 검색량·연관어를 직접 확인해 적기)`,
+    c4_climate:`${M.risk}\n폭염·집중호우 대비 배수로 정비, 화재 대비 소화기 비치·보험 가입`,
+    sw_s:`${P} 생산 경험과 품질관리 노하우, ${M.scale} 생산기반${Sn?", "+Sn+" 복합경영으로 소득 분산":""}, 관광지 인접 입지`,
+    sw_w:`가공·체험 운영 경험 부족, 브랜드·온라인 마케팅 역량 미흡, 초기 자금 부족`,
+    sw_o:`${M.trend||"체험·건강 소비 증가"}, 농촌융복합산업(6차산업) 인증·지원사업, 농촌관광·치유농업 수요 확대`,
+    sw_t:`${M.risk}, 인건비·자재비 상승, 경쟁 농가 증가`,
+    bench: cs.map(c=>`• ${c.n} — ${c.d} [${c.a}]`).join("\n"),
+    stp_s_demo:`30~40대 자녀 동반 가족 / 건강을 중시하는 50~60대 여성`,
+    stp_s_space:`차량 1시간 거리 도시 거주자, 인근 관광지 방문객`,
+    stp_s_need:`몸: 안전한 ${P} 먹거리 / 마음: 자연 속 휴식·체험 / 영성: 농촌 공동체 가치 공유`,
+    stp_target:`1순위: 도시 30~40대 가족 — 체험·재구매 가능성 높음(매력성), 체험 차별화 가능(경쟁우위), 농장 자원과 맞음(적합성)`,
+    stp_pos:`"${P} 생산부터 ${pr[0]}·체험까지 한 곳에서" — 농장 브랜드 상표등록, ${pr[0]} 제조 관련 자격·HACCP, 단계별로 실천 가능`,
+    errc_e:`중간유통에만 의존하는 판매, 품질 낮은 하품 폐기`,
+    errc_r:`농약·화학비료 사용량, 반복 수작업(자동화로 절감)`,
+    errc_r2:`직거래·정기구독 고객, ${pr[0]} 등 가공품 비중, 체험객 재방문`,
+    errc_c:`${ex[0]}${oex[0]?"+"+oex[0]:(ex[1]?"+"+ex[1]:"")} 결합 프로그램, 농장 캐릭터·스토리 굿즈`,
+    vis_vision:`"${P}로 건강과 행복을 나누는 ${On?On+" ":""}명품 농장"`,
+    vis_goal:`1~2년: 생산 안정·직거래 고객 300명 확보\n3~5년: 가공품 출시·농촌융복합산업 인증\n5년 이후: 연 방문객 1만 명 체험·${On||"치유"} 복합농장`,
+    concept:`"${P} 오감 농장 — 보고, 따고, 만들고, 맛보는 ${P} 이야기"`,
+    pl_value:`정직(안전한 먹거리), 상생(마을과 함께), 지속가능(친환경)`,
+    pl_vision:`10년 뒤 지역을 대표하는 ${P} 브랜드 농장${On?"("+On+" 연계)":""}`,
+    pl_p1:String(p1), pl_p2:String(p2), pl_p3:String(p3),
+    pl_build:`생산시설: 재배시설 보완 / 저장·가공시설: 저온저장고, 소규모 가공실(${pr[0]}) / 체험·휴양시설: 체험장 100㎡·쉼터 / 정원시설: ${P} 테마정원·포토존 / 기타: 주차장·화장실`,
+
+
+    st_short:`${P} 생산 안정화, GAP 인증, 스마트스토어 개설, 시범 체험 운영`,
+    st_mid:`${pr[0]} 가공품 출시(영업등록·HACCP)${Sn?", "+Sn+" 상품화":""}, 체험장 조성, 농촌융복합산업 사업자 인증 도전`,
+    st_long:`${On?On+" 연계 ":""}복합농장으로 확대, 마을 공동 브랜드·로컬푸드 연계, 연 매출 목표 상향`,
+    p_myeongin:`농장주 — ${P} 경력 10년, 품질관리·${pr[0]} 제조 노하우 보유`,
+    p_myeongjak:`${pr.join(", ")}${Sb?", "+Sb.proc[0]:""}${Ot?", "+Ot.proc[0]:""}`,
+    p_myeongso:`${P} 테마 포토존·체험장, 계절별 ${P} 풍경`,
+    p_price_lv:"중고가",
+    p_price:`프리미엄 선물세트는 중고가, 가정용 소포장은 중간가로 이원화(인근 마트·온라인 판매가 비교 후 결정)`,
+    p_pl1:`농장 안 작은 직판장·전시판매장(시식 코너)`,
+    p_pl2:`진입로 안내간판, 인근 도로변 직판장·로컬푸드 직매장 입점`,
+    p_pl3:`지역 축제 부스, 스마트스토어·라이브커머스, 정기구독`,
+    pr_name:`통합: '○○네 ${P}농장' / 상품별: '${P} 한입', '${P} 선물상자'`,
+    pr_tm:`키프리스(KIPRIS)에서 농장명·상품명 선행상표 검색 후 출원`,
+    pr_logo:`${josa(P,"을","를")} 형상화한 심볼 + 농장명 로고타입(AI 디자인 도구 활용)`,
+    pr_char:`${P} 의인화 캐릭터 '○○이' — 포장·SNS·굿즈에 활용`,
+    pr_slogan:`"${P}의 계절을 선물합니다"`,
+    pr_domain:`www.○○farm.kr (또는 스마트스토어 주소)`,
+    pr_mail:`○○farm@gmail.com`,
+    pr_card:`스마트스토어·인스타그램 QR코드가 들어간 명함`,
+    pr_chan:`검색어기반: 네이버 스마트스토어·블로그 / 커뮤니티기반: 맘카페·밴드 / 타게팅기반: 인스타그램 광고`,
+    pr_interior:`${P} 색감을 살린 판매장 진열, 조명으로 상품을 돋보이게(이랑주 VMD 원칙 참고)`,
+    im_hair:`단정하고 자연스러운 스타일(밀짚모자와 어울리게)`,
+    im_cloth:`농장 로고 앞치마·모자, ${P} 색상 포인트 작업복`,
+    im_study:`농업기술센터 교육, 농촌융복합산업 전문교육, 마케팅·SNS 강좌`,
+    im_book:`『${P}와 함께한 10년』 — 귀농 계기, 실패와 극복, 농장 철학`,
+    cr_inherit:`자녀 영농승계 계획, 농지·시설 증여 시 세무 상담(영농자녀 증여세 감면 요건 확인)`,
+    cr_ins:`농작물재해보험(또는 가축재해보험), 농업인안전보험, 체험객 대비 영업배상책임보험·화재보험`,
+    story:`○○년 귀농해 ${P} 농사를 시작한 농장주가 마을 어르신께 배운 방법과 지역의 자연을 담아, '${P}' 하나로 가족과 이웃을 잇는 이야기`,
+    my_motto:`"땀은 정직하다"`,
+    my_resolve:`"소비자가 다시 찾는 ${P} 농장을 만들겠습니다"`,
+    pg_jeong:`${P} 테마정원 명상·차 마시기`,
+    pg_jung:`${ex[1]||ex[0]}`,
+    pg_dong:`${ex[0]}${oex[0]?", "+oex[0]:""}`,
+    pg_ji:`흙 만지기·${P} 심기`, pg_su:`물주기·족욕 체험`, pg_hwa:`모닥불·${pr[0]} 만들기(가열 요리)`, pg_pung:`바람 맞으며 농장·숲길 산책`,
+    pg_eye:`${P} 꽃·열매 관찰, 포토존`, pg_ear:`농장 자연의 소리 듣기`, pg_nose:`${P} 향기 맡기, 허브 향 체험`, pg_tongue:`${pr[0]} 시식`, pg_body:`수확·만들기 등 손으로 하는 체험`,
+    pg_spring:sea[0], pg_summer:sea[1], pg_fall:sea[2], pg_winter:sea[3],
+    pg_rain:`실내 ${pr[0]} 만들기 교실`, pg_snow:`눈썰매·군고구마 등 겨울 놀이`, pg_heat:`오전·저녁 시간대 운영, 실내에서 시원한 ${P} 음료 만들기`, pg_dust:`실내 공예(${P} 압화·굿즈 만들기), 영상 교육`
+  };
+}
+
+/* ---------------- 정보 패널 ---------------- */
+const g = q => "https://www.google.com/search?q="+encodeURIComponent(q);
+function infoCard(x,role,color){
+  if(!x) return "";
+  const cs=(x.cases.length?x.cases:[]).map(id=>CASES[id]);
+  const kindCs=!cs.length?(KIND_CASES[x.kind]||[]).map(id=>CASES[id]):[];
+  const k=x.n.replace(/\(.*\)/,"");
+  const links=[
+    ["농사로(농촌진흥청)",g("site:nongsaro.go.kr "+k),"#16a34a"],
+    ["농식품부 자료",g("site:mafra.go.kr "+k),"#2563eb"],
+    ["산림청·임업진흥원",g("(site:forest.go.kr OR site:kofpi.or.kr) "+k),"#0d9488"],
+    ["농촌진흥청 자료",g("site:rda.go.kr "+k),"#7c3aed"],
+    ["통계(KOSIS)",g("site:kosis.kr "+k),"#ea580c"],
+    ["가격정보(KAMIS)","https://www.kamis.or.kr/","#db2777"]];
+  const caseHtml=c=>`<li><b>${esc(c.n)}</b> — ${esc(c.d)} <span style="color:#6b7280">[${esc(c.a)}]</span> <a href="${SRC[c.s].u}" target="_blank" rel="noopener" style="font-size:12px">출처</a></li>`;
+  let rows="";
+  if(x.unknown) rows+=`<tr><td>요약정보</td><td>기본 DB에 없는 ${role==="기타분야"?"키워드":"품목"}입니다. 아래 공공기관 바로가기에서 '${esc(k)}' 정보를 확인하세요. 예시작성은 일반 틀로 만들어집니다.</td></tr>`;
+  else{
+    rows+=`<tr><td>주요 특성</td><td>${esc(x.feat)}</td></tr>`;
+    if(x.season) rows+=`<tr><td>${x.kind==="other"?"운영 시기":"재배·생산 시기"}</td><td>${esc(x.season)}</td></tr>`;
+    rows+=`<tr><td>2차(가공) 연계</td><td>${esc(x.proc.join(", "))}</td></tr>`;
+    rows+=`<tr><td>3차(체험) 연계</td><td>${esc(x.exp.join(", "))}</td></tr>`;
+    rows+=`<tr><td>주요 위험요인</td><td>${esc(x.risk)}</td></tr>`;
+    if(x.trend) rows+=`<tr><td>소비 트렌드</td><td>${esc(x.trend)}</td></tr>`;
+    if(x.law) rows+=`<tr><td>관련 제도·인허가</td><td>${esc(lawTxt(x.law))}</td></tr>`;
+  }
+  rows+=`<tr><td>참고 우수사례</td><td>${cs.length?`<ul class="cases" style="margin:0;padding-left:18px">${cs.map(caseHtml).join("")}</ul>`
+     :`이 품목의 공식 수상사례는 기본 DB에 없습니다. 같은 유형 사례: <ul class="cases" style="margin:0;padding-left:18px">${kindCs.map(caseHtml).join("")}</ul>`}</td></tr>`;
+  return `<div class="info" style="border-left-color:${color}"><h4 style="color:${color}">${esc(x.n)}<span class="tag" style="background:${color}">${role}</span><span class="tag" style="background:#6b7280">${esc(x.cat)}</span></h4>
+  <table>${rows}</table>
+  <div class="links">${links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener" style="background:${l[2]}">${l[0]} 🔎</a>`).join("")}</div>
+  <div class="warnline">※ 요약정보는 일반적인 내용입니다. 최신 수치·재배기술은 위 공공기관 바로가기에서 꼭 확인하세요.</div></div>`;
+}
+function showInfo(which){
+  const C={M:lookupItem($("selMain").value),Sb:lookupItem($("selSub").value),Ot:lookupOther($("selOther").value)};
+  const map={main:[C.M,"주품목","#16a34a","selMain"],sub:[C.Sb,"부품목","#2563eb","selSub"],oth:[C.Ot,"기타분야","#9333ea","selOther"]};
+  const [x,role,color,id]=map[which];
+  if(!x){alert(role+"을(를) 먼저 입력하거나 목록에서 골라 주세요.");$(id).focus();return;}
+  const box=$("infoBox"); box.style.display="block";
+  const cur=box.querySelector(`[data-role="${which}"]`); if(cur) cur.remove();
+  const div=document.createElement("div"); div.dataset.role=which; div.innerHTML=infoCard(x,role,color);
+  div.querySelector("h4").insertAdjacentHTML("beforeend",`<button type="button" onclick="this.closest('[data-role]').remove()" style="float:right;border:0;background:#f3f4f6;border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:700" title="닫기">×</button>`);
+  const order=["main","sub","oth"], after=[...box.children].find(c=>order.indexOf(c.dataset.role)>order.indexOf(which));
+  box.insertBefore(div,after||null); div.scrollIntoView({behavior:"smooth",block:"nearest"});
+  applyPlaceholders(); save();
+}
+
+/* ---------------- 폼 그리기 ---------------- */
+function render(){
+  let h="", ai=0;
+  S.forEach((b,bi)=>{
+    const B=BANDS[bi];
+    h+=`<div class="band" style="--c:${B.c}"><span class="no">${bi+1}</span><h2>${b.band}</h2><span class="en">${B.en}</span></div><div class="blocks">`;
+    b.blocks.forEach(bl=>{
+      const c=ACC[(ai++)%ACC.length];
+      h+=`<div class="block${bl.wide?" wide":""}" style="--c:${c};background:linear-gradient(180deg,${c}0d,#fff 120px)"><h3>${bl.t} ${bl.sub?`<span class="sub">${bl.sub}</span>`:""}</h3>`;
+      bl.items.forEach(it=>{
+        if(it.g){h+=`<div><span class="grp">${it.g}</span></div>`;return;}
+        if(it.sum){h+=`<div class="sum" id="${it.id}"></div>`;return;}
+        let ctl;
+        if(it.type==="pct") ctl=`<div class="num-row"><input type="text" inputmode="numeric" data-k="${it.k}" data-type="pct" style="max-width:120px"><span class="u">%</span></div>`;
+        else if(it.type==="won") ctl=`<div><span class="basis-lbl" style="margin:0 0 4px">📐 산출근거 — 수량·단가를 고치면 금액과 합계가 자동 계산됩니다</span><div class="calc" data-calc="${it.k}"><div class="calc-head"><span>산출내역</span><span style="text-align:right">수량</span><span>단위</span><span style="text-align:right">단가(원)</span><span style="text-align:right">금액(원)</span><span></span></div><div class="calc-rows"></div><button type="button" class="calc-add">+ 행 추가</button><input type="hidden" data-k="${it.k}_rows"><input type="hidden" data-k="${it.k}_basis"></div><div class="num-row calc-total"><span class="u">합계</span><input type="text" data-k="${it.k}" data-type="won" readonly tabindex="-1"><span class="u">원</span></div></div>`;
+        else if(it.type==="sel") ctl=`<select data-k="${it.k}">${it.opts.map(o=>`<option value="${o}">${o||"선택하세요"}</option>`).join("")}</select>`;
+        else ctl=`<textarea data-k="${it.k}" rows="${it.r||2}"></textarea>`;
+        h+=`<div class="item${it.in?" inline":""}"><label class="f">${it.l}${it.h?`<span class="hint">${esc(it.h)}</span>`:""}</label>${ctl}</div>`;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div>`;
+  });
+  $("formRoot").innerHTML=h;
+  $("dlItems").innerHTML=ITEMS.map(i=>`<option value="${i.n}">${i.cat}</option>`).join("");
+  $("dlOthers").innerHTML=OTHERS.map(i=>`<option value="${i.n}">기타분야</option>`).join("");
+}
+function applyPlaceholders(){
+  const E=examples(ctx());
+  document.querySelectorAll("#formRoot [data-k]").forEach(e=>{
+    const v=E[e.dataset.k]; if(v==null||e.tagName==="SELECT") return;
+    e.placeholder="예) "+String(v).replace(/\n/g," / ");
+  });
+  document.querySelectorAll("#formRoot textarea").forEach(grow);
+}
+
+/* ---------------- 산출근거 자동계산 ---------------- */
+const DEFAULT_ROWS={
+  fd_land:[["체험·가공장 부지 임대(5년분 선납)",300,"평",100000]],
+  fd_civil:[["부지 정지·배수로·진입로 정비",660,"㎡",30000],["측량·설계비",1,"식",200000]],
+  fd_build:[["체험·가공동(경량철골조)",100,"㎡",1200000]],
+  fd_etc:[["저온저장고",1,"식",20000000],["가공설비(세척·가열·포장)",1,"식",20000000],["포토존·안내간판",1,"식",10000000]],
+  fd_cost:[["종묘·비료·농약·자재(1년차)",1,"식",18000000],["포장재·택배박스",1,"식",7000000],["수확기 계절 인건비",50,"일",100000]],
+  fd_oper:[["전기·수도·통신",12,"개월",500000],["홍보·SNS 광고",12,"개월",500000],["보험료·인증 수수료",1,"식",3000000],["차량·기타",1,"식",5000000]],
+  fs_own:[["예금",1,"식",50000000],["기존 농기계 매각 대금",1,"식",20000000]],
+  fs_loan:[["농업정책자금 융자(금리·상환기간은 사업지침 확인)",1,"식",100000000]],
+  fs_gwi:[["귀농 농업창업자금(지자체 선정 시, 한도는 지침 확인)",1,"식",50000000]],
+  fs_sub:[["지자체 체험·가공시설 보조사업(보조율은 지침 확인)",1,"식",50000000]]
+};
+const WON_KEYS=Object.keys(DEFAULT_ROWS);
+const qnum=v=>{const n=parseFloat(String(v||"").replace(/[^\d.]/g,""));return isNaN(n)?0:n;};
+function rowHTML(r){r=r||["","","",""];return `<div class="calc-row"><input type="text" class="c-name" value="${esc(r[0])}" placeholder="항목(예: 저온저장고)"><input type="text" class="c-qty" inputmode="decimal" value="${r[1]===""?"":esc(r[1])}" placeholder="0"><input type="text" class="c-unit" value="${esc(r[2])}" placeholder="식"><input type="text" class="c-price" inputmode="numeric" value="${r[3]===""?"":fmt(r[3])}" placeholder="0"><span class="c-amt">0</span><button type="button" class="c-del" title="행 삭제">✕</button></div>`;}
+function calcBox(k){return document.querySelector(`.calc[data-calc="${k}"]`);}
+function setRows(k,rows){const b=calcBox(k);if(!b)return;b.querySelector(".calc-rows").innerHTML=(rows&&rows.length?rows:[["","","",""]]).map(rowHTML).join("");recalc(k);}
+function recalc(k){
+  const b=calcBox(k); if(!b) return;
+  const rows=[],parts=[]; let tot=0;
+  b.querySelectorAll(".calc-row").forEach(r=>{
+    const n=r.querySelector(".c-name").value.trim(), q=qnum(r.querySelector(".c-qty").value), u=r.querySelector(".c-unit").value.trim(), p=qnum(r.querySelector(".c-price").value);
+    const amt=Math.round(q*p); r.querySelector(".c-amt").textContent=fmt(amt); tot+=amt;
+    rows.push([n,r.querySelector(".c-qty").value.trim(),u,p||""]);
+    if(n||amt) parts.push(`${n||"항목"} ${fmt(q)}${u} × ${fmt(p)}원 = ${man(amt)}`);
+  });
+  b.querySelector(`[data-k="${k}_rows"]`).value=JSON.stringify(rows);
+  b.querySelector(`[data-k="${k}_basis"]`).value=parts.length?parts.join(" + ")+(parts.length>1?` → 합계 ${man(tot)}`:""):"";
+  document.querySelector(`[data-k="${k}"]`).value=tot?fmt(tot):"";
+}
+function initCalcs(d){
+  WON_KEYS.forEach(k=>{
+    let rows=null; try{rows=d&&d[k+"_rows"]?JSON.parse(d[k+"_rows"]):null;}catch(e){}
+    setRows(k,rows||DEFAULT_ROWS[k]);
+  });
+}
+document.addEventListener("click",e=>{
+  const add=e.target.closest(".calc-add"), del=e.target.closest(".c-del");
+  if(!add&&!del) return;
+  const b=e.target.closest(".calc"), k=b.dataset.calc;
+  if(add){b.querySelector(".calc-rows").insertAdjacentHTML("beforeend",rowHTML());b.querySelector(".calc-row:last-child .c-name").focus();}
+  if(del){const rs=b.querySelectorAll(".calc-row");if(rs.length>1)del.closest(".calc-row").remove();else del.closest(".calc-row").querySelectorAll("input").forEach(i=>i.value="");}
+  recalc(k); sumsAndProgress(); save();
+});
+
+/* ---------------- 값 수집/복원 ---------------- */
+const fields = () => [...document.querySelectorAll("[data-k]")];
+function collect(){const d={};fields().forEach(e=>d[e.dataset.k]=e.value.trim());return d;}
+function grow(t){if(t.tagName!=="TEXTAREA")return;t.style.height="auto";const ph=t.value?0:Math.min(t.placeholder.length/2.2,400);t.style.height=Math.max(t.scrollHeight+2,44)+"px";}
+function restore(d){fields().forEach(e=>{if(d[e.dataset.k]!=null)e.value=d[e.dataset.k];});}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(collect()));const t=new Date();$("savedAt").textContent=`· ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} 자동저장`;}catch(e){}}
+const SKIP=["email","wdate","selMain","selSub","selOther","zip","addr1","addr2"];
+function sumsAndProgress(){
+  const d=collect();
+  S.forEach(b=>b.blocks.forEach(bl=>bl.items.forEach(it=>{
+    if(!it.sum)return;
+    const tot=it.keys.reduce((a,k)=>a+num(d[k]),0), el=$(it.id);
+    if(it.sum==="pct"){el.innerHTML=`<span>${it.label}</span><span>${tot}%${tot&&tot!==100?" (합계 100%가 되도록 조정하세요)":""}</span>`;el.classList.toggle("bad",!!tot&&tot!==100);}
+    else{
+      let extra="";el.classList.remove("bad");
+      if(it.cmp){const need=sumOf(it.cmp,d);if(tot||need){const gap=tot-need;extra=gap===0?" (소요자금과 일치)":gap<0?` (부족 ${fmt(-gap)}원)`:` (초과 ${fmt(gap)}원)`;el.classList.toggle("bad",gap<0);}}
+      const bd=breakdown(it,d);
+      el.innerHTML=`<span>${it.label}</span><span>${fmt(tot)}원${extra}</span>${bd?`<span class="bd">구성: ${esc(bd)}</span>`:""}`;
+    }
+  })));
+  const ks=fields().filter(e=>!SKIP.includes(e.dataset.k)&&!/_rows$|_basis$/.test(e.dataset.k));
+  $("progT").textContent=ks.length; $("progN").textContent=ks.filter(e=>e.value.trim()).length;
+}
+function sumOf(id,d){let r=0;S.forEach(b=>b.blocks.forEach(bl=>bl.items.forEach(it=>{if(it.sum&&it.id===id)r=it.keys.reduce((a,k)=>a+num(d[k]),0);})));return r;}
+
+/* ---------------- 예시작성 ---------------- */
+function fillExample(){
+  const C=ctx();
+  if(!C.M){alert("주품목 또는 기타분야를 먼저 입력해 주세요.\n(예: 주품목 '딸기', 기타분야 '치유농업')");$("selMain").focus();return;}
+  const E=examples(C);
+  const targets=fields().filter(e=>E[e.dataset.k]!=null && e.closest("#formRoot") && e.type!=="hidden" && !e.readOnly);
+  const filled=targets.filter(e=>e.value.trim());
+  let onlyEmpty=true;
+  if(filled.length){
+    if(!confirm(`이미 작성한 칸이 ${filled.length}개 있습니다.\n[확인] 작성한 내용은 그대로 두고 빈 칸만 예시로 채우기\n[취소] 예시작성 취소`)) return;
+  }
+  targets.forEach(e=>{ if(onlyEmpty && e.value.trim()) return; e.value=E[e.dataset.k]; e.classList.add("filled-ex"); grow(e); });
+  WON_KEYS.forEach(k=>{ if(!num($(`formRoot`).querySelector(`[data-k="${k}"]`).value)) setRows(k,DEFAULT_ROWS[k]); });
+  const cs=caseList(C);
+  const names=[C.M&&C.M.n,C.Sb&&C.Sb.n,C.Ot&&C.Ot.n].filter(Boolean).join(" + ");
+  $("exBanner").style.display="block";
+  $("exBanner").innerHTML=`<b>✨ '${esc(names)}' 작성 예시를 채웠습니다.</b> 노란 칸은 예시이므로 내 농장 사실에 맞게 꼭 고쳐 쓰세요. (○○ 표시는 직접 채울 부분, 면적은 가상 예시)<br>
+  <b>참고한 실제 우수사례(공공기관 발표):</b><ul style="margin:4px 0 0;padding-left:20px">${cs.map(c=>`<li>${esc(c.n)} — ${esc(c.a)} <a href="${SRC[c.s].u}" target="_blank" rel="noopener">출처: ${esc(SRC[c.s].t)}</a></li>`).join("")}</ul>`;
+  sumsAndProgress(); save();
+  $("exBanner").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------------- 출력용 데이터 ---------------- */
+function rowsFor(bl,d){
+  const out=[];
+  bl.items.forEach(it=>{
+    if(it.g){out.push({g:it.g});return;}
+    if(it.sum){const tot=it.keys.reduce((a,k)=>a+num(d[k]),0);const bd=it.sum==="won"?breakdown(it,d):"";out.push({l:it.label,v:it.sum==="pct"?tot+"%":fmt(tot)+"원"+(bd?"\n(구성) "+bd:""),bold:1});return;}
+    let v=d[it.k]||"";
+    if(v&&it.type==="pct")v=num(v)+"%";
+    if(it.type==="won"){const bs=d[it.k+"_basis"]||"";v=(v?fmt(num(v))+"원":"")+(bs?(v?"\n":"")+"· 산출근거: "+bs:"");}
+    out.push({l:it.l,v});
+  });
+  return out;
+}
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;};
+const itemsLine=d=>[d.selMain&&"주품목: "+d.selMain,d.selSub&&"부품목: "+d.selSub,d.selOther&&"기타분야: "+d.selOther].filter(Boolean).join(" / ");
+
+function reportHTML(d){
+  const th=c=>`style="border:1px solid ${c}55;background:${c}14;padding:6px 8px;font-size:12px;text-align:left;width:30%;vertical-align:top;font-weight:700"`;
+  const td=c=>`style="border:1px solid ${c}55;padding:6px 8px;font-size:12px;white-space:pre-wrap;vertical-align:top"`;
+  const hc="#2563eb";
+  let h=`<div style="font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#1f2937;padding:24px 28px">
+  <div style="height:6px;background:linear-gradient(90deg,#e11d48,#f59e0b,#16a34a,#2563eb,#7c3aed);border-radius:3px;margin-bottom:12px"></div>
+  <div style="text-align:center;font-size:22px;font-weight:700;color:#1d4ed8;margin-bottom:2px">경영캔버스 (Business Model Canvas)</div>
+  <div style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:12px">농장디자인</div>
+  <table style="border-collapse:collapse;width:100%;margin-bottom:12px"><tr>
+  <td ${th(hc)}>농장명</td><td ${td(hc)}>${esc(d.farmName)}</td><td ${th(hc)}>농장주</td><td ${td(hc)}>${esc(d.owner)}</td></tr><tr>
+  <td ${th(hc)}>연락처</td><td ${td(hc)}>${esc(d.phone)}</td><td ${th(hc)}>작성일</td><td ${td(hc)}>${esc(d.wdate)}</td></tr>
+  ${fullAddr(d)?`<tr><td ${th(hc)}>농장주소</td><td colspan="3" ${td(hc)}>${esc(fullAddr(d))}</td></tr>`:""}
+  ${itemsLine(d)?`<tr><td ${th(hc)}>품목·분야</td><td colspan="3" ${td(hc)}>${esc(itemsLine(d))}</td></tr>`:""}</table>`;
+  let ai=0;
+  S.forEach((b,bi)=>{
+    const B=BANDS[bi];
+    h+=`<div style="background:${B.c};color:#fff;font-weight:700;font-size:15px;padding:6px 10px;margin:16px 0 8px;border-radius:6px">${bi+1}. ${b.band}</div>`;
+    b.blocks.forEach(bl=>{
+      const c=ACC[(ai++)%ACC.length];
+      h+=`<div style="font-weight:700;font-size:13.5px;color:${c};margin:10px 0 4px">❖ ${bl.t} ${bl.sub||""}</div><table style="border-collapse:collapse;width:100%">`;
+      rowsFor(bl,d).forEach(r=>{
+        if(r.g)h+=`<tr><td colspan="2" style="border:1px solid ${c}55;background:${c};color:#fff;padding:5px 8px;font-size:12px;font-weight:700">${esc(r.g)}</td></tr>`;
+        else h+=`<tr style="page-break-inside:avoid"><td ${th(c)}>${esc(r.l)}</td><td ${td(c)}>${r.bold?"<b>":""}${esc(r.v)}${r.bold?"</b>":""}</td></tr>`;
+      });
+      h+=`</table>`;
+    });
+  });
+  return h+`</div>`;
+}
+
+/* ---------------- DOCX 생성 ---------------- */
+async function makeDocxBlob(d){
+  const D=window.docx; if(!D) throw new Error("docx 라이브러리를 불러오지 못했습니다(인터넷 연결 확인).");
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,BorderStyle}=D;
+  const F="맑은 고딕";
+  const hex=c=>c.replace("#","").toUpperCase();
+  const tint=(c,a)=>{const n=parseInt(c.slice(1),16),r=n>>16,g2=(n>>8)&255,b=n&255,m=v=>Math.round(v+(255-v)*(1-a)).toString(16).padStart(2,"0");return (m(r)+m(g2)+m(b)).toUpperCase();};
+  const txt=(t,o={})=>String(t||"").split("\n").map(line=>new Paragraph({spacing:{before:20,after:20},children:[new TextRun({text:line,font:F,size:o.size||22,bold:!!o.bold,color:o.color})]}));
+  const cell=(t,o={})=>{const B={style:BorderStyle.SINGLE,size:4,color:o.bc||"BFC8D6"};return new TableCell({borders:{top:B,bottom:B,left:B,right:B},width:{size:o.w||7000,type:WidthType.DXA},columnSpan:o.span,
+      shading:o.fill?{type:ShadingType.CLEAR,color:"auto",fill:o.fill}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:txt(t,o)});};
+  const hc="#2563eb";
+  const hrow=(a,b,c2,d2)=>new TableRow({children:[cell(a,{w:1700,fill:tint(hc,.12),bold:1}),cell(b,{w:3119}),cell(c2,{w:1700,fill:tint(hc,.12),bold:1}),cell(d2,{w:3119})]});
+  const headRows=[hrow("농장명",d.farmName,"농장주",d.owner),hrow("연락처",d.phone,"작성일",d.wdate)];
+  if(fullAddr(d)) headRows.push(new TableRow({children:[cell("농장주소",{w:1700,fill:tint(hc,.12),bold:1}),cell(fullAddr(d),{w:7938,span:3})]}));
+  if(itemsLine(d)) headRows.push(new TableRow({children:[cell("품목·분야",{w:1700,fill:tint(hc,.12),bold:1}),cell(itemsLine(d),{w:7938,span:3})]}));
+  const kids=[
+    new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:80},children:[new TextRun({text:"경영캔버스 (Business Model Canvas)",font:F,size:32,bold:true,color:"1D4ED8"})]}),
+    new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:200},children:[new TextRun({text:"농장디자인",font:F,size:22,color:"6B7280"})]}),
+    new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[1700,3119,1700,3119],rows:headRows})];
+  let ai=0;
+  S.forEach((b,bi)=>{
+    const B=BANDS[bi];
+    kids.push(new Paragraph({spacing:{before:320,after:120},shading:{type:ShadingType.CLEAR,color:"auto",fill:hex(B.c)},children:[new TextRun({text:` ${bi+1}. ${b.band}`,font:F,size:30,bold:true,color:"FFFFFF"})]}));
+    b.blocks.forEach(bl=>{
+      const c=ACC[(ai++)%ACC.length];
+      kids.push(new Paragraph({spacing:{before:200,after:80},children:[new TextRun({text:`❖ ${bl.t} ${bl.sub||""}`,font:F,size:28,bold:true,color:hex(c)})]}));
+      const rows=rowsFor(bl,d).map(r=>r.g
+        ? new TableRow({children:[cell(r.g,{w:9638,span:2,fill:hex(c),bold:1,color:"FFFFFF",bc:tint(c,.5)})]})
+        : new TableRow({cantSplit:true,children:[cell(r.l,{w:2890,fill:tint(c,.1),bold:1,bc:tint(c,.4)}),cell(r.v,{w:6748,bold:r.bold,bc:tint(c,.4)})]}));
+      kids.push(new Table({width:{size:9638,type:WidthType.DXA},columnWidths:[2890,6748],rows}));
+    });
+  });
+  const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},
+    sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:kids}]});
+  return Packer.toBlob(doc);
+}
+
+/* ---------------- PDF 생성 ---------------- */
+async function makePdfBlob(d){
+  if(!window.html2pdf) throw new Error("PDF 라이브러리를 불러오지 못했습니다(인터넷 연결 확인).");
+  const area=$("pdfArea"); area.innerHTML=reportHTML(d); $("busy").style.display="flex";
+  try{
+    return await html2pdf().set({margin:[8,6,10,6],image:{type:"jpeg",quality:0.8},
+      html2canvas:{scale:1.5,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:"tr"}}).from(area.firstElementChild).outputPdf("blob");
+  } finally { area.innerHTML=""; $("busy").style.display="none"; }
+}
+
+/* ---------------- 음성으로듣기 ---------------- */
+let speaking=false;
+function speechText(d){
+  const parts=[`경영캔버스. 농장명 ${d.farmName||"미입력"}, 농장주 ${d.owner||"미입력"}.`];
+  if(d.addr1) parts.push(`농장주소 ${d.addr1} ${d.addr2||""}.`);
+  if(itemsLine(d)) parts.push(itemsLine(d).replace(/\//g,",")+".");
+  S.forEach((b,bi)=>{
+    const sec=[];
+    b.blocks.forEach(bl=>{
+      const rows=rowsFor(bl,d).filter(r=>!r.g&&r.v&&r.v!=="0원"&&r.v!=="0%");
+      if(rows.length) sec.push(`${bl.t}. `+rows.map(r=>`${r.l}, ${r.v}.`).join(" "));
+    });
+    if(sec.length) parts.push(`${bi+1}. ${b.band}. `+sec.join(" "));
+  });
+  return parts.join(" ").replace(/[❖•○]/g," ").replace(/\n/g,". ").replace(/(\d)~(\d)/g,"$1에서 $2").replace(/~/g," ").replace(/㎡/g,"제곱미터").replace(/\s+/g," ");
+}
+function chunks(t){const out=[];let cur="";t.split(/(?<=[.!?])\s/).forEach(s=>{if((cur+" "+s).length>180){if(cur)out.push(cur);cur=s;}else cur=cur?cur+" "+s:s;});if(cur)out.push(cur);return out;}
+function stopVoice(){try{speechSynthesis.cancel();}catch(e){} speaking=false;$("btnVoice").classList.remove("on");$("btnVoice").textContent="🔊 음성으로듣기";}
+$("btnVoice").onclick=()=>{
+  if(!("speechSynthesis" in window)){alert("이 브라우저는 음성 읽기를 지원하지 않습니다. 크롬·엣지에서 열어 주세요.");return;}
+  if(speaking){stopVoice();return;}
+  const d=collect(); const filled=fields().filter(e=>!SKIP.includes(e.dataset.k)&&e.value.trim()).length;
+  if(!filled){alert("먼저 경영캔버스 내용을 작성해 주세요.");return;}
+  const list=chunks(speechText(d)); const mv=pickMaleVoice();
+  speechSynthesis.cancel(); speaking=true; $("btnVoice").classList.add("on"); $("btnVoice").textContent="⏹ 듣기 멈춤";
+  list.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";if(mv.v)u.voice=mv.v;u.rate=VOICE_RATE;u.pitch=mv.male?1.0:0.55;if(i===list.length-1)u.onend=stopVoice;u.onerror=()=>{};speechSynthesis.speak(u);});
+};
+/* 음성 설정: 1.5배속 · 남성 목소리
+   - 브라우저에 한국어 남성 음성이 있으면 그 음성을 사용(엣지: InJoon·Hyunsu 등)
+   - 없으면 한국어 음성의 음높이를 낮춰 남성에 가깝게 읽음 */
+const VOICE_RATE=1.5;
+const MALE_RE=/injoon|hyunsu|inho|bongjin|gookmin|jimin|seunghun|minsu|junho|male|남성|남자|ko-kr-x-koc|ko-kr-x-kod|ko-kr-standard-c|ko-kr-standard-d|ko-kr-wavenet-c|ko-kr-wavenet-d/i;
+const FEMALE_RE=/female|여성|여자|heami|sunhi|yuna|sora|seoyeon|jiyoung|sun-hi|ko-kr-x-ism|ko-kr-x-kob/i;
+function pickMaleVoice(){
+  let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}
+  const ko=vs.filter(v=>/^ko/i.test(v.lang)||/korean|한국/i.test(v.name));
+  const male=ko.find(v=>MALE_RE.test(v.name+" "+v.voiceURI)&&!/female/i.test(v.name));
+  if(male) return {v:male,male:true};
+  return {v:ko.find(v=>!FEMALE_RE.test(v.name))||ko[0]||null,male:false};
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}
+
+/* ---------------- 농장주소(도로명주소) 검색 ----------------
+   카카오 우편번호 서비스는 이 양식을 '파일'로 열면 결과를 돌려주지 못하므로,
+   김유열 Make 계정의 https 중계 페이지 안에서 검색을 띄우고 결과를 전달받는다.
+   중계 페이지가 응답하지 않으면 직접 검색창으로 자동 전환한다. */
+const ADDR_RELAY="https://hook.us2.make.com/ovyv0r6zb3f5lw4etkobv2h8oytti1nj";
+const RELAY_ORIGIN=(()=>{try{return new URL(ADDR_RELAY).origin;}catch(e){return "";}})();
+let relayReady=false, relayTimer=null;
+function fillAddress(a){
+  if(!a)return;
+  let road=a.roadAddress||a.autoRoadAddress||a.address||"";
+  const extra=[]; if(a.bname&&/[동로가]$/.test(a.bname))extra.push(a.bname); if(a.buildingName&&a.apartment==="Y")extra.push(a.buildingName);
+  if(road&&extra.length&&(a.roadAddress||a.autoRoadAddress))road+=` (${extra.join(", ")})`;
+  $("zip").value=a.zonecode||""; $("addr1").value=road;
+  closeAddr(); $("addr2").focus(); applyPlaceholders(); sumsAndProgress(); save();
+}
+function closeAddr(){clearTimeout(relayTimer);$("addrLayer").style.display="none";$("addrEmbed").innerHTML="";}
+window.addEventListener("message",e=>{
+  if(!RELAY_ORIGIN||e.origin!==RELAY_ORIGIN||!e.data||typeof e.data!=="object")return;
+  if(e.data.farmAddr==="ready"){relayReady=true;clearTimeout(relayTimer);$("addrNote").textContent="";}
+  else if(e.data.farmAddr==="done"&&e.data.data)fillAddress(e.data.data);
+  else if(e.data.farmAddr==="fail"){clearTimeout(relayTimer);directAddr();}
+});
+function openAddr(){
+  $("addrNote").textContent="⏳ 주소 검색창을 불러오는 중입니다…";
+  $("addrEmbed").innerHTML=""; $("addrLayer").style.display="block"; relayReady=false;
+  const fr=document.createElement("iframe");
+  fr.src=ADDR_RELAY+"#q="+encodeURIComponent($("addr1").value.trim());
+  fr.title="주소 검색"; fr.style.cssText="border:0;width:100%;height:100%;display:block;position:absolute;inset:0";
+  $("addrEmbed").appendChild(fr);
+  clearTimeout(relayTimer); relayTimer=setTimeout(()=>{if(!relayReady)directAddr();},9000);
+}
+function loadPostcode(){
+  if(window.daum&&daum.Postcode)return Promise.resolve();
+  const srcs=["https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js","https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"];
+  return srcs.reduce((p,src)=>p.catch(()=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>(window.daum&&daum.Postcode)?res():rej();s.onerror=rej;document.head.appendChild(s);})),Promise.reject());
+}
+function directAddr(){
+  if($("addrLayer").style.display!=="block")return;
+  loadPostcode().then(()=>{
+    const isLocal=!/^https?:$/.test(location.protocol);
+    $("addrNote").textContent=isLocal?"※ 주소를 눌러도 입력되지 않으면 [닫기] 후 도로명주소 칸에 직접 입력해 주세요.":"";
+    $("addrEmbed").innerHTML="";
+    new daum.Postcode({oncomplete:fillAddress,width:"100%",height:"100%",animation:false,hideMapBtn:true,hideEngBtn:true,autoMappingRoad:true,autoMappingJibun:true})
+      .embed($("addrEmbed"),{q:$("addr1").value.trim(),autoClose:false});
+  }).catch(()=>{closeAddr();alert("주소 검색 서비스에 연결하지 못했습니다. 도로명주소 칸에 직접 입력해 주세요.");$("addr1").removeAttribute("readonly");$("addr1").focus();});
+}
+$("btnAddr").onclick=openAddr;
+$("btnAddrClose").onclick=closeAddr;
+$("addrLayer").addEventListener("click",e=>{if(e.target.id==="addrLayer")closeAddr();});
+const fullAddr=d=>[d.zip&&`(${d.zip})`,d.addr1,d.addr2].filter(Boolean).join(" ");
+
+/* ---------------- 공통 ---------------- */
+const safe=s=>String(s||"").replace(/[\\/:*?"<>|\s]+/g,"_");
+const baseName=d=>`경영캔버스_${safe(d.farmName||"농장")}_${safe(d.owner)}_${(d.wdate||today()).replace(/-/g,"")}`;
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function msg(t,c){$("msg").textContent=t;$("msg").style.color=c||"#333";}
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob);});
+function needBasic(d){
+  if(!d.farmName){alert("농장명을 입력해 주세요.");$("farmName").focus();return false;}
+  if(!d.owner){alert("농장주 성명을 입력해 주세요.");$("owner").focus();return false;}
+  return true;
+}
+/* 작성 내용이 들어 있는 입력폼 HTML 사본(음성으로듣기·docx·pdf·제출 버튼 그대로 작동) */
+function snapshotHTML(d){
+  const data=Object.assign({},d,{__id:Date.now().toString(36)});
+  const js=JSON.stringify(data).replace(/</g,"\\u003c").replace(/-->/g,"--\\u003e");
+  return PRISTINE.replace(/<!--PRELOAD-->(<script>window\.__PRELOAD=[\s\S]*?<\/script>)?/,()=>`<!--PRELOAD--><script>window.__PRELOAD=${js};<\/script>`);
+}
+
+$("btnDocx").onclick=async()=>{const d=collect();if(!needBasic(d))return;const b=$("btnDocx");b.disabled=true;msg("Word 파일을 만드는 중입니다...");
+  try{download(await makeDocxBlob(d),baseName(d)+".docx");msg("docx 파일이 저장되었습니다.","#2E7D32");}catch(e){console.error(e);msg("docx 저장 중 오류: "+e.message,"#c62828");}finally{b.disabled=false;}};
+$("btnPdf").onclick=async()=>{const d=collect();if(!needBasic(d))return;const b=$("btnPdf");b.disabled=true;msg("PDF 파일을 만드는 중입니다...");
+  try{download(await makePdfBlob(d),baseName(d)+".pdf");msg("pdf 파일이 저장되었습니다.","#2E7D32");}catch(e){console.error(e);msg("pdf 저장 중 오류: "+e.message,"#c62828");}finally{b.disabled=false;}};
+
+$("btnSubmit").onclick=async()=>{
+  const d=collect(); if(!needBasic(d))return;
+  if(+$("progN").textContent<5 && !confirm("작성된 항목이 적습니다. 그래도 제출하시겠습니까?"))return;
+  if(!confirm(`작성한 경영캔버스를 ${RECEIVER_EMAIL} 로 제출합니다. 진행할까요?`))return;
+  const btn=$("btnSubmit");btn.disabled=true;msg("제출 파일(docx·PDF·HTML)을 만드는 중입니다...");
+  try{
+    const dx=await makeDocxBlob(d), pdf=await makePdfBlob(d);
+    const hb=new Blob([snapshotHTML(d)],{type:"text/html"});
+    msg("Gmail로 발송 중입니다...");
+    const base=baseName(d), fd=new FormData();
+    fd.append("subject",`[경영캔버스 제출] ${d.farmName} / ${d.owner}${d.phone?" ("+d.phone+")":""}${d.selMain?" · "+d.selMain:""} - ${d.wdate||today()}`);
+    fd.append("html",`<p>교육생이 경영캔버스를 제출했습니다. (연락처: ${esc(d.phone)} / 이메일: ${esc(d.email)}${d.addr1?" / 주소: "+esc(fullAddr(d)):""})</p>
+      <p style="background:#ecfeff;border:1px solid #67e8f9;padding:8px;border-radius:6px">📎 첨부된 <b>${esc(base)}.html</b> 파일을 내려받아 열면 작성 내용이 담긴 입력폼에서 <b>[음성으로듣기] [docx저장하기] [pdf저장하기] [제출]</b> 버튼을 그대로 사용할 수 있습니다.</p>`+reportHTML(d));
+    fd.append("name",d.owner); fd.append("farm",d.farmName); fd.append("phone",d.phone); fd.append("email",d.email);
+    fd.append("docxName",base+".docx"); fd.append("pdfName",base+".pdf"); fd.append("htmlName",base+".html");
+    fd.append("docx",await toB64(dx)); fd.append("pdf",await toB64(pdf)); fd.append("htmlFile",await toB64(hb));
+    let ok=false;
+    try{const r=await fetch(SUBMIT_URL,{method:"POST",body:fd});ok=r.ok;}
+    catch(e){await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",body:fd});ok=true;}
+    if(!ok) throw new Error("server");
+    msg(`제출 완료! ${RECEIVER_EMAIL} 로 docx·PDF·HTML 파일이 발송되었습니다.`,"#2E7D32");
+  }catch(e){console.error(e);msg("발송 중 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.","#c62828");}
+  finally{btn.disabled=false;}
+};
+
+$("btnReset").onclick=()=>{
+  if(!confirm("입력한 내용을 모두 지우고 처음부터 작성하시겠습니까?"))return;
+  stopVoice();
+  fields().forEach(e=>{e.value="";e.classList.remove("filled-ex");});
+  WON_KEYS.forEach(k=>setRows(k,null)); $("wdate").value=today(); $("infoBox").innerHTML=""; $("infoBox").style.display="none"; $("exBanner").style.display="none";
+  applyPlaceholders(); sumsAndProgress(); save(); $("savedAt").textContent=""; msg(""); window.scrollTo({top:0,behavior:"smooth"});
+};
+$("btnMain").onclick=()=>showInfo("main");
+$("btnSub").onclick=()=>showInfo("sub");
+$("btnOther").onclick=()=>showInfo("oth");
+$("btnExample").onclick=fillExample;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("addrLayer").style.display==="block")closeAddr();});
+["selMain","selSub","selOther"].forEach(id=>$(id).addEventListener("change",applyPlaceholders));
+
+/* ---------------- 시작 ---------------- */
+render();
+try{
+  if(window.__PRELOAD) restore(window.__PRELOAD);
+  const s=localStorage.getItem(STORE_KEY); if(s) restore(JSON.parse(s));
+}catch(e){}
+{let d0=null;try{d0=window.__PRELOAD||JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(window.__PRELOAD){const s2=localStorage.getItem(STORE_KEY);if(s2)d0=JSON.parse(s2);}}catch(e){} initCalcs(d0);}
+if(!$("wdate").value)$("wdate").value=today();
+document.addEventListener("input",e=>{
+  const t=e.target, cb=t.closest&&t.closest(".calc");
+  if(cb){
+    if(t.classList.contains("c-price")){const v=t.value.trim();t.value=v===""?"":fmt(qnum(v));}
+    if(t.classList.contains("c-qty")){t.value=t.value.replace(/[^\d.]/g,"");}
+    recalc(cb.dataset.calc); sumsAndProgress(); clearTimeout(window.__sv); window.__sv=setTimeout(save,400); return;
+  }
+  if(!t.dataset||!t.dataset.k)return;
+  if(t.dataset.type==="won"){t.value=t.value.trim()===""?"":fmt(num(t.value));}
+  if(t.dataset.type==="pct"){t.value=t.value.replace(/[^\d.]/g,"").slice(0,5);}
+  t.classList.remove("filled-ex");
+  grow(t); sumsAndProgress(); clearTimeout(window.__sv); window.__sv=setTimeout(save,400);
+});
+applyPlaceholders(); sumsAndProgress();
+</script>
+</body>
+</html>
