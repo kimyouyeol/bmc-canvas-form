@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>농장현황 입력 - 김유열 강사</title>
+<!-- 글꼴: 맑은 고딕이 없는 휴대폰 등에서는 Noto Sans KR 사용 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<!-- 카카오(다음) 우편번호 서비스: 2026.12.1부터 daumcdn 주소 종료 → kakaocdn 주소로 불러옴 (아래 스크립트에서 자동 로딩) -->
+<!-- PDF 만들기 (html2canvas + jsPDF) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Word(.docx) 만들기 (JSZip) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  /* ===================== 기본 색상·글꼴 ===================== */
+  :root{
+    --green:#2E7D32; --green-dark:#1B5E20; --green-light:#E8F5E9;
+    --gray:#F2F2F2; --line:#9E9E9E; --red:#D32F2F; --text:#222;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:#F5F7F5; color:var(--text);
+    font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;
+    font-size:16px; line-height:1.5;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:20px 14px 60px}
+  .paper{background:#fff; border:1px solid #ddd; border-radius:10px; padding:28px 24px; box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+  /* ===================== 제목·안내 ===================== */
+  h1{text-align:center; font-size:24px; font-weight:700; letter-spacing:10px; margin:0 0 6px}
+  .course{text-align:center; color:var(--green-dark); font-weight:700; margin-bottom:6px}
+  .notice{background:var(--green-light); border-left:5px solid var(--green); padding:12px 14px; margin:14px 0 20px; border-radius:4px}
+  .req{color:var(--red); font-weight:700; margin-left:2px}
+
+  /* ===================== 표(양식) 모양 ===================== */
+  .form-table{border-top:2px solid #444; border-left:1px solid var(--line)}
+  .row{display:grid; grid-template-columns:190px 1fr; border-bottom:1px solid var(--line)}
+  .th{background:var(--gray); border-right:1px solid var(--line); padding:12px 10px; font-weight:700;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; word-break:keep-all}
+  .th small{display:block; font-weight:400; font-size:13px; color:#555}
+  .td{padding:10px 12px; border-right:1px solid var(--line); min-width:0}
+
+  /* ===================== 입력칸 ===================== */
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    font:inherit; width:100%; min-height:44px; padding:8px 10px;
+    border:1px solid #BDBDBD; border-radius:6px; background:#fff;
+  }
+  textarea{min-height:80px; resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(46,125,50,.18)}
+  .inline{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .inline > input{flex:1 1 160px}
+  .unit{white-space:nowrap; font-weight:700}
+  .paren{display:flex; align-items:center; gap:4px; flex:1 1 180px}
+  .paren input{flex:1}
+  .w-age{max-width:120px; flex:0 0 120px !important}
+  .prefix{display:flex; align-items:stretch}
+  .prefix span{display:flex; align-items:center; padding:0 12px; background:var(--gray); border:1px solid #BDBDBD; border-right:0; border-radius:6px 0 0 6px; font-weight:700}
+  .prefix input{border-radius:0 6px 6px 0}
+
+  /* 라디오·체크박스: 손가락으로 누르기 쉽게 크게 */
+  .choices{display:flex; flex-wrap:wrap; gap:8px}
+  .choice{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 14px;
+          border:1px solid #BDBDBD; border-radius:22px; cursor:pointer; background:#fff; user-select:none}
+  .choice input{width:20px; height:20px; accent-color:var(--green); margin:0}
+  .choice:has(input:checked){border-color:var(--green); background:var(--green-light); font-weight:700}
+  textarea.addr-full{min-height:44px; resize:none; overflow:hidden; margin-bottom:8px; line-height:1.5}
+  .addr-pick{display:none; margin:-2px 0 8px; padding:8px 10px; font-size:14px; background:var(--green-light); border-radius:6px; color:var(--green-dark)}
+  .addr-pick.show{display:block}
+  .etc-box{margin-top:8px; display:none}
+  .etc-box.show{display:block}
+
+  .line3{display:flex; flex-direction:column; gap:8px}
+  .num-row{display:flex; align-items:center; gap:8px}
+  .num-row > b{width:22px; flex:0 0 22px}
+  .num-row > input,.num-row > textarea{flex:1}
+  .prim-row{display:grid; grid-template-columns:22px 1fr 150px; gap:8px; align-items:center}
+  .area-box{display:flex; align-items:center; gap:4px}
+  .hint{font-size:13px; color:#666; margin-top:2px}
+  .pyeong{grid-column:2 / 4; font-size:13px; color:var(--green-dark); margin-top:-4px; min-height:0}
+  .counter{font-size:12px; color:#777; text-align:right}
+
+  .btn{font:inherit; min-height:44px; padding:8px 16px; border-radius:6px; cursor:pointer; border:1px solid var(--green); background:#fff; color:var(--green); font-weight:700; white-space:nowrap}
+  .btn:hover{background:var(--green-light)}
+
+  /* ===================== 오류 표시 ===================== */
+  .invalid{border-color:var(--red) !important; box-shadow:0 0 0 3px rgba(211,47,47,.15) !important}
+  .group-invalid{outline:2px solid var(--red); outline-offset:4px; border-radius:6px}
+  .err{color:var(--red); font-size:14px; margin-top:6px; display:none}
+  .err.show{display:block}
+
+  /* ===================== 개인정보 동의 ===================== */
+  .consent{margin-top:24px; border:1px solid var(--line); border-radius:8px; padding:16px}
+  .consent h3{margin:0 0 8px; font-size:17px}
+  .consent ul{margin:0 0 10px; padding-left:20px}
+  .consent .warn{font-size:14px; color:#555}
+
+  /* ===================== 서명부 ===================== */
+  .sign-area{margin-top:24px; text-align:right}
+  .sign-date{font-size:18px; font-weight:700; letter-spacing:2px}
+  .sign-who{margin:10px 0 6px; font-size:17px}
+  .sign-who b{display:inline-block; min-width:90px; border-bottom:1px solid #666; text-align:center}
+  .pad-box{display:inline-block; width:100%; max-width:420px; text-align:left}
+  canvas#sigPad{width:100%; height:160px; border:2px dashed var(--line); border-radius:8px; background:#FAFAFA; touch-action:none; display:block}
+  .pad-tools{display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:14px; color:#666}
+  .to{margin-top:26px; font-size:20px; font-weight:700}
+
+  .submit{display:block; width:100%; margin-top:28px; min-height:60px; font:inherit; font-size:20px; font-weight:700;
+          color:#fff; background:var(--green); border:none; border-radius:10px; cursor:pointer}
+  .submit:hover{background:var(--green-dark)}
+  .submit:disabled{background:#9E9E9E; cursor:wait}
+  .alert{display:none; margin-top:14px; padding:12px 14px; border-radius:6px; background:#FFEBEE; color:var(--red); border:1px solid #FFCDD2}
+  .alert.show{display:block}
+  .saved-note{font-size:13px; color:#888; text-align:center; margin-top:10px}
+  /* docx저장 / pdf저장 버튼 */
+  .save-bar{display:flex; gap:10px; margin-top:18px}
+  .save-bar .btn{flex:1; min-height:54px; font-size:18px}
+  .btn-docx{border-color:#1565C0; color:#1565C0}
+  .btn-docx:hover{background:#E3F2FD}
+  .btn-pdf{border-color:#C62828; color:#C62828}
+  .btn-pdf:hover{background:#FFEBEE}
+  .save-bar .btn:disabled{opacity:.55; cursor:wait}
+  .save-msg{font-size:14px; color:#666; text-align:center; margin-top:8px}
+  .save-msg.ok{color:var(--green-dark); font-weight:700}
+  .save-msg.fail{color:var(--red); font-weight:700}
+
+  /* ===================== 우편번호 찾기 창 ===================== */
+  #postLayer{display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:100; padding:20px}
+  #postLayer .box{max-width:500px; height:min(560px,90vh); margin:5vh auto 0; background:#fff; border-radius:8px; overflow:hidden; display:flex; flex-direction:column}
+  #postHead{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid #ddd; flex:none}
+  #postTitle{font-weight:700; font-size:15px}
+  #postNote{display:none; padding:8px 12px; font-size:13px; background:#FFF8E1; color:#6D4C00; border-bottom:1px solid #FFE082; flex:none}
+  #postLayer .box.has-note #postNote{display:block}
+  #postEmbed{flex:1; min-height:0; width:100%}
+  /* PDF용 양식 (화면 밖에서 그린 뒤 PDF로 변환) */
+  #pdfSheet{position:fixed; left:-10000px; top:0; width:794px; padding:48px 52px; background:#fff; color:#000;
+            font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif; font-size:15px; line-height:1.5}
+  #pdfSheet h1{font-size:28px; letter-spacing:14px; margin:0 0 22px}
+  #pdfSheet table{width:100%; border-collapse:collapse; border-top:2px solid #000}
+  #pdfSheet th,#pdfSheet td{border:1px solid #333; padding:9px 10px; vertical-align:middle}
+  #pdfSheet th{background:#EFEFEF; width:150px; text-align:center; font-weight:700; word-break:keep-all}
+  #pdfSheet .sig{margin-top:22px; text-align:right; font-size:16px}
+  #pdfSheet .sig img{height:62px; vertical-align:middle; margin-left:6px}
+  #pdfSheet .to{margin-top:22px; font-size:20px; font-weight:700}
+  /* 초기화 버튼 */
+  .reset-bar{display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; margin:-8px 0 10px}
+  .btn-reset{border-color:#C62828; color:#C62828}
+  .btn-reset:hover{background:#FFEBEE}
+  /* 예시 데이터 채우기 버튼 */
+  .btn-example{border-color:#EF6C00; color:#EF6C00; margin-right:auto}
+  .btn-example:hover{background:#FFF3E0}
+  /* 품목명 버튼 + 품목 목록 */
+  .btn-item{border-color:#EF6C00; color:#EF6C00; margin-right:auto; font-size:17px}
+  .btn-item:hover,.btn-item.open{background:#FFF3E0}
+  .item-panel{display:none; margin:0 0 14px; padding:12px; border:1px solid #FFCC80; background:#FFFDF7; border-radius:8px}
+  .item-panel.show{display:block}
+  .item-panel .ip-title{font-weight:700; color:#E65100; margin-bottom:8px; font-size:15px}
+  .item-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px}
+  .item-chip{font:inherit; min-height:48px; padding:6px 10px; border:1px solid #FFB74D; border-radius:24px; background:#fff; cursor:pointer; font-weight:700; color:#5D4037}
+  .item-chip:hover{background:#FFF3E0}
+  .item-chip.active{background:#EF6C00; border-color:#EF6C00; color:#fff}
+  .item-panel .ip-note{font-size:13px; color:#777; margin-top:8px}
+  /* 목록에 없는 품목 직접 입력 (콤보박스) */
+  .custom-item{margin-top:14px; padding-top:12px; border-top:1px dashed #FFCC80}
+  .custom-item .ci-title{font-weight:700; color:#E65100; margin-bottom:8px; font-size:15px}
+  .ci-row{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
+  .ci-row input{flex:1 1 200px; min-width:0}
+  .ci-row select{flex:0 1 200px; width:auto; min-width:0}
+  .btn-go{border-color:#EF6C00; background:#EF6C00; color:#fff; font-size:17px}
+  .btn-go:hover{background:#E65100}
+  .ci-msg{font-size:13px; color:#777; margin-top:6px}
+  .ci-msg.fail{color:var(--red); font-weight:700}
+  .example-done{display:none; color:#E65100; font-weight:700; font-size:14px}
+  .example-done.show{display:inline}
+  .reset-ask{display:none; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; background:#FFEBEE; border:1px solid #FFCDD2; border-radius:6px; color:#B71C1C; font-size:15px}
+  .reset-ask.show{display:flex}
+  .reset-ask .yes{background:#C62828; color:#fff; border-color:#C62828}
+  .reset-done{display:none; color:var(--green-dark); font-weight:700; font-size:14px}
+  .reset-done.show{display:inline}
+  .done-btn{display:inline-block; margin-top:14px; padding:12px 20px; border-radius:8px; background:var(--green); color:#fff; font-weight:700; text-decoration:none}
+
+  /* ===================== 제출 완료 화면 ===================== */
+  #done{display:none; text-align:center; padding:60px 20px}
+  #done .check{font-size:64px; color:var(--green)}
+  #done h2{font-size:24px; margin:10px 0}
+
+  /* ===================== 휴대폰 화면(600px 이하) ===================== */
+  @media (max-width:600px){
+    .paper{padding:20px 12px}
+    .row{grid-template-columns:1fr}
+    .th{border-right:0; border-bottom:1px solid #ddd; align-items:flex-start; text-align:left; flex-direction:row; gap:6px; flex-wrap:wrap; padding:10px 12px}
+    .th br{display:none}
+    .th small{display:inline; margin-left:4px}
+    .prim-row{grid-template-columns:22px 1fr; }
+    .prim-row .area-box{grid-column:2}
+    .pyeong{grid-column:2}
+    .sign-area{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ==================== 입력 화면 ==================== -->
+  <div class="paper" id="formPaper">
+    <div class="reset-bar">
+      <button type="button" class="btn btn-item" id="btnItem" aria-expanded="false">🌱 품목명 ▾</button>
+      <span class="example-done" id="exampleDone"></span>
+      <span class="reset-done" id="resetDone">✔ 모두 지웠습니다. 새로 작성해 주세요.</span>
+      <button type="button" class="btn btn-reset" id="btnReset">↺ 초기화 (새로 작성)</button>
+    </div>
+    <div class="reset-ask" id="resetAsk">
+      입력한 내용과 서명을 모두 지울까요?
+      <button type="button" class="btn yes" id="btnResetYes">예, 모두 지우기</button>
+      <button type="button" class="btn" id="btnResetNo">취소</button>
+    </div>
+    <div class="item-panel" id="itemPanel">
+      <div class="ip-title">품목을 누르면 그 품목 농가의 농장현황 예시가 아래 양식에 채워집니다.</div>
+      <div class="item-grid" id="itemGrid"></div>
+      <!-- 목록에 없는 품목: 직접 입력 또는 ▼ 목록에서 선택 -->
+      <div class="custom-item">
+        <div class="ci-title">✏️ 위 목록에 없는 품목은 여기에 품목명을 입력하세요 (예: 참외, 포도, 인삼, 젖소, 장미)</div>
+        <div class="ci-row">
+          <input type="text" id="customItem" list="itemList" maxlength="20" autocomplete="off" placeholder="품목명 입력 또는 ▼ 눌러 선택">
+          <select id="customCat" aria-label="품목 분류">
+            <option value="">분류: 자동 판별</option>
+            <option value="fruit">과수</option>
+            <option value="gh">시설채소(과채류)</option>
+            <option value="veg">노지채소</option>
+            <option value="leafy">엽채류·쌈채소</option>
+            <option value="herb">특용·약용작물</option>
+            <option value="mush">버섯</option>
+            <option value="flower">화훼</option>
+            <option value="grain">식량작물(곡류·두류)</option>
+            <option value="live">축산·양봉</option>
+            <option value="general">기타 일반작물</option>
+          </select>
+          <button type="button" class="btn btn-go" id="btnCustomItem">예시 만들기</button>
+        </div>
+        <datalist id="itemList"></datalist>
+        <div class="ci-msg" id="customMsg">입력한 품목에 맞춰 품목·면적·가공품·체험·해결과제 예시를 만들어 아래 양식에 채웁니다. 분류를 직접 고르면 그 분류 기준으로 만듭니다.</div>
+      </div>
+      <div class="ip-note">※ 작성 요령 안내용 가상 예시입니다. 본인 내용으로 고쳐 쓰거나 [초기화] 후 새로 작성해 주세요.</div>
+    </div>
+    <h1>농장현황</h1>
+    <div class="course" id="courseName"></div>
+    <div class="notice">아래 항목을 입력하신 후 맨 아래 <b>[제출]</b> 버튼을 눌러 주세요. (소요시간 약 5분)<br>
+      <span style="font-size:14px"><span class="req">*</span> 표시는 꼭 입력해야 하는 항목입니다.</span></div>
+
+
+    <form id="farmForm" novalidate autocomplete="on">
+      <div class="form-table">
+
+        <!-- ① 성명 -->
+        <div class="row" id="g-name">
+          <div class="th"><div>①성명<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="inline">
+              <input type="text" id="name" name="name" placeholder="홍길동" maxlength="30" autocomplete="name">
+              <div class="paren">( <input type="text" id="farmName" name="farmName" placeholder="농장명/상호 (선택)" maxlength="50"> )</div>
+            </div>
+            <div class="err" id="e-name">성명을 입력해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ② 연령 -->
+        <div class="row" id="g-age">
+          <div class="th"><div>②연령<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="inline">
+              <input type="number" id="age" name="age" class="w-age" min="15" max="100" inputmode="numeric" placeholder="예) 52">
+              <span class="unit">세</span>
+            </div>
+            <div class="err" id="e-age">연령을 15~100 사이 숫자로 입력해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ③ 성별 -->
+        <div class="row" id="g-gender">
+          <div class="th"><div>③성별<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="choices" id="genderBox">
+              <label class="choice"><input type="radio" name="gender" value="남"> 남</label>
+              <label class="choice"><input type="radio" name="gender" value="여"> 여</label>
+            </div>
+            <div class="err" id="e-gender">성별을 선택해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ④ 주소 -->
+        <div class="row" id="g-address">
+          <div class="th"><div>④주 소<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="inline" style="margin-bottom:8px">
+              <input type="text" id="zipcode" name="zipcode" placeholder="우편번호" readonly style="max-width:140px;flex:0 0 140px;background:#FAFAFA">
+              <button type="button" class="btn" id="btnPost">🔍 주소 검색</button>
+            </div>
+            <textarea id="address1" name="address1" rows="1" class="addr-full" placeholder="여기를 누르면 주소 검색창이 열립니다 (도로명·지번 검색)" autocomplete="street-address"></textarea>
+            <div class="addr-pick" id="addrPick"></div>
+            <input type="text" id="address2" name="address2" placeholder="상세주소 (동·호수, 번지 등)">
+            <div class="err" id="e-address">주소를 입력해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ⑤ 휴대폰번호 -->
+        <div class="row" id="g-phone">
+          <div class="th"><div>⑤휴대폰번호<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="prefix">
+              <span>010-</span>
+              <input type="tel" id="phone" name="phone" inputmode="numeric" placeholder="1234-5678" maxlength="9" autocomplete="tel-local">
+            </div>
+            <div class="err" id="e-phone">010 뒤 8자리를 정확히 입력해 주세요. (예: 1234-5678)</div>
+          </div>
+        </div>
+
+        <!-- ⑥ E-mail -->
+        <div class="row" id="g-email">
+          <div class="th"><div>⑥E-mail<span class="req">*</span></div></div>
+          <div class="td">
+            <input type="email" id="email" name="email" placeholder="example@naver.com" autocomplete="email">
+            <div class="hint">접수 확인 메일이 이 주소로 발송됩니다.</div>
+            <div class="err" id="e-email">E-mail 주소 형식이 올바르지 않습니다.</div>
+          </div>
+        </div>
+
+        <!-- ⑦ 농장형태 -->
+        <div class="row" id="g-farmType">
+          <div class="th"><div>⑦농장형태<span class="req">*</span><small>(○ 표시를 함 · 복수 선택 가능)</small></div></div>
+          <div class="td">
+            <div class="choices" id="farmTypeBox">
+              <label class="choice"><input type="checkbox" name="farmType" value="시설재배"> 시설재배</label>
+              <label class="choice"><input type="checkbox" name="farmType" value="노지재배"> 노지재배</label>
+              <label class="choice"><input type="checkbox" name="farmType" value="기타재배" id="farmTypeEtcChk"> 기타재배</label>
+            </div>
+            <div class="etc-box" id="farmTypeEtcBox">
+              <input type="text" id="farmTypeEtc" name="farmTypeEtc" placeholder="기타재배 내용 (예: 버섯재배사, 수경재배 등)" maxlength="60">
+            </div>
+            <div class="err" id="e-farmType">농장형태를 하나 이상 선택해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ⑧ 1차산업 -->
+        <div class="row" id="g-primary">
+          <div class="th"><div>⑧1차산업 <br>생산(품목, 규모)<span class="req">*</span></div></div>
+          <div class="td">
+            <div class="line3">
+              <div class="prim-row">
+                <b>1.</b>
+                <input type="text" id="p1item" name="p1item" placeholder="품목 (예: 시설수박) ※필수" maxlength="40">
+                <div class="area-box"><input type="number" id="p1area" name="p1area" min="0" inputmode="numeric" placeholder="면적"><span class="unit">㎡</span></div>
+                <div class="pyeong" id="p1py"></div>
+              </div>
+              <div class="prim-row">
+                <b>2.</b>
+                <input type="text" id="p2item" name="p2item" placeholder="품목 (선택)" maxlength="40">
+                <div class="area-box"><input type="number" id="p2area" name="p2area" min="0" inputmode="numeric" placeholder="면적"><span class="unit">㎡</span></div>
+                <div class="pyeong" id="p2py"></div>
+              </div>
+              <div class="prim-row">
+                <b>3.</b>
+                <input type="text" id="p3item" name="p3item" placeholder="품목 (선택)" maxlength="40">
+                <div class="area-box"><input type="number" id="p3area" name="p3area" min="0" inputmode="numeric" placeholder="면적"><span class="unit">㎡</span></div>
+                <div class="pyeong" id="p3py"></div>
+              </div>
+            </div>
+            <div class="err" id="e-primary">1번 품목을 입력해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ⑨ 2차산업 -->
+        <div class="row">
+          <div class="th"><div>⑨2차산업 <br>가공품목<small>(가공품명)</small></div></div>
+          <div class="td line3">
+            <div class="num-row"><b>1.</b><input type="text" id="s1" name="s1" placeholder="예) 수박즙" maxlength="60"></div>
+            <div class="num-row"><b>2.</b><input type="text" id="s2" name="s2" maxlength="60"></div>
+            <div class="num-row"><b>3.</b><input type="text" id="s3" name="s3" maxlength="60"></div>
+          </div>
+        </div>
+
+        <!-- ⑩ 3차산업 -->
+        <div class="row">
+          <div class="th"><div>⑩3차산업 <br>체험,관광, <br>치유농업등<small>(프로그램)</small></div></div>
+          <div class="td line3">
+            <div class="num-row"><b>1.</b><input type="text" id="t1" name="t1" placeholder="예) 수박 수확체험" maxlength="60"></div>
+            <div class="num-row"><b>2.</b><input type="text" id="t2" name="t2" maxlength="60"></div>
+            <div class="num-row"><b>3.</b><input type="text" id="t3" name="t3" maxlength="60"></div>
+          </div>
+        </div>
+
+        <!-- ⑪ 농장유형 -->
+        <div class="row" id="g-category">
+          <div class="th"><div>⑪농장유형<span class="req">*</span><small>(○ 표시를 함)</small></div></div>
+          <div class="td">
+            <div class="choices" id="categoryBox">
+              <label class="choice"><input type="radio" name="farmCategory" value="생산중심형"> 생산중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="가공중심형"> 가공중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="유통중심형"> 유통중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="외식중심형"> 외식중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="치유체험중심형"> 치유체험중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="농촌관광중심형"> 농촌관광중심형</label>
+              <label class="choice"><input type="radio" name="farmCategory" value="기타"> 기타</label>
+            </div>
+            <div class="etc-box" id="categoryEtcBox">
+              <input type="text" id="farmCategoryEtc" name="farmCategoryEtc" placeholder="기타 유형 내용" maxlength="60">
+            </div>
+            <div class="err" id="e-category">농장유형을 하나 선택해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- ⑫ 예상 매출액 -->
+        <div class="row">
+          <div class="th"><div>⑫( <span id="yearLabel">2027</span> )연도 <br>예상 매출액<small>(단위:천원)</small></div></div>
+          <div class="td">
+            <div class="inline">
+              <select id="salesYear" name="salesYear" style="max-width:130px;flex:0 0 130px">
+                <option value="2026">2026년</option>
+                <option value="2027" selected>2027년</option>
+                <option value="2028">2028년</option>
+                <option value="2029">2029년</option>
+                <option value="2030">2030년</option>
+              </select>
+              <input type="text" id="salesAmount" name="salesAmount" inputmode="numeric" placeholder="예) 150,000" maxlength="15" style="flex:1 1 160px;text-align:right">
+              <span class="unit">천원</span>
+            </div>
+            <div class="hint" id="salesKor">천원 단위로 입력합니다. (1억원 = 100,000천원)</div>
+          </div>
+        </div>
+
+        <!-- ⑬ 해결해야 할 과제 -->
+        <div class="row" id="g-tasks">
+          <div class="th"><div>⑬해결해야 할 과제<span class="req">*</span></div></div>
+          <div class="td line3">
+            <div>
+              <div class="num-row"><b>1.</b><textarea id="k1" name="k1" maxlength="300" placeholder="예) 판로 확보가 어렵습니다. 온라인 판매를 시작하고 싶습니다. ※필수"></textarea></div>
+              <div class="counter"><span id="k1c">0</span> / 300자</div>
+            </div>
+            <div>
+              <div class="num-row"><b>2.</b><textarea id="k2" name="k2" maxlength="300" placeholder="(선택)"></textarea></div>
+              <div class="counter"><span id="k2c">0</span> / 300자</div>
+            </div>
+            <div>
+              <div class="num-row"><b>3.</b><textarea id="k3" name="k3" maxlength="300" placeholder="(선택)"></textarea></div>
+              <div class="counter"><span id="k3c">0</span> / 300자</div>
+            </div>
+            <div class="err" id="e-tasks">1번 과제를 입력해 주세요.</div>
+          </div>
+        </div>
+      </div><!-- /form-table -->
+
+      <!-- 개인정보 수집·이용 동의 -->
+      <div class="consent" id="g-consent">
+        <h3>개인정보 수집·이용 동의 <span class="req">*</span></h3>
+        <ul>
+          <li><b>수집 항목:</b> 성명, 연령, 성별, 주소, 휴대폰번호, E-mail, 농장 정보</li>
+          <li><b>이용 목적:</b> 교육과정 운영 및 1:1 맞춤 컨설팅</li>
+          <li><b>보유 기간:</b> 교육과정 종료 후 1년</li>
+        </ul>
+        <p class="warn">※ 개인정보 수집·이용에 동의하지 않을 수 있으나, 동의하지 않으면 제출할 수 없습니다.</p>
+        <label class="choice"><input type="checkbox" id="consent" name="consent"> 위 내용을 읽었으며 개인정보 수집·이용에 동의합니다.</label>
+        <div class="err" id="e-consent">개인정보 수집·이용에 동의해 주세요.</div>
+      </div>
+
+      <!-- 서명부 -->
+      <div class="sign-area" id="g-sign">
+        <div class="sign-date" id="signDate"></div>
+        <div class="sign-who">신청자 : <b id="signName">&nbsp;</b> (서명)<span class="req">*</span></div>
+        <div class="pad-box">
+          <canvas id="sigPad"></canvas>
+          <div class="pad-tools">
+            <span>↑ 네모 칸 안에 손가락이나 마우스로 서명해 주세요.</span>
+            <button type="button" class="btn" id="btnClear">다시 쓰기</button>
+          </div>
+          <div class="err" id="e-sign" style="text-align:left">서명을 해 주세요.</div>
+        </div>
+      </div>
+
+      <div class="to" id="toLabel">김유열 강사 귀하</div>
+
+      <button type="submit" class="submit" id="btnSubmit">제 출</button>
+      <div class="alert" id="alertBox"></div>
+      <div class="saved-note" id="savedNote">입력 중인 내용은 이 기기에 임시 저장됩니다. (서명은 저장되지 않음)</div>
+
+      <!-- 내 기기에 파일로 저장 (제출과 별도) -->
+      <div class="save-bar">
+        <button type="button" class="btn btn-docx" id="btnSaveDocx">📄 docx저장</button>
+        <button type="button" class="btn btn-pdf" id="btnSavePdf">📕 pdf저장</button>
+      </div>
+      <div class="save-msg" id="saveMsg">입력한 내용을 Word(.docx) 또는 PDF 파일로 내 기기에 저장합니다. (제출되지는 않음)</div>
+    </form>
+  </div>
+
+  <!-- ==================== 제출 완료 화면 ==================== -->
+  <div class="paper" id="done">
+    <div class="check">✔</div>
+    <h2>제출이 완료되었습니다.</h2>
+    <p style="font-size:18px">감사합니다. – <span id="doneName">김유열 강사</span></p>
+    <p style="color:#666" id="doneInfo"></p>
+    <a class="done-btn" id="myPdf" style="display:none">📄 제출한 농장현황 PDF 내 기기에 저장</a>
+    <br><button type="button" class="btn" id="btnNewForm" style="margin-top:14px">↺ 새로 작성하기</button>
+  </div>
+</div>
+
+<!-- PDF로 변환할 양식 (화면에는 보이지 않음) -->
+<div id="pdfSheet" aria-hidden="true"></div>
+
+<!-- 우편번호 찾기 창 -->
+<div id="postLayer">
+  <div class="box">
+    <div id="postHead"><span id="postTitle">주소 검색 → 원하는 주소를 누르세요</span>
+    <button type="button" class="btn" id="btnPostClose">닫기 ✕</button></div>
+    <div id="postNote"></div>
+    <div id="postEmbed"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ *  ★ 설정값(CONFIG) ★
+ *  [제출]을 누르면 아래 WEBHOOK_URL(김유열 강사 Make 계정의 자동화)로 작성 결과가
+ *  전송되고, 즉시 kyouyeol9287@gmail.com 으로 메일이 자동 발송됩니다.
+ *  - 별도 설정·로그인·승인 필요 없음 (PC에서 바로 열어도, 카톡·홈페이지에서 열어도 동작)
+ * ============================================================ */
+var CONFIG = {
+  WEBHOOK_URL: 'https://hook.us2.make.com/mirt3q97jpvfsvqoasbjdwx3xn5olbou', // 수정하지 마세요
+  ADDR_RELAY: 'https://hook.us2.make.com/ovyv0r6zb3f5lw4etkobv2h8oytti1nj', // 주소검색 중계 페이지(김유열 Make) - 수정하지 마세요
+  RECIPIENT: 'kyouyeol9287@gmail.com',    // 받는 사람
+  COURSE_NAME: '',                        // 교육과정명 (화면 상단·메일 제목에 표시, 비우면 표시 안 함)
+  INSTRUCTOR: '김유열 강사'                // 강사 이름
+};
+var COURSE_NAME = CONFIG.COURSE_NAME;
+var INSTRUCTOR  = CONFIG.INSTRUCTOR;
+
+var DRAFT_KEY = 'farmStatusDraft_v1';   // 임시 저장 이름
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- 화면 초기 설정 ---------- */
+$('courseName').textContent = COURSE_NAME;
+$('toLabel').textContent = INSTRUCTOR + ' 귀하';
+$('doneName').textContent = INSTRUCTOR;
+
+
+// 오늘 날짜 "2026. 11. 22." 형식 (수정 불가 표시)
+function todayText() {
+  var d = new Date();
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+}
+$('signDate').textContent = todayText();
+
+/* ---------- 성명 → 서명부 '신청자'에 자동 표시 ---------- */
+function syncName() { $('signName').innerHTML = $('name').value.trim() ? escapeHtml($('name').value.trim()) : '&nbsp;'; }
+$('name').addEventListener('input', syncName);
+function escapeHtml(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------- ⑤ 휴대폰: 숫자만, 자동 하이픈 (1234-5678) ---------- */
+$('phone').addEventListener('input', function () {
+  var v = this.value.replace(/\D/g, '').slice(0, 8);
+  this.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v;
+});
+
+/* ---------- ⑦ 기타재배 / ⑪ 기타 선택 시 입력칸 보이기 ---------- */
+function toggleEtc() {
+  $('farmTypeEtcBox').classList.toggle('show', $('farmTypeEtcChk').checked);
+  var cat = document.querySelector('input[name=farmCategory]:checked');
+  $('categoryEtcBox').classList.toggle('show', !!cat && cat.value === '기타');
+}
+document.querySelectorAll('input[name=farmType],input[name=farmCategory]').forEach(function (el) {
+  el.addEventListener('change', toggleEtc);
+});
+
+/* ---------- ⑧ 면적(㎡) → 평 환산 표시 ---------- */
+function showPyeong(i) {
+  var v = parseFloat($('p' + i + 'area').value);
+  $('p' + i + 'py').textContent = v > 0 ? '≈ ' + (v / 3.3058).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '평' : '';
+}
+[1, 2, 3].forEach(function (i) { $('p' + i + 'area').addEventListener('input', function () { showPyeong(i); }); });
+
+/* ---------- ⑫ 연도 라벨, 금액 쉼표 + 억/만원 환산 ---------- */
+$('salesYear').addEventListener('change', function () { $('yearLabel').textContent = this.value; });
+function salesNumber() { return $('salesAmount').value.replace(/\D/g, ''); }
+function formatSales() {
+  var raw = salesNumber().replace(/^0+(?=\d)/, '');
+  $('salesAmount').value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+  if (!raw) { $('salesKor').textContent = '천원 단위로 입력합니다. (1억원 = 100,000천원)'; return; }
+  var won = Number(raw) * 1000;             // 천원 → 원
+  var eok = Math.floor(won / 100000000);    // 억
+  var man = Math.floor((won % 100000000) / 10000); // 만원
+  var txt = '약 ';
+  if (eok) txt += eok.toLocaleString('ko-KR') + '억 ';
+  if (man) txt += man.toLocaleString('ko-KR') + '만원';
+  else if (eok) txt += '원';
+  else txt += Number(raw).toLocaleString('ko-KR') + '천원';
+  $('salesKor').textContent = txt.trim().replace('억 원', '억원');
+}
+$('salesAmount').addEventListener('input', formatSales);
+
+/* ---------- ⑬ 글자 수 표시 ---------- */
+function countChars(i) { $('k' + i + 'c').textContent = $('k' + i).value.length; }
+[1, 2, 3].forEach(function (i) { $('k' + i).addEventListener('input', function () { countChars(i); }); });
+
+/* ============================================================
+ *  ④ 주소 검색 (다음 우편번호) - 검색 결과의 도로명/지번 주소를 누르면 주소칸에 자동 입력
+ *   - 도로명 주소를 누르면 도로명, [지번] 주소를 누르면 지번 주소가 입력됨
+ *   - ※ PC에 저장된 파일(file://)을 직접 열면 다음 우편번호 서비스 정책상
+ *        결과를 눌러도 값이 전달되지 않습니다 → 반드시 인터넷 주소(https://)로 열어 사용
+ * ============================================================ */
+function fillAddress(data) {
+  // ① 클릭한 주소 종류에 맞는 '전체 주소' 만들기 (시·도부터 건물번호까지)
+  var isRoad = data.userSelectedType !== 'J';                 // 도로명(R) 또는 기본값
+  var road  = data.roadAddress || data.autoRoadAddress || data.address || '';
+  var jibun = data.jibunAddress || data.autoJibunAddress || '';
+  var addr  = isRoad ? road : (jibun || road);
+  // ② 도로명 주소일 때 참고항목 (법정동, 건물명) 붙이기 - 공식 표기법
+  if (isRoad) {
+    var extra = [];
+    if (data.bname && /(동|로|가)$/.test(data.bname)) extra.push(data.bname);
+    if (data.buildingName) extra.push(data.buildingName);
+    if (extra.length) addr += ' (' + extra.join(', ') + ')';
+  }
+  $('zipcode').value = data.zonecode || '';
+  $('address1').value = addr;
+  autoGrow($('address1'));
+  // ③ 선택 확인 표시 (도로명 + 지번 함께 보여줌)
+  $('addrPick').innerHTML = '✔ 선택한 주소<br>· 도로명: ' + escapeHtml(road) + (jibun ? '<br>· 지번: ' + escapeHtml(jibun) : '');
+  $('addrPick').classList.add('show');
+  $('address1').classList.remove('invalid');
+  $('e-address').classList.remove('show');
+  closePost();
+  $('address2').focus();
+  saveDraft();
+}
+// 주소칸 높이를 글자 길이에 맞게 자동 조절 (긴 주소도 잘리지 않고 모두 보이게)
+function autoGrow(el) { el.style.height = 'auto'; el.style.height = Math.max(44, el.scrollHeight + 2) + 'px'; }
+$('address1').addEventListener('input', function () { autoGrow(this); });
+window.addEventListener('resize', function () { autoGrow($('address1')); });
+function closePost() { clearTimeout(relayTimer); $('postLayer').style.display = 'none'; $('postEmbed').innerHTML = ''; }
+/* 우편번호 서비스 스크립트 불러오기
+   - 1순위: 카카오 새 주소(t1.kakaocdn.net) / 2순위: 기존 주소(t1.daumcdn.net, 2026.11.30까지)
+   - 페이지가 열리면 미리 불러오고, 실패하면 버튼을 누를 때 다시 시도 */
+var POSTCODE_SRC = [
+  'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js',
+  'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+];
+var postcodeLoading = null;
+function loadPostcode() {
+  if (window.daum && daum.Postcode) return Promise.resolve();
+  if (postcodeLoading) return postcodeLoading;
+  postcodeLoading = new Promise(function (resolve, reject) {
+    var i = 0;
+    (function tryNext() {
+      if (i >= POSTCODE_SRC.length) { postcodeLoading = null; return reject(new Error('load fail')); }
+      var sc = document.createElement('script');
+      sc.src = POSTCODE_SRC[i++];   // ※ 주소 뒤에 ?v= 등 파라미터를 붙이면 카카오가 '허용되지 않는 파라미터' 오류를 냄
+      sc.async = true;
+      var timer = setTimeout(function () { sc.onload = sc.onerror = null; sc.remove(); tryNext(); }, 8000);
+      sc.onload = function () {
+        clearTimeout(timer);
+        if (window.daum && daum.Postcode) resolve(); else tryNext();
+      };
+      sc.onerror = function () { clearTimeout(timer); sc.remove(); tryNext(); };
+      document.head.appendChild(sc);
+    })();
+  });
+  return postcodeLoading;
+}
+loadPostcode().catch(function () {});   // 페이지 열릴 때 미리 불러두기
+
+/* ------------------------------------------------------------
+ * ★ 주소 클릭이 입력되지 않던 문제 해결 ★
+ *  - 카카오 우편번호는 이 양식이 '파일'(카톡으로 받은 파일, PC 저장 파일)로 열리면
+ *    결과를 눌러도 값을 돌려주지 못함
+ *  - 해결: 김유열 Make 계정의 https 중계 페이지(ADDR_RELAY) 안에서 우편번호 검색을 띄우고,
+ *    사용자가 주소를 누르면 중계 페이지가 이 양식으로 결과를 전달 → 어디서 열어도 바로 입력
+ *  - 중계 페이지가 응답하지 않으면 예전 방식(직접 검색창)으로 자동 전환
+ * ------------------------------------------------------------ */
+var RELAY_ORIGIN = (function () { try { return new URL(CONFIG.ADDR_RELAY).origin; } catch (e) { return ''; } })();
+var relayReady = false, relayTimer = null;
+window.addEventListener('message', function (e) {
+  if (!RELAY_ORIGIN || e.origin !== RELAY_ORIGIN || !e.data || typeof e.data !== 'object') return;
+  if (e.data.farmAddr === 'ready') { relayReady = true; clearTimeout(relayTimer); $('postNote').textContent = ''; document.querySelector('#postLayer .box').classList.remove('has-note'); }
+  else if (e.data.farmAddr === 'done' && e.data.data) { fillAddress(e.data.data); }
+  else if (e.data.farmAddr === 'fail') { clearTimeout(relayTimer); directPost(); }
+});
+function openPost() {
+  var box = document.querySelector('#postLayer .box');
+  box.classList.add('has-note');
+  $('postNote').textContent = '⏳ 주소 검색창을 불러오는 중입니다…';
+  $('postEmbed').innerHTML = '';
+  $('postLayer').style.display = 'block';
+  if (!CONFIG.ADDR_RELAY) return directPost();
+  relayReady = false;
+  var fr = document.createElement('iframe');
+  fr.src = CONFIG.ADDR_RELAY + '#q=' + encodeURIComponent($('address1').value.trim());
+  fr.title = '주소 검색';
+  fr.style.cssText = 'border:0;width:100%;height:100%;display:block';
+  $('postEmbed').appendChild(fr);
+  clearTimeout(relayTimer);
+  relayTimer = setTimeout(function () { if (!relayReady) directPost(); }, 9000);   // 9초 안에 응답 없으면 직접 방식
+}
+function directPost() {
+  var box = document.querySelector('#postLayer .box');
+  if ($('postLayer').style.display !== 'block') return;
+  loadPostcode().then(function () {
+    var isLocal = !/^https?:$/.test(location.protocol);
+    box.classList.toggle('has-note', isLocal);
+    $('postNote').textContent = isLocal ?
+      '※ 주소를 눌러도 입력되지 않으면 [닫기] 후 주소칸에 직접 입력해 주세요. (직접 입력해도 제출됩니다)' : '';
+    $('postEmbed').innerHTML = '';
+    new daum.Postcode({
+      oncomplete: fillAddress,
+      width: '100%', height: '100%',
+      animation: false, hideMapBtn: true, hideEngBtn: true,
+      autoMappingRoad: true, autoMappingJibun: true
+    }).embed($('postEmbed'), { q: $('address1').value.trim(), autoClose: false });
+  }).catch(function () {
+    closePost();
+    $('alertBox').innerHTML = '주소 검색 서비스에 연결하지 못했습니다. 인터넷 연결을 확인하고 [주소 검색]을 다시 눌러 주세요. (계속 안 되면 주소를 직접 입력해도 제출됩니다)';
+    $('alertBox').classList.add('show');
+    $('address1').focus();
+  });
+}
+$('btnPost').addEventListener('click', openPost);
+// 기본주소 칸을 누르거나 엔터를 쳐도 검색창이 뜨도록
+$('address1').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); openPost(); } });
+$('address1').addEventListener('click', function () { if (!this.value.trim()) openPost(); });   // 빈 주소칸을 누르면 바로 검색창
+$('postLayer').addEventListener('click', function (e) { if (e.target === this) closePost(); });
+$('btnPostClose').addEventListener('click', closePost);
+
+/* ============================================================
+ *  서명 패드 (손가락·마우스·펜 모두 가능)
+ * ============================================================ */
+var pad = $('sigPad'), ctx = pad.getContext('2d'), drawing = false, signed = false, last = null;
+function resizePad() {
+  // 화면 크기에 맞게 캔버스 해상도 조정 (크기가 바뀌면 서명은 지워짐)
+  var ratio = Math.max(window.devicePixelRatio || 1, 1);
+  var w = pad.offsetWidth, h = pad.offsetHeight;
+  if (pad.width === Math.round(w * ratio) && pad.height === Math.round(h * ratio)) return;
+  pad.width = Math.round(w * ratio); pad.height = Math.round(h * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+  signed = false;
+}
+function pos(e) { var r = pad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+pad.addEventListener('pointerdown', function (e) {
+  e.preventDefault(); drawing = true; last = pos(e);
+  try { pad.setPointerCapture(e.pointerId); } catch (x) {}
+  ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill();
+});
+pad.addEventListener('pointermove', function (e) {
+  if (!drawing) return; e.preventDefault();
+  var p = pos(e);
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p; signed = true;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+  pad.addEventListener(ev, function () {
+    if (drawing && signed) { $('e-sign').classList.remove('show'); pad.classList.remove('invalid'); }
+    drawing = false;
+  });
+});
+$('btnClear').addEventListener('click', function () {
+  ctx.clearRect(0, 0, pad.width, pad.height); signed = false;
+});
+window.addEventListener('resize', resizePad);
+
+// 서명을 흰 배경 PNG로 변환 (메일·PDF에서 깔끔하게 보이도록)
+function signatureDataUrl() {
+  var c = document.createElement('canvas');
+  c.width = pad.width; c.height = pad.height;
+  var x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(pad, 0, 0);
+  // 너무 큰 이미지는 줄여서 전송 (가로 최대 600px)
+  if (c.width > 600) {
+    var s = document.createElement('canvas');
+    s.width = 600; s.height = Math.round(c.height * 600 / c.width);
+    s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+    c = s;
+  }
+  return c.toDataURL('image/png');
+}
+
+/* ============================================================
+ *  입력값 모으기
+ * ============================================================ */
+function val(id) { return $(id).value.trim(); }
+function collect() {
+  var cat = document.querySelector('input[name=farmCategory]:checked');
+  var gen = document.querySelector('input[name=gender]:checked');
+  var digits = $('phone').value.replace(/\D/g, '');
+  return {
+    name: val('name'), farmName: val('farmName'),
+    age: val('age'), gender: gen ? gen.value : '',
+    zipcode: val('zipcode'), address1: val('address1'), address2: val('address2'),
+    phone: digits.length === 8 ? '010-' + digits.slice(0, 4) + '-' + digits.slice(4) : '',
+    email: val('email'),
+    farmTypes: Array.prototype.map.call(document.querySelectorAll('input[name=farmType]:checked'), function (x) { return x.value; }),
+    farmTypeEtc: val('farmTypeEtc'),
+    primary: [1, 2, 3].map(function (i) { return { item: val('p' + i + 'item'), area: val('p' + i + 'area') }; }),
+    secondary: [val('s1'), val('s2'), val('s3')],
+    tertiary: [val('t1'), val('t2'), val('t3')],
+    farmCategory: cat ? cat.value : '', farmCategoryEtc: val('farmCategoryEtc'),
+    salesYear: $('salesYear').value, salesAmount: salesNumber(),
+    tasks: [val('k1'), val('k2'), val('k3')],
+    consent: $('consent').checked
+  };
+}
+
+/* ============================================================
+ *  필수 항목 검사 → 첫 번째 잘못된 칸으로 이동
+ * ============================================================ */
+function validate(d) {
+  // 이전 오류 표시 지우기
+  document.querySelectorAll('.err.show').forEach(function (e) { e.classList.remove('show'); });
+  document.querySelectorAll('.invalid').forEach(function (e) { e.classList.remove('invalid'); });
+  document.querySelectorAll('.group-invalid').forEach(function (e) { e.classList.remove('group-invalid'); });
+
+  var problems = []; // [오류문구id, 강조할 요소]
+  if (!d.name) problems.push(['e-name', $('name')]);
+  var age = Number(d.age);
+  if (!d.age || !(age >= 15 && age <= 100)) problems.push(['e-age', $('age')]);
+  if (!d.gender) problems.push(['e-gender', $('genderBox'), true]);
+  if (!d.address1) problems.push(['e-address', $('address1')]);
+  if (!d.phone) problems.push(['e-phone', $('phone')]);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) problems.push(['e-email', $('email')]);
+  if (!d.farmTypes.length) problems.push(['e-farmType', $('farmTypeBox'), true]);
+  if (!d.primary[0].item) problems.push(['e-primary', $('p1item')]);
+  if (!d.farmCategory) problems.push(['e-category', $('categoryBox'), true]);
+  if (!d.tasks[0]) problems.push(['e-tasks', $('k1')]);
+  if (!d.consent) problems.push(['e-consent', $('consent').parentNode, true]);
+  if (!signed) problems.push(['e-sign', pad]);
+
+  problems.forEach(function (p) {
+    $(p[0]).classList.add('show');
+    p[1].classList.add(p[2] ? 'group-invalid' : 'invalid');
+  });
+  if (problems.length) {
+    var first = problems[0][1];
+    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var focusEl = first.matches('input,textarea,select') ? first : first.querySelector('input');
+    if (focusEl) setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 400);
+  }
+  return problems.length === 0;
+}
+// 입력을 고치면 그 칸의 빨간 표시 제거
+document.getElementById('farmForm').addEventListener('input', function (e) {
+  var row = e.target.closest('.row, .consent');
+  if (!row) return;
+  row.querySelectorAll('.invalid').forEach(function (x) { x.classList.remove('invalid'); });
+  row.querySelectorAll('.group-invalid').forEach(function (x) { x.classList.remove('group-invalid'); });
+  row.querySelectorAll('.err.show').forEach(function (x) { x.classList.remove('show'); });
+});
+
+/* ============================================================
+ *  메일 내용 만들기 - 원본 양식 ①~⑬ 순서
+ * ============================================================ */
+function nowText() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function numK(n) { return n === '' || n == null ? '' : Number(n).toLocaleString('ko-KR'); }
+function esc(s) { return escapeHtml(String(s == null ? '' : s)).replace(/\n/g, '<br>'); }
+
+// 표의 각 줄 [항목명, 값] 목록 (메일 HTML과 '메일로 제출하기' 비상용 텍스트에 공통 사용)
+function buildItems(d) {
+  var farmTypes = d.farmTypes.map(function (x) { return x === '기타재배' && d.farmTypeEtc ? '기타재배(' + d.farmTypeEtc + ')' : x; }).join(', ');
+  var prim = d.primary.map(function (r) { return r.item ? r.item + (r.area ? ' (' + numK(r.area) + '㎡)' : '') : ''; });
+  var cat = d.farmCategory === '기타' && d.farmCategoryEtc ? '기타(' + d.farmCategoryEtc + ')' : d.farmCategory;
+  var addr = [d.zipcode ? '(' + d.zipcode + ')' : '', d.address1, d.address2].join(' ').replace(/\s+/g, ' ').trim();
+  function list3(arr) { return [0, 1, 2].map(function (i) { return (i + 1) + '. ' + (arr[i] || ''); }).join('\n'); }
+  return [
+    ['①성명', d.name + (d.farmName ? ' ( ' + d.farmName + ' )' : '')],
+    ['②연령', d.age + ' 세'],
+    ['③성별', d.gender],
+    ['④주소', addr],
+    ['⑤휴대폰번호', d.phone],
+    ['⑥E-mail', d.email],
+    ['⑦농장형태', farmTypes],
+    ['⑧1차산업 생산(품목, 규모)', list3(prim)],
+    ['⑨2차산업 가공품목(가공품명)', list3(d.secondary)],
+    ['⑩3차산업 체험·관광·치유농업 등(프로그램)', list3(d.tertiary)],
+    ['⑪농장유형', cat],
+    ['⑫(' + d.salesYear + ')연도 예상 매출액', d.salesAmount ? numK(d.salesAmount) + ' 천원' : ''],
+    ['⑬해결해야 할 과제', list3(d.tasks)],
+    ['개인정보 수집·이용', d.consent ? '동의함' : '미동의']
+  ];
+}
+function buildSubject(d, stamp) {
+  return (CONFIG.COURSE_NAME ? '[' + CONFIG.COURSE_NAME + '] ' : '') +
+    '[농장현황 접수] ' + d.name + (d.farmName ? '(' + d.farmName + ')' : '') + ' - ' + stamp;
+}
+function buildMailHtml(d, stamp) {
+  var th = 'border:1px solid #555;background:#F2F2F2;padding:8px 6px;text-align:center;font-weight:bold;width:30%;';
+  var td = 'border:1px solid #555;padding:8px 10px;';
+  var rows = buildItems(d).map(function (it) {
+    return '<tr><th style="' + th + '">' + esc(it[0]) + '</th><td style="' + td + '">' + esc(it[1]) + '</td></tr>';
+  }).join('');
+  return '<div style="font-family:\'Malgun Gothic\',sans-serif;font-size:14px;color:#222;max-width:720px">' +
+    '<p>새 「농장현황」이 접수되었습니다. (접수일시: ' + esc(stamp) + ')</p>' +
+    '<h2 style="text-align:center;letter-spacing:8px;margin:14px 0">농장현황</h2>' +
+    (CONFIG.COURSE_NAME ? '<p style="text-align:center">' + esc(CONFIG.COURSE_NAME) + '</p>' : '') +
+    '<table style="border-collapse:collapse;width:100%">' + rows + '</table>' +
+    '<div style="text-align:right;margin-top:16px"><p>' + esc(todayText()) + '</p>' +
+    '<p>신청자 : <b>' + esc(d.name) + '</b> (서명 완료 · 전자서명)</p></div>' +
+    '<p style="font-weight:bold;font-size:16px">' + esc(CONFIG.INSTRUCTOR) + ' 귀하</p>' +
+    '<p style="color:#888;font-size:12px">※ 신청자 회신: ' + esc(d.email) + ' / ' + esc(d.phone) + '</p></div>';
+}
+
+/* ============================================================
+ *  자동 발송 - Make 웹훅으로 전송 → 김유열 강사 Gmail 도착
+ * ============================================================ */
+/* ============================================================
+ *  PDF 만들기 - 원본 「농장현황」 양식 모양 + 서명 이미지 → A4 1쪽 PDF
+ * ============================================================ */
+var lastPdf = null;   // 제출 완료 화면에서 '내 기기에 저장'용
+function pdfFileName(d, stamp) {
+  return '농장현황_' + d.name.replace(/[\\\/:*?"<>|\s]/g, '_') + '_' + stamp.slice(0, 10).replace(/-/g, '') + '.pdf';
+}
+function buildPdfSheet(d, sigUrl) {
+  var rows = buildItems(d).map(function (it) {
+    if (it[0] === '③성별') it = [it[0], genderMark(d.gender)];
+    var label = it[0].replace(/^([\u2460-\u2473])\s*/, '<span style="display:inline-block;margin-right:4px">$1</span>');
+    return '<tr><th>' + label + '</th><td>' + esc(it[1]) + '</td></tr>';
+  }).join('');
+  $('pdfSheet').innerHTML =
+    '<h1 style="text-align:center">농장현황</h1>' +
+    (CONFIG.COURSE_NAME ? '<p style="text-align:center;margin:-10px 0 14px">' + esc(CONFIG.COURSE_NAME) + '</p>' : '') +
+    '<table>' + rows + '</table>' +
+    '<div class="sig"><div style="letter-spacing:3px;margin-bottom:8px">' + esc(todayText()) + '</div>' +
+    '신청자 : <b>' + esc(d.name) + '</b> (서명)<img src="' + sigUrl + '" alt=""></div>' +
+    '<div class="to">' + esc(CONFIG.INSTRUCTOR) + ' 귀하</div>';
+}
+function makePdf(d, stamp) {
+  return new Promise(function (resolve, reject) {
+    if (!window.html2canvas || !window.jspdf) return reject(new Error('PDF 도구를 불러오지 못함'));
+    buildPdfSheet(d, signatureDataUrl());
+    var img = $('pdfSheet').querySelector('.sig img');
+    var go = function () {
+      // 화면 밖(-10000px)에 있는 양식을 복제본에서만 화면 안으로 옮겨 그림 → 빈 PDF 방지
+      html2canvas($('pdfSheet'), {
+        scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        scrollX: 0, scrollY: 0, windowWidth: 1200,
+        onclone: function (doc) {
+          var s = doc.getElementById('pdfSheet');
+          s.style.position = 'absolute'; s.style.left = '0px'; s.style.top = '0px';
+        }
+      })
+        .then(function (canvas) {
+          var pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+          var maxW = 190, maxH = 277;                         // A4 여백 10mm
+          var w = maxW, h = canvas.height * maxW / canvas.width;
+          if (h > maxH) { w = w * maxH / h; h = maxH; }        // 1쪽에 맞게 축소
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 10, w, h);
+          lastPdf = { pdf: pdf, name: pdfFileName(d, stamp) };
+          resolve(pdf.output('datauristring').split(',')[1]);   // base64
+        }).catch(reject);
+    };
+    if (img.complete) go(); else { img.onload = go; img.onerror = go; }
+  });
+}
+
+/* ============================================================
+ *  Word(.docx) 만들기 - 원본 「농장현황」 표 + 서명 이미지 → Gmail에서 'Google 문서로 열기' 가능
+ *   글꼴: 맑은 고딕 / 제목 16pt, 표 11pt, 서명부 12pt
+ * ============================================================ */
+function docxFileName(d, stamp) { return pdfFileName(d, stamp).replace(/\.pdf$/, '.docx'); }
+function xmlEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var DOCX_FONT = '<w:rFonts w:ascii="맑은 고딕" w:hAnsi="맑은 고딕" w:eastAsia="맑은 고딕" w:cs="맑은 고딕"/>';
+function dRun(text, sz, bold) {
+  return '<w:r><w:rPr>' + DOCX_FONT + (bold ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr>' +
+    '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r>';
+}
+function dPara(runs, align, after) {
+  return '<w:p><w:pPr><w:spacing w:before="0" w:after="' + (after == null ? 0 : after) + '"/>' + (align ? '<w:jc w:val="' + align + '"/>' : '') + '</w:pPr>' + runs + '</w:p>';
+}
+function dCell(width, lines, header) {
+  var paras = String(lines).split('\n').map(function (t) { return dPara(dRun(t, 22, header), header ? 'center' : null); }).join('');
+  return '<w:tc><w:tcPr><w:tcW w:w="' + width + '" w:type="dxa"/>' + (header ? '<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>' : '') +
+    '<w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>' +
+    '<w:vAlign w:val="center"/></w:tcPr>' + paras + '</w:tc>';
+}
+function makeDocx(d, stamp) {
+  return new Promise(function (resolve, reject) {
+    if (!window.JSZip) return reject(new Error('Word 도구를 불러오지 못함'));
+    var sigUrl = signatureDataUrl();
+    var img = new Image();
+    img.onload = img.onerror = function () {
+      var W = img.naturalWidth || 600, H = img.naturalHeight || 160;
+      var cy = 640080, cx = Math.round(cy * W / H);             // 서명 높이 약 1.8cm
+      var rows = buildItems(d).map(function (it) {
+        if (it[0] === '③성별') it = [it[0], genderMark(d.gender)];
+        return '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + dCell(2600, it[0], true) + dCell(6900, it[1], false) + '</w:tr>';
+      }).join('');
+      var b = 'w:val="single" w:sz="6" w:space="0" w:color="333333"';
+      var table = '<w:tbl><w:tblPr><w:tblW w:w="9500" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>' +
+        '<w:tblBorders><w:top w:val="single" w:sz="12" w:space="0" w:color="000000"/><w:left ' + b + '/><w:bottom ' + b + '/><w:right ' + b + '/><w:insideH ' + b + '/><w:insideV ' + b + '/></w:tblBorders>' +
+        '</w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="6900"/></w:tblGrid>' + rows + '</w:tbl>';
+      var sigImg = '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="서명"/>' +
+        '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+        '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="sig.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+        '<pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+        '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+      var bodyXml =
+        dPara(dRun('농 장 현 황', 32, true), 'center', 240) +
+        (CONFIG.COURSE_NAME ? dPara(dRun(CONFIG.COURSE_NAME, 24, false), 'center', 160) : '') +
+        table +
+        dPara('', null, 200) +
+        dPara(dRun(todayText(), 24, true), 'right', 120) +
+        dPara(dRun('신청자 : ', 24, false) + dRun(d.name, 24, true) + dRun(' (서명) ', 24, false) + sigImg, 'right', 240) +
+        dPara(dRun(CONFIG.INSTRUCTOR + ' 귀하', 30, true), null, 0);
+      var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+        'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + bodyXml +
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>' +
+        '</w:body></w:document>';
+      var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>' + DOCX_FONT +
+        '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault>' +
+        '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+      var zip = new JSZip();
+      zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+      zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '<Relationship Id="rIdSig" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sig.png"/></Relationships>');
+      zip.file('word/document.xml', documentXml);
+      zip.file('word/styles.xml', stylesXml);
+      zip.file('word/media/sig.png', sigUrl.split(',')[1], { base64: true });
+      zip.generateAsync({ type: 'base64', compression: 'DEFLATE' }).then(resolve, reject);
+    };
+    img.src = sigUrl;
+  });
+}
+
+// 성별 표시 (선택 안 했으면 둘 다 빈칸)
+function genderMark(g) { return g === '남' ? '(○) 남  /  여' : g === '여' ? '남  /  (○) 여' : '남  /  여'; }
+
+/* ============================================================
+ *  docx저장 / pdf저장 - 입력한 내용을 내 기기에 파일로 저장 (제출과 별도)
+ * ============================================================ */
+function b64ToBlob(b64, type) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: type });
+}
+function downloadBlob(blob, name) {
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+function saveFile(kind) {
+  var d = collect(), stamp = nowText();
+  var fn = { name: d.name || '작성중' };                       // 파일 이름용 (성명 미입력 시 '작성중')
+  var msg = $('saveMsg'), b1 = $('btnSaveDocx'), b2 = $('btnSavePdf');
+  b1.disabled = b2.disabled = true;
+  msg.className = 'save-msg'; msg.textContent = (kind === 'pdf' ? 'PDF' : 'Word') + ' 파일을 만드는 중입니다… 잠시만 기다려 주세요';
+  var job = kind === 'pdf'
+    ? makePdf(d, stamp).then(function (b64) { var n = pdfFileName(fn, stamp); downloadBlob(b64ToBlob(b64, 'application/pdf'), n); return n; })
+    : makeDocx(d, stamp).then(function (b64) { var n = docxFileName(fn, stamp); downloadBlob(b64ToBlob(b64, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), n); return n; });
+  job.then(function (name) {
+    msg.className = 'save-msg ok';
+    msg.textContent = '✔ 저장했습니다: ' + name + (signed ? '' : ' (※ 서명이 비어 있습니다)');
+  }, function (e) {
+    msg.className = 'save-msg fail';
+    msg.textContent = '파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + ((e && e.message) || e) + ')';
+  }).then(function () { b1.disabled = b2.disabled = false; });
+}
+$('btnSaveDocx').addEventListener('click', function () { saveFile('docx'); });
+$('btnSavePdf').addEventListener('click', function () { saveFile('pdf'); });
+
+function sendMail(d) {
+  var stamp = nowText();
+  if (navigator.onLine === false) return Promise.reject(new Error('인터넷에 연결되어 있지 않습니다.'));
+  var pdfP = makePdf(d, stamp).catch(function (e) { console.warn('PDF 생성 실패:', e); return ''; });     // 실패해도 내용은 발송
+  var docxP = makeDocx(d, stamp).catch(function (e) { console.warn('Word 생성 실패:', e); return ''; });
+  return Promise.all([pdfP, docxP])
+    .then(function (files) {
+      var pdfBase64 = files[0], docxBase64 = files[1];
+      var body = new URLSearchParams();
+      body.append('subject', buildSubject(d, stamp));
+      body.append('html', buildMailHtml(d, stamp) +
+        (docxBase64 ? '<p style="color:#2E7D32">📎 첨부: 농장현황 Word(.docx) 파일 — 첨부파일에서 [Google 문서로 열기] 또는 다운로드</p>' : '<p style="color:#c00">※ Word 파일 생성에 실패했습니다.</p>') +
+        (pdfBase64 ? '' : '<p style="color:#c00">※ PDF 생성에 실패했습니다.</p>'));
+      body.append('name', d.name);
+      body.append('phone', d.phone);
+      body.append('email', d.email);
+      body.append('submittedAt', stamp);
+      body.append('pdfName', pdfFileName(d, stamp));
+      body.append('docxName', docxFileName(d, stamp));
+      body.append('docx', docxBase64);                   // Word 첨부파일 (base64)
+      body.append('pdf', pdfBase64);                     // PDF 첨부파일 (base64)
+      // no-cors: PC에서 파일로 열어도, 카톡 브라우저·어느 홈페이지에서 열어도 차단 없이 전송
+      return fetch(CONFIG.WEBHOOK_URL, { method: 'POST', mode: 'no-cors', body: body })
+        .then(function () { return { submittedAt: stamp, pdf: !!pdfBase64, docx: !!docxBase64 }; })
+        .catch(function () { throw new Error('전송 중 네트워크 오류가 발생했습니다.'); });
+    });
+}
+
+// 자동 발송이 실패했을 때: 메일 앱으로 바로 보낼 수 있는 링크 (받는 사람·제목·내용 자동 입력)
+function mailtoLink(d) {
+  var stamp = nowText();
+  var text = buildItems(d).map(function (it) { return '■ ' + it[0] + '\n' + it[1]; }).join('\n\n') +
+    '\n\n' + todayText() + '  신청자: ' + d.name + '\n' + CONFIG.INSTRUCTOR + ' 귀하';
+  return 'mailto:' + CONFIG.RECIPIENT + '?subject=' + encodeURIComponent(buildSubject(d, stamp)) +
+    '&body=' + encodeURIComponent(text);
+}
+
+/* ============================================================
+ *  제출
+ * ============================================================ */
+$('farmForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  $('alertBox').classList.remove('show');
+  var d = collect();
+  if (!validate(d)) return;
+
+  var btn = $('btnSubmit');
+  btn.disabled = true; btn.textContent = 'PDF 만들어 제출 중... 잠시만 기다려 주세요';
+
+  function onOk(res) {
+    clearDraft();
+    $('formPaper').style.display = 'none';
+    $('done').style.display = 'block';
+    $('doneInfo').textContent = '접수일시: ' + ((res && res.submittedAt) || '') +
+      ' · 농장현황 작성 결과가 ' + CONFIG.INSTRUCTOR + '에게 자동 발송되었습니다.';
+    if (lastPdf) {
+      $('myPdf').style.display = 'inline-block';
+      $('myPdf').onclick = function (ev) { ev.preventDefault(); try { lastPdf.pdf.save(lastPdf.name); } catch (x) {} };
+    }
+    window.scrollTo(0, 0);
+  }
+  function onFail(err) {
+    btn.disabled = false; btn.textContent = '제 출';
+    var msg = (err && err.message) ? err.message : String(err);
+    $('alertBox').innerHTML = '<b>자동 제출이 되지 않았습니다.</b> 입력하신 내용은 그대로 남아 있습니다. 인터넷 연결을 확인하고 [제출]을 다시 눌러 주세요.<br>' +
+      '계속 안 되면 아래 버튼을 누르세요. 메일 앱이 열리고 내용이 자동으로 채워지니 <b>[보내기]</b>만 누르면 됩니다.<br>' +
+      '<a href="' + mailtoLink(d) + '" style="display:inline-block;margin:10px 0;padding:12px 18px;background:#2E7D32;color:#fff;border-radius:8px;font-weight:700;text-decoration:none">✉ 메일로 제출하기</a>' +
+      '<br><small>오류 내용: ' + escapeHtml(msg) + '</small>';
+    $('alertBox').classList.add('show');
+    $('alertBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  sendMail(d).then(onOk).catch(onFail);
+});
+
+/* ============================================================
+ *  임시 저장 (창을 닫았다 다시 열어도 복원) - 서명은 제외
+ * ============================================================ */
+var saveTimer = null;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch (e) { /* 저장 불가 환경이면 무시 */ }
+  }, 400);
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function restoreDraft() {
+  var d;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+  if (!d) return;
+  ['name', 'farmName', 'age', 'zipcode', 'address1', 'address2', 'email', 'farmTypeEtc', 'farmCategoryEtc'].forEach(function (k) {
+    if (d[k] != null) $(k).value = d[k];
+  });
+  if (d.phone) $('phone').value = d.phone.replace(/^010-/, '');
+  if (d.gender) { var g = document.querySelector('input[name=gender][value="' + d.gender + '"]'); if (g) g.checked = true; }
+  (d.farmTypes || []).forEach(function (v) { var x = document.querySelector('input[name=farmType][value="' + v + '"]'); if (x) x.checked = true; });
+  if (d.farmCategory) { var c = document.querySelector('input[name=farmCategory][value="' + d.farmCategory + '"]'); if (c) c.checked = true; }
+  (d.primary || []).forEach(function (r, i) { $('p' + (i + 1) + 'item').value = r.item || ''; $('p' + (i + 1) + 'area').value = r.area || ''; showPyeong(i + 1); });
+  (d.secondary || []).forEach(function (v, i) { $('s' + (i + 1)).value = v || ''; });
+  (d.tertiary || []).forEach(function (v, i) { $('t' + (i + 1)).value = v || ''; });
+  (d.tasks || []).forEach(function (v, i) { $('k' + (i + 1)).value = v || ''; countChars(i + 1); });
+  if (d.salesYear) { $('salesYear').value = d.salesYear; $('yearLabel').textContent = d.salesYear; }
+  if (d.salesAmount) { $('salesAmount').value = d.salesAmount; formatSales(); }
+  $('consent').checked = !!d.consent;
+  toggleEtc(); syncName(); autoGrow($('address1'));
+  $('savedNote').textContent = '이전에 입력하던 내용을 불러왔습니다. 서명만 다시 해 주세요.';
+}
+function saveNow() {
+  clearTimeout(saveTimer);
+  if ($('done').style.display === 'block') return;   // 제출 완료 후에는 저장 안 함
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collect())); } catch (e) {}
+}
+// 창을 닫거나 다른 앱으로 넘어갈 때 즉시 저장
+window.addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveNow(); });
+$('farmForm').addEventListener('input', saveDraft);
+$('farmForm').addEventListener('change', saveDraft);
+
+/* ============================================================
+ *  초기화 (새로 작성) - 입력값·서명·임시저장 모두 지우기
+ * ============================================================ */
+function resetForm() {
+  clearTimeout(saveTimer);
+  $('farmForm').reset();                                       // 모든 입력칸·선택 해제
+  ctx.clearRect(0, 0, pad.width, pad.height); signed = false;   // 서명 지우기
+  clearDraft();                                                // 임시 저장 삭제
+  $('addrPick').innerHTML = ''; $('addrPick').classList.remove('show');
+  [1, 2, 3].forEach(function (i) { $('p' + i + 'py').textContent = ''; $('k' + i + 'c').textContent = '0'; });
+  $('salesKor').textContent = '천원 단위로 입력합니다. (1억원 = 100,000천원)';
+  $('yearLabel').textContent = $('salesYear').value;
+  toggleEtc(); syncName(); autoGrow($('address1'));
+  document.querySelectorAll('.err.show').forEach(function (e) { e.classList.remove('show'); });
+  document.querySelectorAll('.invalid').forEach(function (e) { e.classList.remove('invalid'); });
+  document.querySelectorAll('.group-invalid').forEach(function (e) { e.classList.remove('group-invalid'); });
+  $('alertBox').classList.remove('show');
+  $('btnSubmit').disabled = false; $('btnSubmit').textContent = '제 출';
+  $('savedNote').textContent = '입력 중인 내용은 이 기기에 임시 저장됩니다. (서명은 저장되지 않음)';
+  lastPdf = null; $('myPdf').style.display = 'none';
+  $('done').style.display = 'none'; $('formPaper').style.display = 'block';
+  $('saveMsg').className = 'save-msg'; $('saveMsg').textContent = '입력한 내용을 Word(.docx) 또는 PDF 파일로 내 기기에 저장합니다. (제출되지는 않음)';
+  $('resetAsk').classList.remove('show');
+  $('btnItem').innerHTML = '🌱 품목명 ▾';
+  document.querySelectorAll('.item-chip.active').forEach(function (b) { b.classList.remove('active'); });
+  $('customItem').value = ''; $('customCat').value = '';
+  $('customMsg').className = 'ci-msg'; $('customMsg').textContent = CUSTOM_MSG_DEFAULT;
+  toggleItemPanel(false);
+  $('resetDone').classList.add('show');
+  setTimeout(function () { $('resetDone').classList.remove('show'); }, 4000);
+  window.scrollTo(0, 0);
+  setTimeout(function () { $('name').focus({ preventScroll: true }); }, 300);
+}
+$('btnReset').addEventListener('click', function () { $('resetDone').classList.remove('show'); $('resetAsk').classList.add('show'); });
+$('btnResetNo').addEventListener('click', function () { $('resetAsk').classList.remove('show'); });
+$('btnResetYes').addEventListener('click', resetForm);
+$('btnNewForm').addEventListener('click', resetForm);
+
+/* ============================================================
+ *  예시 데이터 채우기 - 시설딸기 농가 (작성 요령 안내용)
+ * ============================================================ */
+/* 품목별 농장현황 예시 (작성 요령 안내용 가상 데이터) */
+var ITEM_EXAMPLES = [
+  {
+    icon: '🍓', label: '시설딸기',
+    name: '이수진', farmName: '새콤달콤딸기농장', age: '46', gender: '여',
+    zipcode: '32925', address1: '충청남도 논산시 광석면 왕전리 123', address2: '딸기하우스 1동',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['시설재배'], farmTypeEtc: '',
+    primary: [
+      { item: '시설딸기(설향, 고설재배)', area: '3300' },
+      { item: '시설딸기(킹스베리)', area: '1650' },
+      { item: '딸기 육묘', area: '990' }
+    ],
+    secondary: ['딸기잼', '딸기청(수제 딸기라떼 원료)', '냉동딸기(스무디용)'],
+    tertiary: ['딸기 수확체험(가족 단위)', '딸기 디저트(케이크·탕후루) 만들기 체험', '어린이 팜스쿨 농업교육'],
+    farmCategory: '생산중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '180000',
+    tasks: [
+      '겨울철 난방비(전기·유류) 부담이 커서 에너지 절감 시설(다겹보온커튼, 히트펌프) 도입 방안이 필요합니다.',
+      '도매시장 출하 비중이 높아 가격 변동이 큽니다. 온라인 직거래와 로컬푸드 판매를 늘리고 싶습니다.',
+      '수확체험과 딸기 가공품을 묶은 6차산업 인증과 체험 프로그램 홍보 방법을 알고 싶습니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🍉', label: '시설수박',
+    name: '김민호', farmName: '고창꿀수박농장', age: '51', gender: '남',
+    zipcode: '56420', address1: '전북특별자치도 고창군 대산면 매산리 456', address2: '수박하우스 단지',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['시설재배', '노지재배'], farmTypeEtc: '',
+    primary: [
+      { item: '시설수박(꿀수박, 터널재배)', area: '6600' },
+      { item: '시설멜론(후작)', area: '3300' },
+      { item: '수도작(벼)', area: '9900' }
+    ],
+    secondary: ['수박 착즙주스', '수박 젤리', '수박껍질 장아찌'],
+    tertiary: ['수박 수확체험', '수박화채 만들기 체험', '스마트팜 하우스 견학'],
+    farmCategory: '생산중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '250000',
+    tasks: [
+      '여름철 고온기 하우스 온도 관리가 어려워 환경제어(자동 개폐·차광) 스마트팜 장비 도입을 검토하고 있습니다.',
+      '공판장 출하 시 가격 편차가 커서 대형마트·온라인 쇼핑몰 직납 판로를 확보하고 싶습니다.',
+      '비상품 수박을 활용한 착즙주스 가공을 위해 소규모 가공시설 인허가와 지원사업 정보가 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🍊', label: '감귤',
+    name: '고은정', farmName: '애월감귤마루', age: '48', gender: '여',
+    zipcode: '63046', address1: '제주특별자치도 제주시 애월읍 하귀리 789', address2: '감귤과원',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['노지재배', '시설재배'], farmTypeEtc: '',
+    primary: [
+      { item: '노지감귤(온주밀감)', area: '9900' },
+      { item: '하우스 한라봉', area: '3300' },
+      { item: '비가림 레드향', area: '1650' }
+    ],
+    secondary: ['감귤 착즙주스', '감귤청', '감귤 말랭이'],
+    tertiary: ['감귤 따기 체험', '감귤청 만들기 체험', '귤밭 포토존·카페 운영'],
+    farmCategory: '농촌관광중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '200000',
+    tasks: [
+      '노지감귤 가격 하락으로 소득이 줄어 만감류(한라봉·레드향) 비중을 늘리는 품종 갱신 계획이 필요합니다.',
+      '관광객 대상 감귤 따기 체험객이 계절에 몰려 비수기 체험 프로그램과 예약 시스템을 만들고 싶습니다.',
+      '택배 직거래 고객 관리와 SNS 홍보를 체계적으로 하는 방법을 배우고 싶습니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🍎', label: '사과',
+    name: '박정우', farmName: '청송햇살사과원', age: '55', gender: '남',
+    zipcode: '37428', address1: '경상북도 청송군 부남면 대전리 321', address2: '사과과수원',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['노지재배'], farmTypeEtc: '',
+    primary: [
+      { item: '사과(부사, 밀식재배)', area: '13200' },
+      { item: '사과(홍로)', area: '6600' },
+      { item: '사과 묘목', area: '990' }
+    ],
+    secondary: ['사과즙', '사과칩(동결건조)', '사과잼'],
+    tertiary: ['사과 따기 체험', '사과파이 만들기 체험', '과수원 팜스테이'],
+    farmCategory: '가공중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '300000',
+    tasks: [
+      '이상기후로 착색 불량과 일소 피해가 늘어 기후 적응형 재배기술(반사필름, 미세살수)이 필요합니다.',
+      '사과즙 가공을 외부 위탁하고 있어 수익이 낮습니다. 자체 가공시설과 HACCP 인증 방법을 알고 싶습니다.',
+      '고령화로 수확기 인력 확보가 어려워 일손 지원과 생력화 장비 도입 방안이 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🫐', label: '블루베리',
+    name: '정하늘', farmName: '하늘블루베리팜', age: '38', gender: '여',
+    zipcode: '55320', address1: '전북특별자치도 완주군 고산면 삼기리 135', address2: '블루베리농장',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['노지재배', '시설재배'], farmTypeEtc: '',
+    primary: [
+      { item: '블루베리(노지, 하이부시)', area: '4950' },
+      { item: '블루베리(비가림하우스)', area: '1650' },
+      { item: '아로니아', area: '990' }
+    ],
+    secondary: ['블루베리 잼', '냉동 블루베리', '블루베리 발효식초'],
+    tertiary: ['블루베리 따기 체험', '블루베리 잼 만들기 체험', '치유농업 원예활동 프로그램'],
+    farmCategory: '치유체험중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '90000',
+    tasks: [
+      '수확기가 짧아 생과 판매가 몰립니다. 냉동·가공품으로 연중 판매하는 구조를 만들고 싶습니다.',
+      '치유농장 지정과 치유농업사 활용 프로그램 운영 방법, 관련 지원사업을 알고 싶습니다.',
+      '체험객 모집을 위한 지역 학교·기관 연계와 온라인 예약 홍보 방법이 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🍅', label: '방울토마토',
+    name: '최성민', farmName: '세도스마트토마토', age: '42', gender: '남',
+    zipcode: '33115', address1: '충청남도 부여군 세도면 동사리 246', address2: '스마트팜 온실',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['시설재배'], farmTypeEtc: '',
+    primary: [
+      { item: '방울토마토(스마트팜 수경재배)', area: '6600' },
+      { item: '대추방울토마토', area: '3300' },
+      { item: '완숙토마토', area: '1650' }
+    ],
+    secondary: ['토마토 착즙주스', '수제 토마토 케첩', '반건조 토마토'],
+    tertiary: ['토마토 수확체험', '토마토 피자 만들기 체험', '스마트팜 견학 교육'],
+    farmCategory: '유통중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '350000',
+    tasks: [
+      '스마트팜 운영 데이터를 생산성 향상에 제대로 활용하지 못하고 있어 데이터 분석 컨설팅이 필요합니다.',
+      '학교급식·대형마트 계약재배 물량을 안정적으로 확보하기 위한 공선출하·브랜드화 방안을 알고 싶습니다.',
+      '전기요금과 양액·인건비 상승에 따른 경영비 절감 방안이 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🌶️', label: '고추',
+    name: '오태석', farmName: '영양빛고을고추', age: '60', gender: '남',
+    zipcode: '36532', address1: '경상북도 영양군 영양읍 서부리 357', address2: '고추건조장',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['노지재배', '시설재배'], farmTypeEtc: '',
+    primary: [
+      { item: '건고추(노지)', area: '9900' },
+      { item: '풋고추·꽈리고추(시설)', area: '1650' },
+      { item: '들깨', area: '3300' }
+    ],
+    secondary: ['고춧가루', '전통 고추장', '고추부각'],
+    tertiary: ['고추장 담그기 체험', '김장 체험', '농촌 민박 운영'],
+    farmCategory: '가공중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '120000',
+    tasks: [
+      '탄저병·바이러스 피해가 반복되어 병해충 예방과 비가림 재배 전환 방안이 필요합니다.',
+      '고추장 가공품의 식품 표시·유통기한 설정과 즉석판매제조가공업 신고 방법을 알고 싶습니다.',
+      '고령으로 수확·건조 작업이 힘들어 기계화와 공동작업 방안이 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🍄', label: '표고버섯',
+    name: '윤미경', farmName: '장흥숲향표고', age: '50', gender: '여',
+    zipcode: '59335', address1: '전라남도 장흥군 장흥읍 평화리 468', address2: '버섯재배사 2동',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['기타재배'], farmTypeEtc: '표고버섯 재배사(톱밥배지·원목)',
+    primary: [
+      { item: '표고버섯(톱밥배지)', area: '1980' },
+      { item: '표고버섯(참나무 원목)', area: '3300' },
+      { item: '목이버섯', area: '660' }
+    ],
+    secondary: ['건표고(슬라이스)', '표고버섯 분말 천연조미료', '표고 장아찌'],
+    tertiary: ['버섯 따기 체험', '버섯 요리교실', '숲 치유 걷기 프로그램'],
+    farmCategory: '생산중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '160000',
+    tasks: [
+      '중국산 수입 표고와 가격 경쟁이 심해 친환경(무농약) 인증과 브랜드 차별화가 필요합니다.',
+      '여름철 재배사 고온으로 품질이 떨어져 냉방·환기 시설 개선 지원사업을 알고 싶습니다.',
+      '분말 조미료를 온라인과 로컬푸드 매장에 판매하기 위한 포장 디자인과 마케팅 방법이 필요합니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🌾', label: '벼(쌀)',
+    name: '강동현', farmName: '지평선들녘미곡', age: '45', gender: '남',
+    zipcode: '54360', address1: '전북특별자치도 김제시 죽산면 서포리 579', address2: '농기계창고',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['노지재배'], farmTypeEtc: '',
+    primary: [
+      { item: '벼(신동진·참동진)', area: '99000' },
+      { item: '논콩(전략작물)', area: '33000' },
+      { item: '밀(이모작)', area: '33000' }
+    ],
+    secondary: ['현미 누룽지', '쌀 조청', '가래떡'],
+    tertiary: ['모내기·벼베기 체험', '떡메치기 체험', '농촌 팜스테이'],
+    farmCategory: '유통중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '400000',
+    tasks: [
+      '쌀값 하락과 생산비 상승으로 수익이 줄어 논콩·밀 등 전략작물 직불금 활용 방안이 필요합니다.',
+      'RPC 수매에만 의존하고 있어 소포장 브랜드 쌀 온라인 직거래를 시작하고 싶습니다.',
+      '드론 방제·자율주행 농기계 등 스마트 농기계 도입 시 투자 대비 효과를 알고 싶습니다.'
+    ],
+    consent: true
+  },
+  {
+    icon: '🐂', label: '한우',
+    name: '이재성', farmName: '횡성푸른목장', age: '47', gender: '남',
+    zipcode: '25210', address1: '강원특별자치도 횡성군 공근면 학담리 680', address2: '한우 축사',
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: ['기타재배'], farmTypeEtc: '축산(한우 번식·비육)',
+    primary: [
+      { item: '한우 비육우 60두(축사)', area: '1650' },
+      { item: '한우 번식우 20두(축사)', area: '990' },
+      { item: '조사료(옥수수 사일리지)', area: '19800' }
+    ],
+    secondary: ['한우 곰탕', '한우 육포', '한우 떡갈비'],
+    tertiary: ['한우 정육식당 운영', '송아지 먹이주기 체험', '목장 캠핑'],
+    farmCategory: '외식중심형', farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: '600000',
+    tasks: [
+      '사료값 상승과 한우 도매가격 하락으로 경영이 어려워 자가 조사료 확대와 사료비 절감 방안이 필요합니다.',
+      '정육식당 직영으로 부가가치를 높이고 싶어 식육즉석판매가공업 등 인허가와 시설 기준을 알고 싶습니다.',
+      '축사 악취 민원 해결을 위한 악취 저감 시설과 깨끗한 축산농장 지정 방법이 필요합니다.'
+    ],
+    consent: true
+  }
+];
+
+// 예시 서명 (손글씨 느낌의 곡선)
+function drawExampleSignature() {
+  ctx.clearRect(0, 0, pad.width, pad.height);
+  var w = pad.offsetWidth || 400, h = pad.offsetHeight || 160;
+  var sx = w / 400, sy = h / 160;
+  ctx.save();
+  ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+  ctx.beginPath();
+  ctx.moveTo(70 * sx, 100 * sy);
+  ctx.bezierCurveTo(90 * sx, 40 * sy, 120 * sx, 40 * sy, 115 * sx, 95 * sy);
+  ctx.bezierCurveTo(112 * sx, 120 * sy, 140 * sx, 60 * sy, 165 * sx, 70 * sy);
+  ctx.bezierCurveTo(190 * sx, 80 * sy, 170 * sx, 115 * sy, 200 * sx, 105 * sy);
+  ctx.bezierCurveTo(230 * sx, 95 * sy, 235 * sx, 50 * sy, 260 * sx, 60 * sy);
+  ctx.bezierCurveTo(285 * sx, 70 * sy, 265 * sx, 110 * sy, 300 * sx, 100 * sy);
+  ctx.bezierCurveTo(320 * sx, 95 * sy, 330 * sx, 85 * sy, 345 * sx, 88 * sy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(85 * sx, 125 * sy);
+  ctx.quadraticCurveTo(210 * sx, 112 * sy, 335 * sx, 122 * sy);
+  ctx.stroke();
+  ctx.restore();
+  signed = true;
+}
+function fillExample(idx) { fillExampleData(ITEM_EXAMPLES[idx], idx, ''); }
+function fillExampleData(d, idx, note) {
+  $('farmForm').reset();
+  ['name', 'farmName', 'age', 'zipcode', 'address1', 'address2', 'phone', 'email', 'farmTypeEtc', 'farmCategoryEtc'].forEach(function (k) { $(k).value = d[k] || ''; });
+  document.querySelector('input[name=gender][value="' + d.gender + '"]').checked = true;
+  d.farmTypes.forEach(function (v) { document.querySelector('input[name=farmType][value="' + v + '"]').checked = true; });
+  document.querySelector('input[name=farmCategory][value="' + d.farmCategory + '"]').checked = true;
+  d.primary.forEach(function (r, i) { $('p' + (i + 1) + 'item').value = r.item; $('p' + (i + 1) + 'area').value = r.area; showPyeong(i + 1); });
+  d.secondary.forEach(function (v, i) { $('s' + (i + 1)).value = v; });
+  d.tertiary.forEach(function (v, i) { $('t' + (i + 1)).value = v; });
+  d.tasks.forEach(function (v, i) { $('k' + (i + 1)).value = v; countChars(i + 1); });
+  $('salesYear').value = d.salesYear; $('yearLabel').textContent = d.salesYear;
+  $('salesAmount').value = d.salesAmount; formatSales();
+  $('consent').checked = d.consent;
+  $('addrPick').innerHTML = '✔ 선택한 주소 (예시)<br>· 지번: ' + escapeHtml(d.address1);
+  $('addrPick').classList.add('show');
+  toggleEtc(); syncName(); autoGrow($('address1'));
+  resizePad(); drawExampleSignature();
+  // 오류 표시·안내 정리
+  document.querySelectorAll('.err.show').forEach(function (e) { e.classList.remove('show'); });
+  document.querySelectorAll('.invalid').forEach(function (e) { e.classList.remove('invalid'); });
+  document.querySelectorAll('.group-invalid').forEach(function (e) { e.classList.remove('group-invalid'); });
+  $('alertBox').classList.remove('show');
+  $('resetAsk').classList.remove('show'); $('resetDone').classList.remove('show');
+  $('done').style.display = 'none'; $('formPaper').style.display = 'block';
+  $('savedNote').textContent = '※ 예시 데이터입니다. 본인 내용으로 고쳐 쓰거나 [초기화] 후 새로 작성해 주세요.';
+  // 선택한 품목 표시
+  $('btnItem').innerHTML = '🌱 품목명: ' + escapeHtml(d.label) + ' ▾';
+  document.querySelectorAll('.item-chip').forEach(function (b, i) { b.classList.toggle('active', i === idx); });
+  $('exampleDone').textContent = '✔ ' + d.label + ' 농가 농장현황을 채웠습니다.' + (note || '');
+  $('exampleDone').classList.add('show');
+  clearTimeout(window._exTimer);
+  window._exTimer = setTimeout(function () { $('exampleDone').classList.remove('show'); }, note ? 8000 : 4000);
+  toggleItemPanel(false);
+  $('formPaper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  saveDraft();
+}
+/* ---------- 품목명 버튼: 품목 목록 열기/닫기 ---------- */
+function toggleItemPanel(open) {
+  var show = open == null ? !$('itemPanel').classList.contains('show') : open;
+  $('itemPanel').classList.toggle('show', show);
+  $('btnItem').classList.toggle('open', show);
+  $('btnItem').setAttribute('aria-expanded', show ? 'true' : 'false');
+}
+ITEM_EXAMPLES.forEach(function (d, i) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'item-chip';
+  b.textContent = d.icon + ' ' + d.label;
+  b.addEventListener('click', function () { fillExample(i); });
+  $('itemGrid').appendChild(b);
+});
+$('btnItem').addEventListener('click', function () { $('resetAsk').classList.remove('show'); toggleItemPanel(); });
+
+/* ============================================================
+ *  ✏️ 목록에 없는 품목 → 직접 입력(콤보박스)으로 예시 자동 작성
+ *   - ▼ 목록(약 120개 품목)에 있으면 그 품목의 주산지·가공품에 맞춰 작성
+ *   - 목록에 없으면 품목명 끝말(버섯·꽃·콩·삼 등)로 분류를 추정해 작성
+ *   - 분류 칸을 직접 고르면 그 분류 기준으로 작성
+ *   ※ 모든 내용은 작성 요령 안내용 가상 예시입니다.
+ * ============================================================ */
+var CUSTOM_MSG_DEFAULT = $('customMsg').textContent;
+
+// 받침 유무에 따라 조사 붙이기 (예: 참외를 / 인삼을)
+function J(w, a, b) {
+  var s = String(w).replace(/[\s)\]·]+$/, ''), c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b);
+  return w + a + '(' + b + ')';
+}
+function hashStr(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+
+// 지역별 예시 주소 (가상 번지)
+var REGION_ADDR = {
+  '성주': ['40020', '경상북도 성주군 월항면 지방리 210'],
+  '김천': ['39516', '경상북도 김천시 봉산면 신암리 88'],
+  '나주': ['58217', '전라남도 나주시 금천면 원곡리 77'],
+  '영천': ['38820', '경상북도 영천시 금호읍 오계리 145'],
+  '금산': ['32733', '충청남도 금산군 남이면 성곡리 52'],
+  '보성': ['59441', '전라남도 보성군 회천면 영천리 33'],
+  '의성': ['37336', '경상북도 의성군 의성읍 중리리 64'],
+  '이천': ['17405', '경기도 이천시 장호원읍 진암리 91'],
+  '해남': ['59041', '전라남도 해남군 화원면 화봉리 26'],
+  '평창': ['25366', '강원특별자치도 평창군 대관령면 횡계리 300'],
+  '상주': ['37170', '경상북도 상주시 외남면 소은리 41'],
+  '영동': ['29143', '충청북도 영동군 심천면 고당리 58'],
+  '고흥': ['59543', '전라남도 고흥군 도덕면 가야리 19'],
+  '홍천': ['25144', '강원특별자치도 홍천군 화촌면 군업리 72'],
+  '여주': ['12658', '경기도 여주시 가남읍 본두리 45'],
+  '담양': ['57370', '전라남도 담양군 봉산면 와우리 83'],
+  '진안': ['55412', '전북특별자치도 진안군 부귀면 세동리 27'],
+  '익산': ['54587', '전북특별자치도 익산시 왕궁면 광암리 112'],
+  '함평': ['57157', '전라남도 함평군 학교면 월호리 66'],
+  '청도': ['38328', '경상북도 청도군 이서면 대전리 39'],
+  '김해': ['50805', '경상남도 김해시 한림면 장방리 54'],
+  '홍성': ['32249', '충청남도 홍성군 결성면 성남리 31'],
+  '무안': ['58545', '전라남도 무안군 현경면 평산리 48'],
+  '화순': ['58136', '전라남도 화순군 도암면 지월리 25'],
+  '태안': ['32158', '충청남도 태안군 남면 신장리 63'],
+  '광양': ['57702', '전라남도 광양시 다압면 도사리 40'],
+  '보은': ['28921', '충청북도 보은군 보은읍 성주리 50'],
+  '영암': ['58426', '전라남도 영암군 삼호읍 나불리 70'],
+  '공주': ['32523', '충청남도 공주시 정안면 석송리 35'],
+  '서귀포': ['63612', '제주특별자치도 서귀포시 남원읍 위미리 120'],
+  '곡성': ['57521', '전라남도 곡성군 곡성읍 신기리 60'],
+  '고창': ['56421', '전북특별자치도 고창군 대산면 성남리 92'],
+  '문경': ['36905', '경상북도 문경시 동로면 적성리 44'],
+  '청양': ['33315', '충청남도 청양군 운곡면 신대리 37'],
+  '화천': ['24125', '강원특별자치도 화천군 사내면 사창리 81'],
+  '천안': ['31232', '충청남도 천안시 동남구 성남면 대흥리 29']
+};
+var FALLBACK_REGIONS = ['익산', '진안', '홍천', '홍성', '화순', '여주', '영동', '함평', '공주', '상주'];
+var PEOPLE = [['김성훈', '남', '52'], ['박영미', '여', '47'], ['이정호', '남', '58'], ['최민지', '여', '36'], ['정대현', '남', '44'],
+              ['한수경', '여', '53'], ['윤재민', '남', '39'], ['송미라', '여', '49'], ['장동욱', '남', '61'], ['임지은', '여', '42']];
+
+var CAT_LABEL = { fruit: '과수', gh: '시설채소(과채류)', veg: '노지채소', leafy: '엽채류·쌈채소', herb: '특용·약용작물',
+  mush: '버섯', flower: '화훼', grain: '식량작물(곡류·두류)', live: '축산·양봉', general: '기타 일반작물' };
+
+// 분류별 작성 틀 (i = 품목명)
+var CAT_TPL = {
+  fruit: { types: ['노지재배'], place: '과수원', area: [9900, 3300, 990], cat: '생산중심형', sales: 150000, suffix: '농원',
+    p: function (i) { return [i + '(주력 품종)', i + '(조생종·신품종)', i + ' 묘목 육성']; },
+    s: function (i) { return [i + '즙(착즙)', i + '청·잼', i + ' 말랭이(건조칩)']; },
+    t: function (i) { return [i + ' 따기 체험', i + '청·잼 만들기 체험', '과수원 팜파티·포토존']; },
+    k: function (i) { return [
+      '이상기후(봄철 저온·여름 고온)로 ' + i + ' 착과 불량과 품질 저하가 늘어 기후 대응 재배기술(방상팬·미세살수)이 필요합니다.',
+      '도매시장 출하 비중이 높아 가격 변동이 큽니다. 선별·포장 개선과 온라인 직거래 판로를 넓히고 싶습니다.',
+      '비상품 ' + J(i, '을', '를') + ' 활용한 가공품 개발과 즉석판매제조가공업 신고·HACCP 인증 방법을 알고 싶습니다.']; } },
+  gh: { types: ['시설재배'], place: '재배하우스 1동', area: [3300, 1650, 990], cat: '생산중심형', sales: 200000, suffix: '농장',
+    p: function (i) { return [i + '(시설 주작)', i + '(후작·연중 출하)', '채소 육묘(자가 육묘)']; },
+    s: function (i) { return [i + ' 장아찌·피클', i + ' 건조칩', '손질 ' + i + ' 소포장(샐러드·밀키트용)']; },
+    t: function (i) { return [i + ' 수확체험', i + ' 요리·피클 만들기 체험', '스마트팜 하우스 견학']; },
+    k: function (i) { return [
+      '겨울철 난방비와 여름철 고온 피해로 경영비 부담이 커서 ' + i + ' 하우스 환경제어(복합환경제어·다겹보온커튼) 도입이 필요합니다.',
+      '공판장 출하 가격 편차가 커서 로컬푸드·학교급식·온라인 직거래 판로를 확보하고 싶습니다.',
+      '연작장해와 병해충(흰가루병·응애 등) 피해를 줄이는 친환경 방제와 GAP 인증 방법을 알고 싶습니다.']; } },
+  veg: { types: ['노지재배'], place: '농기계창고', area: [9900, 6600, 3300], cat: '생산중심형', sales: 120000, suffix: '농장',
+    p: function (i) { return [i + '(주작목)', i + '(조기 재배·계약재배)', '콩(윤작)']; },
+    s: function (i) { return [i + ' 분말', i + ' 절임·장아찌', '손질 ' + i + ' 소포장(밀키트)']; },
+    t: function (i) { return [i + ' 수확체험', i + ' 요리교실', '농촌 팜스테이']; },
+    k: function (i) { return [
+      i + ' 산지 가격 등락이 심해 계약재배와 저온저장으로 출하 시기를 조절하는 방안이 필요합니다.',
+      '고령화로 파종·수확 인력이 부족해 ' + i + ' 기계화 장비(파종기·수확기) 도입과 공동작업 방안을 알고 싶습니다.',
+      '비상품 ' + J(i, '을', '를') + ' 활용한 소포장·가공품을 만들어 온라인과 로컬푸드에서 판매하고 싶습니다.']; } },
+  leafy: { types: ['시설재배'], place: '시설하우스', area: [1650, 990, 660], cat: '유통중심형', sales: 90000, suffix: '농장',
+    p: function (i) { return [i + '(시설 연중재배)', '쌈채소 혼합(적상추·치커리 등)', i + '(수경재배 시험)']; },
+    s: function (i) { return [i + ' 샐러드 소포장', i + ' 장아찌·페스토', i + ' 분말(녹즙용)']; },
+    t: function (i) { return [i + ' 수확·쌈채소 체험', '샐러드·김밥 만들기 체험', '어린이 텃밭교실']; },
+    k: function (i) { return [
+      '여름철 고온으로 ' + i + ' 생육이 나빠지고 꽃대가 올라와 냉방·차광 등 여름철 재배기술이 필요합니다.',
+      '소량 다품목 출하라 물류비가 많이 듭니다. 학교급식·로컬푸드·꾸러미 정기배송 판로를 만들고 싶습니다.',
+      '친환경(무농약) 인증과 GAP 인증 절차, 관련 지원사업을 알고 싶습니다.']; } },
+  herb: { types: ['노지재배'], place: '약초재배지', area: [6600, 3300, 1650], cat: '가공중심형', sales: 130000, suffix: '농원',
+    p: function (i) { return [i + '(주작목)', i + '(종묘·모종 생산)', '들깨(윤작)']; },
+    s: function (i) { return [i + ' 진액(즙)', i + ' 차(티백)', i + ' 분말·환']; },
+    t: function (i) { return [i + ' 캐기 체험', i + ' 차·청 만들기 체험', '약초 치유 숲길 걷기(치유농업)']; },
+    k: function (i) { return [
+      J(i, '은', '는') + ' 재배 기간이 길고 연작장해·뿌리썩음 피해가 있어 예정지 관리와 친환경 재배기술이 필요합니다.',
+      '원물 판매만으로는 수익이 낮아 ' + i + ' 진액·차 등 가공품의 식품 표시 기준과 인허가 방법을 알고 싶습니다.',
+      '약용작물 GAP 인증과 온라인 쇼핑몰·라이브커머스 판매 방법을 배우고 싶습니다.']; } },
+  mush: { types: ['기타재배'], etc: function (i) { return i + ' 재배사(배지재배)'; }, place: '버섯재배사 2동', area: [1650, 990, 330], cat: '생산중심형', sales: 150000, suffix: '농장',
+    p: function (i) { return [i + '(병·봉지 배지재배)', i + '(친환경 시험재배)', '배지 자가 생산']; },
+    s: function (i) { return ['건조 ' + i + '(슬라이스)', i + ' 분말 천연조미료', i + ' 장아찌']; },
+    t: function (i) { return [i + ' 따기 체험', '버섯 요리교실', '버섯 재배사 견학 교육']; },
+    k: function (i) { return [
+      '여름철 재배사 고온으로 ' + i + ' 품질이 떨어져 냉난방·환기 시설 개선 지원사업을 알고 싶습니다.',
+      '수입산과 가격 경쟁이 심해 친환경 인증과 브랜드 차별화가 필요합니다.',
+      i + ' 가공품(분말·건조) 포장 디자인과 온라인·로컬푸드 판매 방법이 필요합니다.']; } },
+  flower: { types: ['시설재배'], place: '화훼온실', area: [3300, 1650, 660], cat: '치유체험중심형', sales: 120000, suffix: '농원',
+    p: function (i) { return [i + '(절화)', i + '(분화·화분용)', i + ' 신품종 시험재배']; },
+    s: function (i) { return [i + ' 드라이플라워·꽃다발', i + ' 압화 액자·소품', '꽃차·꽃 향초(식용·향료 가능 품종)']; },
+    t: function (i) { return [i + ' 꽃꽂이·꽃다발 만들기 체험', '원예치료(치유농업) 프로그램', '꽃밭 포토존·꽃 축제']; },
+    k: function (i) { return [
+      '화훼 소비 감소와 수입 ' + i + ' 증가로 가격이 불안정해 꽃 구독·온라인 직판 판로를 만들고 싶습니다.',
+      '겨울철 난방비 부담이 커서 에너지 절감 시설과 재배 작형 조정 방안이 필요합니다.',
+      '치유농장 지정과 원예치료 프로그램 운영 방법, 관련 지원사업을 알고 싶습니다.']; } },
+  grain: { types: ['노지재배'], place: '건조·저장창고', area: [33000, 16500, 9900], cat: '생산중심형', sales: 150000, suffix: '농장',
+    p: function (i) { return [i + '(주작목)', '벼(수도작)', i + '(종자 채종포)']; },
+    s: function (i) { return [i + ' 선식·미숫가루', i + ' 가루(제분)', i + ' 과자·차']; },
+    t: function (i) { return [i + ' 파종·수확 체험', '전통 먹거리 만들기 체험', '농촌 팜스테이']; },
+    k: function (i) { return [
+      i + ' 수매 가격이 불안정해 전략작물 직불금 등 논 타작물 지원사업 활용 방안이 필요합니다.',
+      '파종·수확·건조 기계화와 공동 선별·저장 시설 확보 방법을 알고 싶습니다.',
+      '원물 판매에서 벗어나 ' + i + ' 소포장·가공품 브랜드를 만들어 온라인 직거래를 하고 싶습니다.']; } },
+  live: { types: ['기타재배'], etc: function (i) { return '축산(' + i + ')'; }, place: '축사', area: [1650, 9900, 330], cat: '외식중심형', sales: 400000, suffix: '목장',
+    p: function (i) { return [i + ' 사육(축사)', '조사료 재배', '퇴비화 시설(경축순환)']; },
+    s: function (i) { return [i + ' 가공식품(간편식)', i + ' 부산물 활용 제품', '유기질 퇴비']; },
+    t: function (i) { return [i + ' 먹이주기 체험', '목장 견학·교육', '농가 직영 판매장·식당']; },
+    k: function (i) { return [
+      '사료값 상승으로 경영비 부담이 커서 자가 조사료 확대와 사양관리 개선 방안이 필요합니다.',
+      '축사 악취·분뇨 처리 민원 해결을 위한 악취 저감 시설과 깨끗한 축산농장 지정 방법을 알고 싶습니다.',
+      i + ' 가공·직판으로 부가가치를 높이기 위한 축산물 가공업 인허가와 HACCP 인증 방법이 필요합니다.']; } },
+  general: { types: ['노지재배'], place: '농장 작업장', area: [3300, 1650, 990], cat: '생산중심형', sales: 100000, suffix: '농장',
+    p: function (i) { return [i + '(주작목)', i + '(신품종 시험재배)', '혼작물(콩·들깨)']; },
+    s: function (i) { return [i + ' 가공품(즙·분말 등)', i + ' 선물세트', i + ' 소포장 상품']; },
+    t: function (i) { return [i + ' 수확체험', i + ' 활용 요리·공예 체험', '농장 견학·교육']; },
+    k: function (i) { return [
+      i + ' 재배기술이 아직 부족해 품질을 높이고 수량을 안정시키는 재배 매뉴얼과 현장 컨설팅이 필요합니다.',
+      '판로가 정해져 있지 않아 로컬푸드·온라인 직거래·지역 축제 등 판매처를 확보하고 싶습니다.',
+      i + ' 가공품과 체험을 묶어 6차산업(농촌융복합산업) 인증과 지원사업을 받는 방법을 알고 싶습니다.']; } }
+};
+
+// ▼ 목록 품목: [분류, 주산지, 품목별 맞춤내용(선택)]
+var ITEM_DB = {
+  // 과수
+  '배': ['fruit', '나주', { s: ['배즙', '배 도라지청', '배 말랭이'] }],
+  '복숭아': ['fruit', '이천'], '포도': ['fruit', '김천', { s: ['포도즙', '와인(과실주)', '건포도'] }],
+  '샤인머스캣': ['fruit', '김천', { types: ['시설재배'], s: ['샤인머스캣 착즙주스', '샤인머스캣 젤리', '샤인머스캣 선물세트'] }],
+  '자두': ['fruit', '김천'], '살구': ['fruit', '영천'], '체리': ['fruit', '영천'],
+  '감': ['fruit', '청도', { s: ['곶감·반건시', '감말랭이', '감식초'] }],
+  '곶감': ['fruit', '상주', { p: ['감(둥시, 곶감용)', '감(반시)', '감 묘목 육성'], s: ['곶감', '반건시', '감말랭이'], t: ['감 따기·곶감 깎기 체험', '곶감 단지 만들기 체험', '감나무 숲 포토존'], cat: '가공중심형' }],
+  '단감': ['fruit', '김해', { s: ['단감 말랭이', '단감 식초', '단감 잼'] }],
+  '대추': ['fruit', '보은', { s: ['건대추', '대추칩', '대추 진액'] }],
+  '매실': ['fruit', '광양', { s: ['매실청', '매실 장아찌', '매실 식초'], t: ['매실 따기 체험', '매실청 담그기 체험', '매화 축제·포토존'] }],
+  '밤': ['fruit', '공주', { s: ['맛밤(깐밤)', '밤 양갱', '밤 막걸리(위탁 생산)'], t: ['알밤 줍기 체험', '밤 양갱 만들기 체험', '밤나무 숲 캠핑'] }],
+  '호두': ['fruit', '영동'], '키위': ['fruit', '고흥'], '참다래': ['fruit', '고흥'], '유자': ['fruit', '고흥', { s: ['유자청', '유자차', '유자 마멀레이드'] }],
+  '석류': ['fruit', '고흥'], '무화과': ['fruit', '영암', { s: ['무화과 잼', '반건조 무화과', '무화과 양갱'] }],
+  '아로니아': ['fruit', '영동'], '오디': ['fruit', '함평'], '머루': ['fruit', '영동', { s: ['머루즙', '머루 와인', '머루 잼'] }],
+  '블랙베리': ['fruit', '고창'], '복분자': ['fruit', '고창', { s: ['복분자즙', '복분자주', '복분자 잼'] }], '다래': ['fruit', '진안'],
+  '한라봉': ['fruit', '서귀포', { types: ['시설재배'] }], '천혜향': ['fruit', '서귀포', { types: ['시설재배'] }],
+  '레드향': ['fruit', '서귀포', { types: ['시설재배'] }], '레몬': ['fruit', '서귀포', { types: ['시설재배'] }],
+  '망고': ['fruit', '서귀포', { types: ['시설재배'], area: [3300, 1650, 660] }], '자몽': ['fruit', '서귀포', { types: ['시설재배'] }],
+  '플럼코트': ['fruit', '김천'], '앵두': ['fruit', '영천'], '모과': ['fruit', '영동', { s: ['모과청', '모과차', '모과 방향제'] }],
+  // 시설채소(과채류)
+  '참외': ['gh', '성주', { s: ['참외 장아찌', '참외 젤리', '참외 착즙주스'] }],
+  '멜론': ['gh', '곡성', { s: ['멜론 착즙주스', '멜론 젤리', '멜론 잼'] }],
+  '오이': ['gh', '천안', { s: ['오이 피클', '오이지', '오이 소박이 밀키트'] }],
+  '애호박': ['gh', '화천'], '파프리카': ['gh', '화천', { s: ['파프리카 칩', '파프리카 피클', '파프리카 분말'] }],
+  '가지': ['gh', '여주'], '피망': ['gh', '화천'], '완숙토마토': ['gh', '담양', { s: ['토마토 착즙주스', '토마토 케첩', '반건조 토마토'] }],
+  '대추방울토마토': ['gh', '담양', { s: ['토마토 착즙주스', '방울토마토 절임(마리네이드)', '반건조 토마토'] }],
+  '꽈리고추': ['gh', '김해'], '풋고추': ['gh', '김해'],
+  '아스파라거스': ['gh', '상주', { p: ['아스파라거스(시설 주작)', '아스파라거스(노지 재배)', '아스파라거스 종묘 육성'], s: ['아스파라거스 피클', '아스파라거스 분말', '손질 아스파라거스 소포장'] }],
+  '황금향': ['fruit', '서귀포', { types: ['시설재배'] }], '카라향': ['fruit', '서귀포', { types: ['시설재배'] }],
+  // 노지채소
+  '배추': ['veg', '해남', { s: ['절임배추', '포기김치', '배추 겉절이 밀키트'], t: ['김장 체험', '배추 수확체험', '농촌 팜스테이'] }],
+  '절임배추': ['veg', '해남', { p: ['배추(김장용)', '배추(가을 재배)', '무(윤작)'], s: ['절임배추', '김장 양념 세트', '포기김치'], t: ['김장 체험', '배추 수확체험', '농촌 팜스테이'], cat: '가공중심형' }],
+  '무': ['veg', '평창', { s: ['무말랭이', '단무지·무 장아찌', '깍두기'] }],
+  '양파': ['veg', '무안', { s: ['양파즙', '양파 분말', '양파 장아찌'] }],
+  '마늘': ['veg', '의성', { s: ['흑마늘', '깐마늘·다진마늘 소포장', '마늘 분말'] }],
+  '대파': ['veg', '진안', { s: ['대파 분말', '대파 김치', '손질 대파 소포장'] }], '쪽파': ['veg', '태안'],
+  '감자': ['veg', '평창', { s: ['감자칩', '감자전 밀키트', '감자 전분(옹심이)'], t: ['감자 캐기 체험', '감자전 만들기 체험', '농촌 팜스테이'] }],
+  '고구마': ['veg', '해남', { s: ['고구마 말랭이', '군고구마(냉동)', '고구마 빵·케이크'], t: ['고구마 캐기 체험', '군고구마·고구마 빵 만들기 체험', '농촌 팜스테이'] }],
+  '당근': ['veg', '서귀포', { s: ['당근 착즙주스', '당근 칩', '당근 케이크'] }], '양배추': ['veg', '서귀포', { s: ['양배추즙', '양배추 피클', '손질 양배추 소포장'] }],
+  '브로콜리': ['veg', '서귀포'], '단호박': ['veg', '서귀포', { s: ['단호박 분말', '단호박 식혜', '단호박 찐빵'] }],
+  '생강': ['veg', '태안', { s: ['생강청', '생강차', '생강 분말'] }], '옥수수': ['veg', '홍천', { s: ['찐옥수수(냉동)', '옥수수차', '옥수수 뻥튀기'], t: ['옥수수 따기 체험', '옥수수 찌기·뻥튀기 체험', '농촌 팜스테이'] }],
+  '우엉': ['veg', '진안'], '연근': ['veg', '무안'], '비트': ['veg', '서귀포'], '콜라비': ['veg', '서귀포'],
+  '야콘': ['veg', '상주'], '토란': ['veg', '곡성'], '마': ['veg', '보은', { s: ['마 분말', '마 즙', '마 칩'] }],
+  // 엽채류·쌈채소
+  '상추': ['leafy', '익산'], '깻잎': ['leafy', '금산', { s: ['깻잎 장아찌', '깻잎 페스토', '깻잎 김치'] }],
+  '시금치': ['leafy', '김해'], '케일': ['leafy', '익산', { s: ['케일 녹즙', '케일 칩', '케일 분말'] }],
+  '부추': ['leafy', '김해', { s: ['부추 김치', '부추전 밀키트', '부추 분말'] }],
+  '미나리': ['leafy', '청도', { s: ['미나리 소포장', '미나리 장아찌', '미나리 즙'], t: ['미나리 수확체험', '미나리 삼겹살 체험 식당', '미나리 전 만들기 체험'] }],
+  '쌈채소': ['leafy', '익산'], '청경채': ['leafy', '익산'], '새싹채소': ['leafy', '익산'], '샐러드채소': ['leafy', '익산'],
+  // 특용·약용작물
+  '인삼': ['herb', '금산', { s: ['홍삼정·홍삼 진액', '인삼 정과', '인삼 분말·환'], p: ['인삼(4년근)', '인삼(6년근)', '인삼 묘삼 생산'] }],
+  '산양삼': ['herb', '홍천', { types: ['기타재배'], etc: '임간재배(산림 내 재배)' }],
+  '더덕': ['herb', '홍천'], '도라지': ['herb', '진안', { s: ['도라지청', '도라지 정과', '도라지 배즙'] }],
+  '당귀': ['herb', '평창'], '황기': ['herb', '평창'], '천마': ['herb', '홍천'], '작약': ['herb', '의성'],
+  '오미자': ['herb', '문경', { s: ['오미자청', '오미자 원액', '오미자 와인'], t: ['오미자 따기 체험', '오미자청 담그기 체험', '오미자 와이너리 견학'] }],
+  '구기자': ['herb', '청양'], '헛개나무': ['herb', '진안'], '산마늘': ['herb', '평창', { s: ['산마늘(명이) 장아찌', '산마늘 페스토', '산마늘 분말'] }],
+  '고사리': ['herb', '서귀포', { s: ['건고사리', '고사리 나물 밀키트', '고사리 육개장(간편식)'] }], '곰취': ['herb', '평창'],
+  '녹차': ['herb', '보성', { types: ['노지재배'], p: ['녹차(차나무 다원)', '녹차(유기 재배 다원)', '차나무 묘목'], s: ['녹차 티백(덖음차)', '말차 분말', '녹차 화장품 원료(위탁 생산)'], t: ['찻잎 따기 체험', '다도·덖음차 만들기 체험', '차밭 치유 걷기'], cat: '농촌관광중심형' }],
+  '들깨': ['grain', '진안', { s: ['들기름', '들깻가루', '들깨강정'] }], '참깨': ['grain', '진안', { s: ['참기름', '볶은 참깨', '깨강정'] }],
+  '땅콩': ['grain', '고창', { area: [6600, 9900, 3300], s: ['볶음 땅콩', '땅콩버터', '땅콩 강정'] }],
+  // 버섯
+  '느타리버섯': ['mush', '익산'], '새송이버섯': ['mush', '익산'], '팽이버섯': ['mush', '익산'], '양송이버섯': ['mush', '익산'],
+  '노루궁뎅이버섯': ['mush', '진안'], '목이버섯': ['mush', '진안'], '영지버섯': ['mush', '진안', { s: ['영지버섯 차', '영지버섯 진액', '영지 분말'] }],
+  '송화버섯': ['mush', '함평'], '꽃송이버섯': ['mush', '함평'], '상황버섯': ['mush', '진안', { s: ['상황버섯 차', '상황버섯 진액', '상황 분말'] }],
+  // 화훼
+  '장미': ['flower', '김해'], '국화': ['flower', '함평', { s: ['국화차', '국화 드라이플라워', '국화 베개'] }], '안개꽃': ['flower', '김해'],
+  '프리지아': ['flower', '김해'], '백합': ['flower', '태안'], '카네이션': ['flower', '김해'], '튤립': ['flower', '태안'],
+  '마리골드': ['flower', '함평', { types: ['노지재배'], s: ['마리골드 꽃차', '마리골드 드라이플라워', '마리골드 천연 염색 소품'] }],
+  '라벤더': ['flower', '고창', { types: ['노지재배'], s: ['라벤더 오일·향초', '라벤더 꽃차', '라벤더 방향제'], cat: '농촌관광중심형' }],
+  '다육식물': ['flower', '여주', { p: ['다육식물(소형 분화)', '다육식물(대형·희귀종)', '다육 삽목 번식'], s: ['다육 미니 화분 세트', '다육 테라리움', '다육 리스·소품'] }],
+  '관엽식물': ['flower', '여주', { p: ['관엽식물(공기정화 분화)', '관엽식물(대형 인테리어)', '삽목 번식'], s: ['플랜테리어 화분 세트', '테라리움', '반려식물 키트'] }],
+  '허브': ['flower', '여주', { s: ['허브차', '허브 오일·향초', '허브 소금'] }],
+  // 식량작물
+  '콩': ['grain', '홍성', { s: ['두부', '청국장·된장', '콩물'], t: ['메주 만들기 체험', '두부 만들기 체험', '장 담그기 체험'], cat: '가공중심형' }],
+  '논콩': ['grain', '고창', { s: ['두부', '콩물', '볶은 콩·콩가루'] }], '밀': ['grain', '익산', { s: ['통밀가루', '우리밀 빵', '우리밀 국수'] }],
+  '보리': ['grain', '고창', { s: ['보리차', '보리 미숫가루', '보리 엿기름'], t: ['청보리밭 축제·포토존', '보리빵 만들기 체험', '보리 수확 체험'], cat: '농촌관광중심형' }],
+  '메밀': ['grain', '평창', { s: ['메밀국수(건면)', '메밀묵', '메밀차'], t: ['메밀꽃 축제·포토존', '메밀국수 만들기 체험', '메밀묵 쑤기 체험'] }],
+  '귀리': ['grain', '함평', { s: ['귀리 그래놀라', '귀리 가루', '귀리 음료'] }], '수수': ['grain', '진안'], '조': ['grain', '진안'],
+  '기장': ['grain', '진안'], '팥': ['grain', '홍성', { s: ['팥앙금', '팥죽(간편식)', '팥차'] }], '녹두': ['grain', '홍성', { s: ['녹두 빈대떡 밀키트', '녹두 가루', '숙주 나물'] }],
+  '율무': ['grain', '진안', { s: ['율무차', '율무 가루', '율무 과자'] }], '찹쌀': ['grain', '익산', { s: ['찹쌀떡', '찹쌀 누룽지', '찹쌀 조청'] }],
+  // 축산·양봉
+  '젖소': ['live', '평창', { p: ['젖소 착유우 50두(축사)', '육성우 20두(축사)', '조사료(옥수수·호밀)'], area: [1980, 990, 16500],
+    s: ['목장 우유', '수제 치즈', '요거트'], t: ['치즈·피자 만들기 체험', '송아지 우유주기 체험', '목장 카페 운영'], cat: '가공중심형', sales: 700000 }],
+  '돼지': ['live', '홍성', { p: ['비육돈 1,000두(축사)', '모돈 100두(축사)', '퇴비화 시설'], area: [3300, 1650, 660],
+    s: ['수제 햄·소시지', '돈가스(간편식)', '양념 돼지갈비'], t: ['소시지 만들기 체험', '농장 직영 정육식당', '양돈 견학 교육'], sales: 1500000 }],
+  '산란계': ['live', '김해', { p: ['산란계 2만 수(동물복지)', '육성계 5천 수', '계분 퇴비화 시설'], area: [3300, 1650, 660],
+    s: ['구운란·훈제란', '계란 가공품(수란·에그샐러드)', '계분 유기질 비료'], t: ['달걀 줍기 체험', '카스텔라·쿠키 만들기 체험', '동물복지 농장 견학'], cat: '유통중심형', sales: 800000 }],
+  '육계': ['live', '익산', { p: ['육계 3만 수(무창계사)', '토종닭 5천 수(평사)', '계분 퇴비화 시설'], area: [3300, 1650, 660],
+    s: ['닭가슴살 간편식', '훈제 닭', '삼계탕(레토르트)'], t: ['토종닭 백숙 식당', '병아리 관찰 체험', '농장 견학 교육'], sales: 900000 }],
+  '흑염소': ['live', '화순', { p: ['흑염소 150두(방목·축사)', '번식 흑염소 50두', '조사료(목초지)'], area: [1650, 990, 13200],
+    s: ['흑염소 진액(즙)', '흑염소탕(간편식)', '흑염소 곰탕'], t: ['아기 염소 먹이주기 체험', '흑염소 요리 식당', '목장 산책·캠핑'], cat: '가공중심형', sales: 300000 }],
+  '오리': ['live', '나주', { p: ['육용오리 1만 수(축사)', '유황오리 2천 수', '왕겨 퇴비화 시설'], area: [3300, 990, 330],
+    s: ['훈제오리', '오리 백숙 밀키트', '오리 주물럭'], t: ['오리 요리 식당', '오리농법 논 견학', '농장 견학 교육'] }],
+  '양봉': ['live', '진안', { etc: '양봉(꿀벌)', p: ['서양종 꿀벌 200군', '토종벌 50군', '밀원수(아카시아·헛개) 식재'], area: [990, 330, 6600],
+    s: ['아카시아·야생화 꿀', '프로폴리스', '벌꿀 스틱·화분'], t: ['꿀 뜨기 체험', '밀랍초 만들기 체험', '양봉 생태교육'], cat: '가공중심형', sales: 120000,
+    k: ['꿀벌 실종·응애 피해가 반복되어 봉군 관리와 방제 기술이 필요합니다.',
+        '밀원수 부족으로 채밀량이 줄어 밀원수 조성 지원사업을 알고 싶습니다.',
+        '꿀 가공품의 식품 표시·소분 판매 인허가와 온라인 판매 방법이 필요합니다.'] }],
+  '사슴': ['live', '홍천', { p: ['꽃사슴 50두(사육장)', '엘크 20두(사육장)', '조사료(목초지)'], area: [3300, 1650, 9900],
+    s: ['녹용 진액', '녹용 절편', '사슴 육포'], t: ['아기 사슴 먹이주기 체험', '목장 산책', '농장 카페'], cat: '가공중심형', sales: 300000 }]
+};
+// 비슷한 말 → 목록 품목
+var ITEM_ALIAS = { '쌀': '벼', '양돈': '돼지', '돈육': '돼지', '닭': '산란계', '양계': '산란계', '계란': '산란계', '토종닭': '육계',
+  '꿀벌': '양봉', '꿀': '양봉', '토종벌': '양봉', '홍삼': '인삼', '수삼': '인삼', '장뇌삼': '산양삼', '명이': '산마늘', '명이나물': '산마늘',
+  '키위(참다래)': '키위', '청포도': '포도', '샤인머스켓': '샤인머스캣', '감귤': '감귤', '귤': '감귤', '한우': '한우', '방토': '방울토마토',
+  '토마토': '완숙토마토', '호박': '애호박', '고추': '고추', '젖소(낙농)': '젖소', '낙농': '젖소', '염소': '흑염소', '로즈': '장미', '선인장': '다육식물' };
+
+// 이름 끝말로 분류 추정 (목록에 없을 때)
+var CAT_RULES = [
+  ['mush', /버섯$/],
+  ['live', /(한우|육우|젖소|소|돼지|양돈|닭|양계|산란계|육계|염소|오리|꿀벌|양봉|사슴|토끼|메추리|칠면조|말|거위|타조)$/],
+  ['flower', /(꽃|장미|백합|국화|수국|튤립|난|선인장|다육|화훼|허브|라벤더)$/],
+  ['herb', /(삼|차|약초|더덕|도라지|당귀|황기|천마|작약|오미자|구기자|헛개|나물|취|고사리|산채)$/],
+  ['grain', /(쌀|벼|콩|밀|보리|조|수수|기장|팥|녹두|메밀|귀리|깨|율무)$/],
+  ['leafy', /(상추|깻잎|채소|쌈|잎|부추|시금치|케일|미나리|청경채|치커리|새싹|루꼴라|바질)$/],
+  ['gh', /(오이|호박|가지|파프리카|피망|멜론|참외|토마토|고추)$/],
+  ['fruit', /(베리|사과|배|감|귤|봉|향|망고|레몬|라임|키위|자몽|복숭아|체리|매실|살구|오디|머루|다래|앵두|포도|자두|대추|밤|호두|과|머스캣|유자|석류)$/],
+  ['veg', /(배추|무|파|마늘|양파|감자|고구마|당근|양배추|브로콜리|생강|우엉|연근|비트|콜라비|옥수수|마|토란|호박)$/]
+];
+function detectCat(key) {
+  for (var n = 0; n < CAT_RULES.length; n++) if (CAT_RULES[n][1].test(key)) return CAT_RULES[n][0];
+  return 'general';
+}
+function cleanItem(raw) { return String(raw).replace(/[<>"'&\\\/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function itemKey(item) { var k = item.replace(/\s/g, ''); return ITEM_ALIAS[k] || k; }
+
+// 위 10개 예시(시설딸기·사과 등)와 같은 품목이면 그 예시를 그대로 사용
+function findPresetIndex(key) {
+  for (var n = 0; n < ITEM_EXAMPLES.length; n++) {
+    var lb = ITEM_EXAMPLES[n].label, base = lb.replace(/\(.*\)/, '');
+    if (key === lb || key === base || '시설' + key === lb || key === base.replace(/^시설/, '')) return n;
+  }
+  return -1;
+}
+
+function buildCustomExample(raw, forcedCat) {
+  var item = cleanItem(raw), key = itemKey(item);
+  var info = ITEM_DB[key] || null;
+  var cat = forcedCat || (info ? info[0] : detectCat(key));
+  var tpl = CAT_TPL[cat] || CAT_TPL.general;
+  var ovr = (info && info[2] && (!forcedCat || forcedCat === info[0])) ? info[2] : {};
+  var h = hashStr(key);
+  var reg = (info && REGION_ADDR[info[1]]) ? info[1] : FALLBACK_REGIONS[h % FALLBACK_REGIONS.length];
+  var ra = REGION_ADDR[reg], who = PEOPLE[h % PEOPLE.length];
+  var area = ovr.area || tpl.area;
+  var prim = (ovr.p || tpl.p(item)).map(function (x, n) { return { item: x, area: String(area[n]) }; });
+  var types = ovr.types || tpl.types;
+  var etc = typeof ovr.etc === 'string' ? ovr.etc : (tpl.etc ? tpl.etc(item) : '');
+  if (types.indexOf('기타재배') < 0) etc = '';
+  return {
+    icon: '✏️', label: item,
+    name: who[0], farmName: reg + key + tpl.suffix, age: who[2], gender: who[1],
+    zipcode: ra[0], address1: ra[1], address2: tpl.place,
+    phone: '1234-5678', email: 'example@naver.com',
+    farmTypes: types, farmTypeEtc: etc,
+    primary: prim,
+    secondary: ovr.s || tpl.s(item),
+    tertiary: ovr.t || tpl.t(item),
+    farmCategory: ovr.cat || tpl.cat, farmCategoryEtc: '',
+    salesYear: '2027', salesAmount: String(ovr.sales || tpl.sales),
+    tasks: ovr.k || tpl.k(item),
+    consent: true,
+    _cat: cat, _known: !!info
+  };
+}
+
+function makeCustomExample() {
+  var msg = $('customMsg'), item = cleanItem($('customItem').value);
+  if (!item) {
+    msg.className = 'ci-msg fail';
+    msg.textContent = '품목명을 입력하거나 ▼ 목록에서 골라 주세요.';
+    $('customItem').focus();
+    return;
+  }
+  var forced = $('customCat').value, key = itemKey(item);
+  if (!forced) {
+    var idx = findPresetIndex(key);
+    if (idx >= 0) { fillExample(idx); return; }
+  }
+  var d = buildCustomExample(item, forced);
+  var note = ' (' + CAT_LABEL[d._cat] + ' 기준' +
+    (!forced && !d._known ? ' 추정 — 분류가 맞지 않으면 품목명 옆 [분류]를 골라 다시 만드세요' : '') + ')';
+  msg.className = 'ci-msg';
+  msg.textContent = '✔ "' + d.label + '" 예시를 ' + CAT_LABEL[d._cat] + ' 기준으로 만들었습니다.';
+  fillExampleData(d, -1, note);
+}
+
+// ▼ 목록 채우기 (가나다순)
+Object.keys(ITEM_DB).sort(function (a, b) { return a.localeCompare(b, 'ko'); }).forEach(function (k) {
+  var o = document.createElement('option'); o.value = k; $('itemList').appendChild(o);
+});
+$('btnCustomItem').addEventListener('click', makeCustomExample);
+$('customItem').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); makeCustomExample(); } });
+
+/* ---------- 시작 ---------- */
+restoreDraft();
+resizePad();
+</script>
+</body>
+</html>
