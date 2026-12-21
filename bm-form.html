@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>농업인을 위한 비즈니스모델 캔버스(BM) - 농림업BM입력폼</title>
+<!--
+  ■ 자동 발송 설정 (제출 → Word(.docx)·PDF 첨부로 kyouyeol9287@gmail.com 자동 발송)
+  1) script.google.com → [새 프로젝트]
+  2) Code.gs 내용을 기존 코드 자리에 붙여넣기
+  3) [＋] → [HTML] → 이름을 Index 로 만들고 이 파일 전체를 붙여넣기
+  4) 함수 선택 testSend → [실행] → 권한 허용 (테스트 메일 1통 도착 확인)
+  5) [배포] → [새 배포] → 유형: 웹 앱 / 실행 사용자: 나 / 액세스: 모든 사용자 → [배포]
+  6) 발급된 웹 앱 URL(…/exec)을 교육생에게 공유 → 제출 버튼만 누르면 자동 발송
+  [선택] 이 HTML 파일 자체를 나눠 줄 경우: 아래 SCRIPT_URL에 웹 앱 URL을 붙여넣으면
+         파일에서 제출해도 같은 서버로 자동 발송됩니다.
+  ※ 서버에 연결되지 않으면 Word 파일 저장 + Gmail 직접 첨부 방식으로 자동 전환됩니다.
+-->
+<script>
+  const TEACHER_EMAIL = 'kyouyeol9287@gmail.com';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxMT7sRCm6pnvAP1e3YIUvPoURPMXMXAVsVIsNydl8SsPy4N5ATkQ-S8taLuwqNdav-/exec';   // 예) 'https://script.google.com/macros/s/XXXX/exec'  (웹 앱 URL로 열 때는 비워 둬도 됨)
+</script>
+<style>
+  :root{
+    --green:#2f6b3a; --green-d:#21502a; --green-l:#e8f3ea; --line:#333;
+    --muted:#666; --red:#d93025; --bg:#f4f6f2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'맑은 고딕','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    background:var(--bg); color:#222; font-size:15px; line-height:1.5;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:14px 16px 24px}
+
+  /* 상단 우측 초기화 */
+  .top-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .pick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #e0c79a;border-radius:8px;padding:6px 8px}
+  .pick label{font-size:13.5px;font-weight:800;color:#8a4b00;white-space:nowrap}
+  .pick input,.pick select{font-family:inherit;font-size:14.5px;padding:7px 9px;border:1.5px solid #e0a24a;border-radius:6px;background:#fff}
+  .pick input{width:190px}
+  .pick input:focus,.pick select:focus{outline:2px solid #c77700;outline-offset:-1px}
+  .pick select.need{border-color:var(--red);background:#fff6f5}
+  .btn-sample{border-width:1.5px}
+  .btn-sample.pulse{animation:pulse 1s ease 2}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(224,162,74,.45)}}
+  .btn-biz{background:#eef6ef;border:1.5px solid var(--green);color:var(--green-d)}
+  .btn-biz:hover{background:#dcefe0}
+  .btn-biz.on{background:var(--green);color:#fff}
+  .chips[hidden]{display:none}
+  .chip.biz{border-color:#5aa469;color:var(--green-d)}
+  .chip.biz:hover{background:#e8f3ea}
+  .chip-biz-toggle{border-color:var(--green);color:var(--green-d);background:#eef6ef}
+  .chip-biz-toggle:hover{background:#dcefe0}
+  .pick-hint{font-size:12.5px;color:#7a6a50;flex-basis:100%;padding-left:2px;min-height:16px}
+  .pick-hint.ok{color:var(--green-d);font-weight:700}
+  .pick-hint.warn{color:var(--red);font-weight:700}
+  @media (max-width:860px){ .pick{width:100%} .pick input{flex:1 1 150px;width:auto} .pick select{flex:1 1 130px} }
+  .btn-sample{background:#fff4e5;border-color:#e0a24a;color:#8a4b00}
+  .btn-sample:hover{background:#ffe7c2;border-color:#c77700}
+  .btn{font-family:inherit;font-size:14px;border-radius:6px;border:1px solid transparent;cursor:pointer;padding:8px 16px;font-weight:700}
+  .btn-reset{background:#fff;border-color:#bbb;color:#444}
+  .btn-reset:hover{background:#fbeaea;border-color:var(--red);color:var(--red)}
+
+  /* 제목 + 인적사항 */
+  .paper{background:#fff;border:1px solid #d6d9d2;border-radius:10px;padding:18px 18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .title-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  h1{font-size:26px;margin:0;letter-spacing:-.5px;flex:1 1 380px;color:#111}
+  .info{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 8px;align-items:center;flex:1 1 520px}
+  .info label{font-size:13px;font-weight:700;background:#e4e8e1;padding:7px 10px;border-radius:4px;white-space:nowrap;text-align:center}
+  .info label .req{color:var(--red)}
+  .info input{width:100%;font-family:inherit;font-size:15px;padding:7px 9px;border:1px solid #bbb;border-radius:4px}
+  .info input:focus,.blk textarea:focus{outline:2px solid var(--green);outline-offset:-1px}
+  .info input.invalid{border-color:var(--red);background:#fff6f5}
+
+
+  /* 품목별 예시 버튼 */
+  .sample-bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;background:#fff8ec;border:1px solid #f0d9a8;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+  .sb-lbl{font-weight:800;color:#8a4b00;font-size:14.5px;white-space:nowrap}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:inherit;font-size:14px;font-weight:700;padding:6px 13px;border-radius:999px;border:1.5px solid #e0a24a;background:#fff;color:#8a4b00;cursor:pointer;transition:background .15s}
+  .chip:hover{background:#ffe7c2}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .sb-tip{font-size:12.5px;color:#7a6a50;flex-basis:100%}
+  @media (max-width:860px){ .chip{font-size:13.5px;padding:6px 11px} }
+
+
+  /* 🐄 축산 버튼·패널 */
+  .btn-live{border:1.5px solid #8D6E63!important;color:#5D4037!important;background:#FBF6F2!important;font-weight:700}
+  .btn-live:hover,.btn-live.open{background:#EFE3DA!important}
+  .live-panel{margin:10px 0 14px;padding:12px;border:1px solid #D7C2B4;background:#FFFBF8;border-radius:8px}
+  .live-panel[hidden]{display:none}
+  .live-panel .lp-title{font-weight:700;color:#5D4037;margin-bottom:8px;font-size:15px}
+  .live-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .live-chip{font-family:inherit;font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid #A1887F;background:#fff;color:#5D4037;cursor:pointer}
+  .live-chip:hover{background:#EFE3DA}
+  .live-chip.on{background:#6D4C41;border-color:#6D4C41;color:#fff}
+  .live-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;color:#5D4037}
+  .live-row input{flex:1 1 200px;min-width:0;max-width:320px;font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid #bbb;border-radius:5px}
+  .live-row input.invalid{border-color:#C62828;background:#FFF6F6}
+  .btn-live-go{font-family:inherit;font-size:15px;font-weight:700;padding:8px 18px;border-radius:6px;border:1px solid #6D4C41;background:#6D4C41;color:#fff;cursor:pointer}
+  .btn-live-go:hover{background:#4E342E}
+  .live-msg{font-size:13px;color:#7a6a5a;margin-top:6px;min-height:16px}
+  .live-msg.ok{color:#2E7D32;font-weight:700}
+  .live-msg.fail{color:#C62828;font-weight:700}
+  @media print{.live-panel,.btn-live{display:none!important}}
+  .chip-live{border-color:#8D6E63;color:#5D4037;background:#FBF6F2}
+  .chip-live:hover{background:#EFE3DA}
+  .chip-live.on{background:#6D4C41;border-color:#6D4C41;color:#fff}
+  /* 안내 + 진행률 */
+  .guide{background:var(--green-l);border-left:4px solid var(--green);padding:9px 12px;border-radius:4px;font-size:14px;margin-bottom:10px}
+  .guide b{color:var(--green-d)}
+  .guide .flow{font-weight:700;color:var(--green-d)}
+  .progress{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+  .bar{flex:1;height:12px;background:#e3e6e0;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5aa469,var(--green));transition:width .3s}
+  .progress .txt{white-space:nowrap;font-weight:700;min-width:150px;text-align:right}
+  .saved{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* BM 캔버스 (10열 그리드) */
+  .canvas{
+    display:grid;grid-template-columns:repeat(10,minmax(0,1fr));
+    grid-template-rows:minmax(240px,auto) minmax(240px,auto) minmax(210px,auto);
+    border:2px solid var(--line);background:#fff;
+  }
+  .blk{display:flex;flex-direction:column;border:1px solid var(--line);min-width:0;background:#fff}
+  .blk-h{font-size:13.5px;font-weight:700;padding:7px 9px;border-bottom:1px solid var(--line);background:#f7f7f5;line-height:1.4;transition:background .2s,color .2s}
+  .blk-h .t{font-weight:800}
+  .blk.done .blk-h{background:var(--green);color:#fff}
+  .blk textarea{
+    flex:1;width:100%;min-height:150px;border:0;resize:vertical;padding:9px 10px;
+    font-family:inherit;font-size:14px;line-height:1.55;background:transparent;color:#222;
+  }
+  .blk textarea::placeholder{color:#a3a3a3}
+  .cnt{font-size:11.5px;color:var(--muted);text-align:right;padding:2px 8px 4px}
+  .cnt.max{color:var(--red);font-weight:700}
+  .blk.empty{outline:3px solid var(--red);outline-offset:-3px;position:relative;z-index:1}
+  .print-text{display:none}
+
+  .b7{grid-column:1/3;grid-row:1/3}
+  .b5{grid-column:3/5;grid-row:1/2}
+  .b6{grid-column:3/5;grid-row:2/3}
+  .b4{grid-column:5/7;grid-row:1/3}
+  .b2{grid-column:7/9;grid-row:1/2}
+  .b3{grid-column:7/9;grid-row:2/3}
+  .b1{grid-column:9/11;grid-row:1/3}
+  .b8{grid-column:1/6;grid-row:3/4}
+  .b9{grid-column:6/11;grid-row:3/4}
+
+  /* 제출 영역 */
+  .submit-area{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;max-width:820px;background:#fafaf8;border:1px solid #ddd;border-radius:6px;padding:10px 12px;cursor:pointer}
+  .agree input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--green)}
+  .btn-submit{background:var(--green);color:#fff;font-size:18px;padding:13px 60px;border-radius:8px}
+  .btn-submit:hover{background:var(--green-d)}
+  .btn-print{background:#fff;border-color:#bbb;color:#444;font-size:14px;padding:9px 16px}
+  .save-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .btn-save{background:#fff;border:1.5px solid var(--green);color:var(--green-d);font-size:14px;padding:9px 18px}
+  .btn-save:hover{background:var(--green-l)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .save-msg{font-size:13px;color:var(--green-d);min-height:18px;text-align:center}
+  #pdfStage{position:fixed;left:-20000px;top:0;width:1123px;background:#fff}
+
+  footer{text-align:center;font-size:13px;color:var(--muted);margin-top:18px;padding-top:12px;border-top:1px solid #ddd}
+
+  /* 로딩·안내창 */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .overlay.show{display:flex}
+  .loading-box{background:#fff;border-radius:12px;padding:28px 34px;text-align:center;max-width:360px}
+  .spinner{width:46px;height:46px;border:5px solid #dfe8e0;border-top-color:var(--green);border-radius:50%;margin:0 auto 14px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .modal{background:#fff;border-radius:12px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .modal h3{margin:0;padding:14px 18px;font-size:17px;background:var(--green);color:#fff}
+  .modal.err h3{background:var(--red)}
+  .modal.warn h3{background:#c77700}
+  .modal .msg{padding:16px 18px;font-size:15px;white-space:pre-line}
+  .modal .btns{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 16px}
+  .btn-ok{background:var(--green);color:#fff}
+  .modal.err .btn-ok{background:var(--red)}
+  .btn-cancel{background:#eee;color:#333}
+  .fb-a{display:block;text-align:center;text-decoration:none;padding:11px 14px;font-size:15px}
+
+  /* 모바일: 작성순서 ①→⑨ 세로 배치 */
+  @media (max-width:860px){
+    body{font-size:15px}
+    .wrap{padding:10px 10px 20px}
+    .paper{padding:14px 12px}
+    h1{font-size:21px;flex-basis:100%}
+    .info{grid-template-columns:auto 1fr;flex-basis:100%}
+    .canvas{display:flex;flex-direction:column;gap:12px;border:0;background:transparent}
+    .blk{order:var(--o);border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+    .blk textarea{min-height:170px;font-size:15px}
+    .progress{flex-wrap:wrap}
+    .progress .txt{min-width:0;text-align:left}
+    .btn-submit{width:100%;padding:14px}
+  }
+
+  /* 인쇄: 캔버스만 */
+  @media print{
+    .sample-bar{display:none!important}
+    @page{size:A4 landscape;margin:8mm}
+    body{background:#fff;font-size:10pt}
+    .no-print,.top-bar,.guide,.progress,.submit-area,footer,.cnt,.overlay{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .paper{border:0;box-shadow:none;padding:0;border-radius:0}
+    .title-row{flex-wrap:nowrap;margin-bottom:6px}
+    h1{font-size:18pt;flex:1 1 auto}
+    .info{grid-template-columns:auto 1fr auto 1fr;flex:0 0 330px}
+    .info label{background:#e4e8e1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9pt;padding:3px 6px}
+    .info input{border:0;border-bottom:1px solid #333;border-radius:0;font-size:10pt;padding:2px 4px}
+    .canvas{display:grid!important;grid-template-rows:62mm 62mm 40mm;border:1.5px solid #000;gap:0}
+    .blk{border:1px solid #000!important;border-radius:0!important;break-inside:avoid;overflow:hidden}
+    .blk.empty{outline:0}
+    .blk-h{background:#fff!important;color:#000!important;font-size:8.5pt;padding:3px 5px}
+    .blk textarea{display:none}
+    .print-text{display:block;white-space:pre-wrap;word-break:break-all;font-size:8.5pt;line-height:1.4;padding:4px 6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-bar no-print">
+    <div class="pick">
+      <label for="fPick" id="pickLbl">예시 작목</label>
+      <input id="fPick" list="cropList" maxlength="30" autocomplete="off" placeholder="품목 선택 또는 직접 입력">
+      <datalist id="cropList"></datalist>
+      <select id="fCat" aria-label="작목 분류">
+        <option value="">분류(자동 인식)</option>
+        <option value="fruit">과수</option>
+        <option value="fveg">시설과채류</option>
+        <option value="lveg">엽채류(쌈채소)</option>
+        <option value="oveg">노지채소·양념채소</option>
+        <option value="grain">식량작물(곡물·두류·서류)</option>
+        <option value="herb">특용·약용작물</option>
+        <option value="mush">버섯</option>
+        <option value="live">축산</option>
+        <option value="bee">양봉</option>
+        <option value="flower">화훼</option>
+        <option value="forest">임산물(산림작물)</option>
+      </select>
+      <button type="button" class="btn btn-sample" id="btnSample">📋 예시작목</button>
+      <button type="button" class="btn btn-biz" id="btnBiz" aria-pressed="false" title="체험·치유·관광·6차산업 등 작목이 아닌 농외소득 사업">🏡 작목외</button>
+      <button type="button" class="btn btn-live" id="btnLive" aria-expanded="false" title="한우·젖소·돼지·닭·흑염소 등 축종별 BM 예시">🐄 축산</button>
+      <span class="pick-hint" id="pickHint">품목 버튼을 누르거나, 목록에 없는 작목은 직접 입력한 뒤 [예시작목]을 누르세요.</span>
+    </div>
+    <button type="button" class="btn btn-reset" id="btnReset">↺ 초기화</button>
+  </div>
+
+  <div class="paper">
+    <div class="title-row">
+      <h1>농업인을 위한 비즈니스모델 캔버스(BM)</h1>
+      <div class="info">
+        <label for="fName">성명 <span class="req">*</span></label>
+        <input id="fName" type="text" maxlength="30" autocomplete="name" placeholder="홍길동">
+        <label for="fCrop">작목명 <span class="req">*</span></label>
+        <input id="fCrop" type="text" maxlength="40" placeholder="예) 딸기, 블루베리">
+        <label for="fPhone" class="no-print">연락처</label>
+        <input id="fPhone" class="no-print" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+        <label for="fEmail" class="no-print">이메일</label>
+        <input id="fEmail" class="no-print" type="email" maxlength="80" autocomplete="email" placeholder="선택 · 사본 수신용">
+      </div>
+    </div>
+
+    <div class="sample-bar no-print">
+      <span class="sb-lbl" id="sbLbl">📌 품목별 BM 예시</span>
+      <div class="chips" id="sampleBar"></div>
+      <div class="chips" id="bizBar" hidden></div>
+      <button type="button" class="chip chip-biz-toggle" id="bizToggleChip">🏡 작목외(농외소득)</button>
+      <button type="button" class="chip chip-live" id="liveToggleChip">🐄 축산(축종 입력)</button>
+      <span class="sb-tip" id="sbTip">① 품목 버튼을 눌러 선택(목록에 없으면 위 입력칸에 직접 입력) → ② 상단 <b>[📋 예시작목]</b> 클릭 → 캔버스 9칸에 그 작목의 국내 표준 경영 사례 BM이 채워집니다. 예시를 참고해 우리 농장 내용으로 고쳐 써 주세요.</span>
+    </div>
+
+    <div class="no-print">
+<div class="live-panel" id="livePanel" hidden>
+  <div class="lp-title">🐄 축종을 입력(또는 축종 버튼 선택)한 뒤 [📋 예시]를 누르면 그 축종 농가의 BM 캔버스 예시 9칸이 채워집니다.</div>
+  <div class="live-chips" id="liveChips"></div>
+  <div class="live-row">축종 :
+    <input type="text" id="liveInput" list="liveList" maxlength="15" autocomplete="off" placeholder="축종 입력 (예: 한우, 젖소, 흑염소, 거위)">
+    <datalist id="liveList"></datalist>
+    <button type="button" class="btn-live-go" id="btnLiveGo">📋 예시</button>
+  </div>
+  <div class="live-msg" id="liveMsg">축종 버튼을 누르거나, 목록에 없는 축종은 직접 입력한 뒤 [📋 예시]를 누르세요.</div>
+</div>
+    </div>
+    <div class="guide no-print">
+      <b>작성 순서 안내</b> &nbsp;
+      <span class="flow">①고객 → ④가치 → ②③(고객관계·유통채널) → ⑤⑥⑦(활동·자원·파트너) → ⑧⑨(비용·수익)</span><br>
+      각 칸의 회색 예시를 참고해 우리 농장 내용으로 적어 주세요. 작성 내용은 이 기기 브라우저에 <b>자동 저장</b>되어 새로고침해도 유지됩니다.
+    </div>
+
+    <div class="progress no-print">
+      <div class="bar"><i id="progBar"></i></div>
+      <span class="txt" id="progTxt">9개 블록 중 0개 작성</span>
+      <span class="saved" id="savedMsg"></span>
+    </div>
+
+    <div class="canvas" id="canvas"></div>
+
+    <div class="submit-area no-print">
+      <label class="agree">
+        <input type="checkbox" id="fAgree">
+        <span>입력한 성명·작목명·연락처·이메일과 BM 작성 내용을 교육 운영(강사 검토·피드백) 목적으로 김유열 강사에게 제출하는 데 동의합니다.</span>
+      </label>
+      <button type="button" class="btn btn-submit" id="btnSubmit">제출</button>
+      <div class="save-row">
+        <button type="button" class="btn btn-save" id="btnDocx">📄 docx파일 저장</button>
+        <button type="button" class="btn btn-save" id="btnPdf">📕 pdf파일 저장</button>
+        <button type="button" class="btn btn-print" id="btnPrint">🖨 캔버스 인쇄</button>
+      </div>
+      <div class="save-msg" id="saveMsg"></div>
+    </div>
+
+    <footer>㈜스마트경영연구소 | 대표 김유열 | 010-9466-9287</footer>
+  </div>
+</div>
+
+<div id="pdfStage" aria-hidden="true"></div>
+<!-- 로딩 -->
+<div class="overlay" id="loading">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div style="font-weight:700;font-size:16px">제출 중입니다…</div>
+    <div style="font-size:13px;color:#666;margin-top:6px">문서 생성·메일 발송에 10~30초 정도 걸립니다.<br>창을 닫지 말고 기다려 주세요.</div>
+  </div>
+</div>
+<!-- 서버 연결이 안 될 때: Word(.docx) 파일 첨부해 Gmail로 보내기 -->
+<div class="overlay" id="fbWrap">
+  <div class="modal warn" style="max-width:480px">
+    <h3>Word 파일을 첨부해 보내 주세요</h3>
+    <div class="msg" style="white-space:normal">
+      <div style="font-size:13px;color:#a05a00;margin-bottom:8px;white-space:pre-line" id="fbWhy"></div>
+      아래 버튼을 누르면 <b>BM 작성 결과 Word(.docx) 파일이 저장</b>되고, 받는사람·제목이 채워진 <b>Gmail 쓰기 화면</b>이 열립니다.
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-ok fb-a" id="fbShare" style="display:none">📎 Gmail 앱으로 보내기 (파일 자동 첨부)</button>
+        <button type="button" class="btn btn-ok fb-a" id="fbGo">📎 Word 파일 저장 + Gmail 열기</button>
+      </div>
+      <div id="fbShareTip" style="display:none;font-size:13.5px;margin-top:10px;background:#eef6ef;border:1px solid #b9d8bf;border-radius:6px;padding:8px 10px">
+        공유 목록에서 <b>Gmail</b>을 고르면 Word 파일이 <b>자동으로 첨부</b>됩니다. 받는사람 칸을 길게 눌러 <b>붙여넣기</b>(주소가 이미 복사되어 있음) → <b>[보내기]</b>
+      </div>
+      <div id="fbPcTip" style="font-size:13.5px;margin-top:10px;background:#fff8e6;border:1px solid #f0d9a8;border-radius:6px;padding:8px 10px">
+        Gmail 화면에서 <b>📎(파일 첨부)</b> → 다운로드 폴더의<br><b id="fbFile">농림업BM_성명_작목명.docx</b> 선택 → <b>[보내기]</b>
+      </div>
+      <div id="fbWordMsg" style="font-size:13px;color:#2f6b3a;margin-top:6px"></div>
+      <div style="font-size:12.5px;color:#666;margin-top:10px;line-height:1.7">
+        받는 주소: kyouyeol9287@gmail.com<br>
+        <a href="#" id="fbWordOnly" style="color:#666">파일만 다시 저장</a> · <a href="#" id="fbGmail" target="_blank" rel="noopener" style="color:#666">Gmail만 다시 열기</a> · <a href="#" id="fbMailto" style="color:#666">메일 앱으로 열기</a>
+      </div>
+    </div>
+    <div class="btns"><button type="button" class="btn btn-cancel" id="fbClose">닫기</button></div>
+  </div>
+</div>
+<!-- 안내창 -->
+<div class="overlay" id="modalWrap">
+  <div class="modal" id="modal">
+    <h3 id="modalTitle">안내</h3>
+    <div class="msg" id="modalMsg"></div>
+    <div class="btns">
+      <button type="button" class="btn btn-cancel" id="modalCancel">취소</button>
+      <button type="button" class="btn btn-ok" id="modalOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const STORAGE_KEY = 'nongrimBM_form_v1';
+  const MAX = 1500;
+
+  /* 9블록 정의 — order: 모바일 작성순서(①→⑨) */
+  const BLOCKS = [
+    {key:'b7', no:'⑦', title:'핵심파트너', desc:'사업을 수행하는 데 필요한 파트너들', order:7,
+     ph:'예) 농업기술센터 – 재배기술·교육 지원\n예) 지역농협·로컬푸드직매장 – 판매처\n예) 택배사·포장재 업체 – 물류·포장\n예) 인근 체험농장·마을 – 공동 체험상품 운영'},
+    {key:'b5', no:'⑤', title:'핵심활동', desc:'사업의 구체적인 내용들', order:5,
+     ph:'예) 딸기 재배(육묘·정식·수확) 및 품질관리\n예) 잼·딸기청 등 가공품 생산\n예) 수확·가공 체험 프로그램 운영\n예) SNS 콘텐츠 제작·라이브커머스'},
+    {key:'b6', no:'⑥', title:'핵심자원', desc:'사업에 필요한 자원들', order:6,
+     ph:'예) 시설하우스 3,300㎡·스마트팜 환경제어 장비\n예) 소규모 가공시설·저온저장고\n예) 경영주의 재배기술·6차산업 교육 이수\n예) 무농약 인증, 농장 브랜드·로고'},
+    {key:'b4', no:'④', title:'가치제안', desc:'고객이 얻을 수 있는 차별화 된 가치들', order:2,
+     ph:'예) 무농약 인증 당일 수확 딸기의 신선함\n예) 아이와 함께하는 수확·잼 만들기 체험\n예) 재배 과정을 공개하는 믿을 수 있는 농장\n예) 못난이 딸기 가공품의 합리적 가격'},
+    {key:'b2', no:'②', title:'고객관계', desc:'고객과 만나는 방법들', order:3,
+     ph:'예) 카카오톡 채널·밴드로 단골 회원 관리\n예) 구매후기 이벤트·재구매 적립 혜택\n예) 체험객 대상 계절별 초청 행사\n예) 라이브커머스로 실시간 소통'},
+    {key:'b3', no:'③', title:'유통채널', desc:'상품/서비스를 전달하는 매개체, 매개조직들', order:4,
+     ph:'예) 스마트스토어·자사몰 온라인 직거래\n예) 로컬푸드직매장·농협 하나로마트\n예) 농장 현장 판매장·체험장\n예) 택배(아이스박스 콜드체인) 배송'},
+    {key:'b1', no:'①', title:'고객세그먼트', desc:'우리 농산물·서비스를 구매하고 이용할 핵심 고객들', order:1,
+     ph:'예) 30~40대 수도권 맞벌이 가정(아이 간식용)\n예) 체험학습을 찾는 유치원·초등학교 단체\n예) 명절 선물을 찾는 지역 기업·기관\n예) 로컬푸드직매장·학교급식 납품처'},
+    {key:'b8', no:'⑧', title:'비용구조', desc:'사업을 수행하고 수익을 창출하기 위해 필요한 비용들', order:8,
+     ph:'예) 고정비: 시설 감가상각비, 고용 인건비, 대출이자\n예) 변동비: 묘·비료·농약·포장재·택배비\n예) 가공비: 원부재료, 위생·인증 관리비\n예) 마케팅비: 온라인몰 수수료, 광고·체험 홍보비'},
+    {key:'b9', no:'⑨', title:'수익원', desc:'수익이 발생하는 구조', order:9,
+     ph:'예) 생과 판매(온라인 직거래·로컬푸드) 60%\n예) 가공품(잼·청) 판매 20%\n예) 체험 프로그램 참가비 15%\n예) 기타(강의·공모사업 등) 5%'}
+  ];
+  const ORDERED = BLOCKS.slice().sort((a,b)=>a.order-b.order);
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas');
+  const fName=$('fName'), fCrop=$('fCrop'), fPhone=$('fPhone'), fEmail=$('fEmail'), fAgree=$('fAgree');
+
+  /* ---------- 캔버스 그리기 ---------- */
+  BLOCKS.forEach(b=>{
+    const sec = document.createElement('section');
+    sec.className = 'blk ' + b.key;
+    sec.id = 'blk-' + b.key;
+    sec.style.setProperty('--o', b.order);
+    sec.innerHTML =
+      '<div class="blk-h"><span class="t">'+b.no+b.title+'</span> : '+b.desc+'</div>'+
+      '<textarea id="'+b.key+'" maxlength="'+MAX+'" aria-label="'+b.no+b.title+'"></textarea>'+
+      '<div class="print-text" id="pt-'+b.key+'"></div>'+
+      '<div class="cnt" id="cnt-'+b.key+'"><span>0</span> / 1,500자</div>';
+    canvas.appendChild(sec);
+    const ta = sec.querySelector('textarea');
+    ta.placeholder = b.ph;
+    ta.addEventListener('input', ()=>{ sec.classList.remove('empty'); updateBlock(b.key); scheduleSave(); });
+  });
+
+  function updateBlock(key){
+    const ta=$(key), len=ta.value.length, cnt=$('cnt-'+key);
+    cnt.firstChild.textContent = len.toLocaleString();
+    cnt.classList.toggle('max', len>=MAX);
+    $('pt-'+key).textContent = ta.value;
+    $('blk-'+key).classList.toggle('done', ta.value.trim().length>0);
+    updateProgress();
+  }
+  function updateProgress(){
+    const n = BLOCKS.filter(b=>$(b.key).value.trim()).length;
+    $('progBar').style.width = (n/9*100)+'%';
+    $('progTxt').textContent = '9개 블록 중 '+n+'개 작성';
+  }
+
+  /* ---------- 연락처 자동 하이픈 ---------- */
+  function fmtPhone(v){
+    const d=v.replace(/\D/g,'').slice(0,11);
+    if(d.startsWith('02')){
+      if(d.length<3) return d;
+      if(d.length<6) return d.slice(0,2)+'-'+d.slice(2);
+      if(d.length<10) return d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5);
+      return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10);
+    }
+    if(d.length<4) return d;
+    if(d.length<8) return d.slice(0,3)+'-'+d.slice(3);
+    if(d.length<11) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+    return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+  }
+  fPhone.addEventListener('input', ()=>{ fPhone.value = fmtPhone(fPhone.value); scheduleSave(); });
+  [fName,fCrop,fEmail].forEach(el=>el.addEventListener('input', ()=>{ el.classList.remove('invalid'); scheduleSave(); }));
+
+  /* ---------- 자동 저장 ---------- */
+  let saveTimer=null;
+  function collect(){
+    const blocks={}; BLOCKS.forEach(b=>blocks[b.key]=$(b.key).value);
+    return {name:fName.value.trim(), crop:fCrop.value.trim(), phone:fPhone.value.trim(), email:fEmail.value.trim(), blocks};
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(save,400); }
+  function save(){
+    try{
+      const d=collect(); d.savedAt=Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      const t=new Date(); $('savedMsg').textContent='자동 저장됨 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    }catch(e){ $('savedMsg').textContent='(이 브라우저에서는 자동 저장이 지원되지 않습니다)'; }
+  }
+  function load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return;
+      const d=JSON.parse(raw);
+      fName.value=d.name||''; fCrop.value=d.crop||''; fPhone.value=d.phone||''; fEmail.value=d.email||'';
+      BLOCKS.forEach(b=>{ $(b.key).value=(d.blocks&&d.blocks[b.key])||''; });
+      if(d.savedAt) $('savedMsg').textContent='이전 작성 내용을 불러왔습니다';
+    }catch(e){}
+  }
+  load();
+  BLOCKS.forEach(b=>updateBlock(b.key));
+
+  /* ---------- 안내창 ---------- */
+  function modal(opt){
+    return new Promise(resolve=>{
+      const wrap=$('modalWrap'), box=$('modal');
+      box.className='modal'+(opt.type?' '+opt.type:'');
+      $('modalTitle').textContent=opt.title||'안내';
+      $('modalMsg').textContent=opt.msg||'';
+      $('modalOk').textContent=opt.ok||'확인';
+      const c=$('modalCancel');
+      c.style.display=opt.cancel?'':'none'; c.textContent=opt.cancel||'취소';
+      wrap.classList.add('show');
+      const done=v=>{ wrap.classList.remove('show'); $('modalOk').onclick=null; c.onclick=null; resolve(v); };
+      $('modalOk').onclick=()=>done(true);
+      c.onclick=()=>done(false);
+      setTimeout(()=>$('modalOk').focus(),30);
+    });
+  }
+
+  /* ---------- 초기화 ---------- */
+  $('btnReset').addEventListener('click', async ()=>{
+    const ok=await modal({type:'warn',title:'초기화',msg:'작성한 모든 내용과 자동 저장 기록을 삭제합니다.\n정말 초기화할까요?',ok:'초기화',cancel:'취소'});
+    if(!ok) return;
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    [fName,fCrop,fPhone,fEmail].forEach(el=>{el.value='';el.classList.remove('invalid');});
+    fAgree.checked=false;
+    BLOCKS.forEach(b=>{ $(b.key).value=''; $('blk-'+b.key).classList.remove('empty'); updateBlock(b.key); });
+    $('savedMsg').textContent=''; markChip(-1);
+    if(bizMode) setBizMode(false);
+    fPick.value=''; fCat.value=''; catTouched=false; lastGen=null; onPick();
+    $('liveInput').value=''; liveChipMark(''); liveMsgSet('축종 버튼을 누르거나, 목록에 없는 축종은 직접 입력한 뒤 [📋 예시]를 누르세요.'); toggleLivePanel(false);
+    window.scrollTo({top:0,behavior:'smooth'});
+    fName.focus();
+  });
+
+  /* ---------- 예시 데이터 채우기 (시설딸기 농가) ---------- */
+  const SAMPLE={
+    name:'홍길동', crop:'시설딸기', phone:'', email:'',
+    blocks:{
+      b1:'■ 핵심 고객\n- 30~40대 수도권·대도시 맞벌이 가정(아이 간식·건강 과일 구매)\n- 주말 가족 나들이 체험객(수확체험·딸기잼 만들기)\n- 유치원·어린이집·초등학교 체험학습 단체\n- 설·명절 선물용 프리미엄 딸기를 찾는 지역 기업·기관\n- 로컬푸드직매장·학교급식 납품처, 지역 카페·베이커리(B2B)',
+      b4:'■ 차별화 가치\n- 당일 아침 수확·당일 발송하는 고당도(12브릭스 이상) 설향·킹스베리\n- 고설수경 재배 + 천적 활용 저농약 → GAP 인증으로 믿고 먹는 딸기\n- 아이와 함께하는 수확·잼·딸기청 만들기 체험(12~5월)\n- 특·대과 선물세트(킹스베리) / 못난이 딸기 가공품의 합리적 가격\n- 재배 과정을 SNS로 공개하는 투명한 농장 스토리',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널·네이버 밴드로 단골 회원 관리(수확 소식·선주문 안내)\n- 첫 구매 할인, 재구매 적립, 구매후기 이벤트\n- 체험객 대상 시즌 오픈 초청(12월) 및 가족 회원제\n- 인스타그램·유튜브 쇼츠로 하우스 일상 공유\n- 라이브커머스(설 선물 시즌)로 실시간 소통·판매',
+      b3:'■ 유통채널\n- 온라인 직거래: 네이버 스마트스토어·자사몰·카카오톡 선물하기\n- 오프라인: 로컬푸드직매장, 농협 하나로마트, 지역 카페 납품\n- 계통출하: 지역 공판장·농협 공선출하회(물량 조절용)\n- 농장 현장 판매장·체험장\n- 택배: 딸기 전용 난좌 포장 + 아이스팩 콜드체인 배송',
+      b5:'■ 핵심활동\n- 딸기 재배: 모주 관리·육묘(4~8월) → 정식(9월) → 수확(12~5월)\n- 고설베드 양액·온습도·CO₂ 스마트팜 환경관리\n- 천적(칠레이리응애 등) 활용 병해충 방제·GAP 관리\n- 선별·소포장·선물세트 제작 및 택배 발송\n- 수확·잼 만들기 체험 프로그램 운영\n- 못난이 딸기 가공(잼·딸기청·냉동딸기)\n- SNS 콘텐츠 제작·라이브커머스',
+      b6:'■ 핵심자원\n- 연동형 비닐하우스 3,300㎡(1,000평) 고설수경 베드\n- 스마트팜 환경제어 시스템, 양액기, 무인방제기\n- 저온저장고·예냉실, 선별·포장 작업장\n- 체험장(30명 수용)·소규모 가공시설(HACCP 준비 중)\n- 경영주의 딸기 재배 경력 8년, 6차산업 교육 이수\n- GAP 인증, 농장 브랜드·로고, 단골 고객 DB 1,200명',
+      b7:'■ 핵심파트너\n- 농업기술센터: 재배기술·병해충 진단·교육 지원\n- 지역농협·공선출하회: 계통출하·영농자재 공급\n- 육묘장·천적 공급업체: 우량묘·천적 안정 공급\n- 로컬푸드직매장·지역 카페·베이커리: 고정 판매처\n- 택배사·포장재 업체: 콜드체인 물류·전용 포장재\n- 인근 체험농장·마을: 공동 체험 패키지 운영\n- 농촌융복합산업지원센터: 컨설팅·판로 지원',
+      b8:'■ 비용구조\n- 고정비: 하우스·스마트팜 시설 감가상각비, 상시 고용 인건비, 정책자금 대출이자\n- 변동비: 모주·육묘비, 양액·비료, 천적·방제비, 난방비(전기·유류), 수확 일용 인건비\n- 유통비: 포장재(난좌·선물박스), 택배비, 공판장 수수료\n- 가공비: 원부재료(설탕·병), 위생·인증 관리비\n- 마케팅비: 온라인몰 수수료, SNS 광고, 체험 홍보비\n※ 난방비·인건비 비중이 커 에너지 절감시설·작업 효율화가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 생과 온라인 직거래(스마트스토어·자사몰·선물세트) 45%\n- 로컬푸드·하나로마트·카페 납품 20%\n- 계통출하(공판장) 10%\n- 수확·잼 만들기 체험비 15%\n- 가공품(잼·딸기청·냉동딸기) 판매 7%\n- 기타(견학·강의·공모사업) 3%'
+    }
+  };
+  /* ---------- 품목별 예시 데이터 ---------- */
+  const SAMPLES=[
+    {label:'🍓 딸기', crop:'시설딸기', blocks:SAMPLE.blocks},
+    {label:'🫐 블루베리', crop:'블루베리', blocks:{
+      b1:'■ 핵심 고객\n- 건강·항산화 식품을 찾는 30~50대 주부\n- 아이 간식용 국산 생과를 찾는 젊은 부모\n- 블루베리 따기 체험을 원하는 가족 단위 방문객\n- 카페·베이커리·제과점(냉동 블루베리 B2B)\n- 로컬푸드직매장·학교급식 납품처',
+      b4:'■ 차별화 가치\n- 6~7월 제철 국산 생과, 당일 수확·당일 발송\n- 무농약·친환경 인증으로 껍질째 안심하고 먹는 블루베리\n- 수입 냉동품과 다른 신선한 식감과 향\n- 수확체험 + 잼·스무디 만들기 체험\n- 비품과를 활용한 냉동과·즙·잼 연중 공급',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널로 수확 시작 알림·선주문 예약\n- 체험객 재방문 쿠폰·가족 회원제\n- 인스타그램 수확 일상·블루베리 레시피 공유\n- 구매후기 이벤트·지인 추천 적립\n- 카페·제과점 정기 납품 고객 관리',
+      b3:'■ 유통채널\n- 온라인 직거래: 스마트스토어·자사몰·카카오톡 선물하기\n- 오프라인: 로컬푸드직매장, 농협 하나로마트\n- 농장 현장 판매장·체험장\n- 카페·제과점 냉동 블루베리 직납\n- 택배: 소포장 PET 용기 + 아이스박스 배송',
+      b5:'■ 핵심활동\n- 재배: 전정(1~2월) → 개화(4월) → 수확(6~7월) → 시비·관리\n- 산성토양(pH 4.5~5.5)·관수·방조망 관리\n- 선별·소포장·급속냉동 보관\n- 수확체험·잼 만들기 프로그램 운영\n- 냉동과·즙·잼 가공품 생산 및 SNS 판매',
+      b6:'■ 핵심자원\n- 비가림 블루베리 과원 3,300㎡(1,000평), 하이부시 품종\n- 점적관수 시설·방조망·저온저장고·급속냉동고\n- 선별·포장 작업장, 체험 쉼터\n- 경영주의 재배 경력, 친환경(무농약) 인증\n- 농장 브랜드·로고, 단골 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터·지역 블루베리 연구회: 재배기술·교육\n- 지역농협·로컬푸드직매장: 고정 판매처\n- 가공 위탁업체: 즙·잼 OEM 생산\n- 카페·베이커리: 냉동과 고정 거래처\n- 택배사·포장재 업체: 콜드체인 배송',
+      b8:'■ 비용구조\n- 고정비: 시설·묘목 감가상각비, 저온·냉동고 전기료, 대출이자\n- 변동비: 피트모스·유황·비료, 수확 일용 인건비\n- 유통비: PET 용기·아이스박스·택배비\n- 가공비: 위탁가공 수수료, 병·포장재\n- 마케팅비: 온라인몰 수수료, SNS 광고\n※ 수확기 인건비 비중이 커 체험형 수확·인력 확보가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 생과 온라인 직거래 45%\n- 로컬푸드·하나로마트 납품 15%\n- 냉동 블루베리 B2B 납품 15%\n- 수확체험비 15%\n- 가공품(즙·잼) 판매 10%'}},
+    {label:'🍉 시설수박', crop:'시설수박', blocks:{
+      b1:'■ 핵심 고객\n- 여름 제철 과일을 찾는 일반 가정\n- 1~2인 가구(소형·애플수박 선호)\n- 공판장 중도매인·산지유통인\n- 대형마트·로컬푸드직매장\n- 카페·주스 전문점(수박주스용 B2B)',
+      b4:'■ 차별화 가치\n- 비파괴 당도선별로 11브릭스 이상만 출하(당도 보증)\n- 1~2인 가구용 소형 수박·조각 소포장\n- 조기 출하(5~6월)로 높은 시세 확보\n- 스마트팜 환경관리로 균일한 품질\n- GAP 인증으로 안전한 수박',
+      b2:'■ 고객과 만나는 방법\n- 네이버 밴드·카카오톡 채널 단골 회원 관리\n- 출하 전 사전예약·당도 미달 시 교환 보증\n- 수확 영상·당도 측정 콘텐츠 SNS 공유\n- 로컬푸드 매장 시식 행사\n- 산지유통인·중도매인과 신뢰 거래',
+      b3:'■ 유통채널\n- 계통출하: 도매시장 공판장 경매, 농협 공선출하회\n- 온라인 직거래: 스마트스토어·자사몰\n- 오프라인: 로컬푸드직매장, 대형마트 납품\n- 산지유통인(포전거래)\n- 택배: 수박 전용 완충 박스 배송',
+      b5:'■ 핵심활동\n- 접목묘 정식(2~3월) → 착과·적과(4월) → 수확(5~7월)\n- 하우스 온습도·관수·보온 스마트 환경관리\n- 착과 관리·병해충 방제·GAP 관리\n- 비파괴 당도선별·등급별 포장·출하\n- 후작(멜론·오이 등) 재배로 연간 소득 확보',
+      b6:'■ 핵심자원\n- 비닐하우스 6,600㎡(2,000평)\n- 스마트팜 환경제어(자동개폐·관수·보온커튼)\n- 비파괴 당도선별기, 저온저장고, 운반 장비\n- 경영주의 수박 재배 경력, GAP 인증\n- 중도매인·단골 고객 거래망',
+      b7:'■ 핵심파트너\n- 육묘장: 우량 접목묘 안정 공급\n- 지역농협·공선출하회: 공동선별·계통출하\n- 공판장 중도매인·산지유통인: 대량 판매처\n- 농업기술센터: 재배기술·병해충 진단\n- 운송업체·택배사: 출하 물류',
+      b8:'■ 비용구조\n- 고정비: 하우스·스마트팜 감가상각비, 대출이자\n- 변동비: 접목묘·비료·농약, 보온자재, 난방비(조기 재배)\n- 인건비: 착과·적과·수확 일용 인력\n- 유통비: 출하 수수료·운송비·포장재\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 난방비·인건비 절감이 수익성의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 공판장 계통출하 50%\n- 온라인 직거래 20%\n- 로컬푸드·마트 납품 15%\n- 소형수박·선물세트 판매 10%\n- 후작물(멜론·오이 등) 판매 5%'}},
+    {label:'🍅 방울토마토', crop:'방울토마토', blocks:{
+      b1:'■ 핵심 고객\n- 건강 간식을 찾는 20~30대 직장인·다이어터\n- 아이 간식용 과채를 찾는 가정\n- 학교급식·어린이집 납품처\n- 대형마트·온라인몰 MD\n- 샐러드·도시락 제조업체(B2B)',
+      b4:'■ 차별화 가치\n- 완숙 수확 고당도 대추방울토마토(9브릭스 이상)\n- 빨강·노랑·주황 컬러 믹스 소포장\n- 스마트팜 천적 방제로 저농약·GAP 인증\n- 연중 안정 공급(촉성·억제 작형)\n- 씻어서 바로 먹는 간편 컵 포장',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 정기배송 회원 관리\n- 정기구독 할인·재구매 적립\n- 인스타그램 레시피·농장 일상 콘텐츠\n- 급식 영양사 대상 농장 견학 초청\n- B2B 거래처 정기 품질 미팅',
+      b3:'■ 유통채널\n- 온라인 직거래: 스마트스토어·쿠팡·자사몰 정기배송\n- 오프라인: 로컬푸드직매장, 대형마트 납품\n- 학교급식지원센터 공공급식\n- 계통출하: 도매시장 공판장\n- 샐러드·도시락 업체 직납',
+      b5:'■ 핵심활동\n- 육묘·정식(8~9월) → 수확(11~6월) 장기 작형 운영\n- 양액·온습도·CO₂ 스마트팜 환경관리\n- 천적 활용 병해충 방제·GAP 관리\n- 선별·컵 포장·정기배송 발송\n- 비품과 활용 토마토즙·건조토마토 가공',
+      b6:'■ 핵심자원\n- 연동형 하우스 4,950㎡(1,500평) 수경재배\n- 스마트팜 복합환경제어·양액기\n- 선별기·소포장 라인·저온저장고\n- 경영주의 재배 경력·스마트팜 교육 이수\n- GAP 인증, 농장 브랜드, 정기구독 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터: 재배기술·환경제어 컨설팅\n- 종묘사·천적 공급업체: 품종·천적 공급\n- 학교급식지원센터·로컬푸드: 고정 판매처\n- 가공 위탁업체: 토마토즙 OEM\n- 택배사·포장재 업체: 정기배송 물류',
+      b8:'■ 비용구조\n- 고정비: 스마트팜 시설 감가상각비, 상시 인건비, 대출이자\n- 변동비: 종자·양액·배지, 천적·방제비, 난방비\n- 유통비: 컵 용기·박스·택배비, 공판장 수수료\n- 가공비: 위탁가공 수수료\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 겨울 난방비가 커 에너지 절감시설이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 온라인 직거래·정기배송 35%\n- 로컬푸드·마트 납품 25%\n- 학교급식 공공급식 20%\n- 공판장 계통출하 15%\n- 가공품(토마토즙 등) 판매 5%'}},
+    {label:'🍎 사과', crop:'사과', blocks:{
+      b1:'■ 핵심 고객\n- 설·추석 명절 선물을 찾는 가정·기업\n- 껍질째 먹는 건강 과일을 찾는 40~60대\n- 학교급식·기관 단체급식\n- 공판장 중도매인·대형마트\n- 사과즙·주스 가공업체',
+      b4:'■ 차별화 가치\n- 일교차 큰 산지에서 자란 고당도 꿀사과(부사·홍로·시나노골드)\n- 품종별 수확 시기 분산으로 9~2월 연속 공급\n- 특·대과 명절 선물세트, 가정용 실속 박스\n- 못난이 사과로 만든 100% 사과즙\n- 저농약 GAP 인증·재배이력 공개',
+      b2:'■ 고객과 만나는 방법\n- 명절 선주문 고객 DB·카카오톡 알림\n- 재구매 고객 사은품·후기 이벤트\n- 사과 따기 체험·과원 견학 초청\n- 기업 선물 담당자 정기 연락\n- 유튜브 쇼츠로 과원 사계절 공유',
+      b3:'■ 유통채널\n- 계통출하: 도매시장 공판장, 농협 APC 공선출하\n- 온라인 직거래: 스마트스토어·자사몰·카카오톡 선물하기\n- 기업·기관 명절 단체 납품\n- 로컬푸드직매장·학교급식\n- 사과즙: 온라인몰·로컬푸드',
+      b5:'■ 핵심활동\n- 전정(1~3월) → 적화·적과(4~5월) → 방제·봉지·잎따기\n- 반사필름 착색 관리 → 수확(9~11월)\n- 선별·CA저장으로 설 명절 출하 조절\n- 선물세트 기획·포장·발송\n- 못난이 사과 즙 가공(위탁)',
+      b6:'■ 핵심자원\n- 밀식 왜화 사과원 9,900㎡(3,000평)\n- SS기(방제기)·고소작업차·관수시설·방상팬\n- CA 저온저장고·선별기·포장 작업장\n- 경영주의 사과 재배 경력, GAP 인증\n- 명절 선물 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 농업기술센터·사과연구회: 재배기술·병해충 정보\n- 지역농협·APC: 공동선별·계통출하·자재 공급\n- 즙 가공 위탁업체: OEM 생산\n- 기업·기관 구매 담당: 명절 단체 주문\n- 택배사·포장재 업체: 선물 포장·배송',
+      b8:'■ 비용구조\n- 고정비: 과원 조성·장비 감가상각비, 대출이자, 저장고 전기료\n- 변동비: 비료·농약, 봉지·반사필름\n- 인건비: 적과·수확 일용 인력(비중 큼)\n- 유통비: 선물박스·택배비, 공판장 수수료\n- 가공비·마케팅비: 즙 위탁가공비, 온라인 광고\n※ 기상재해(냉해·우박) 대비 재해보험 가입 필수',
+      b9:'■ 수익원(매출 비중)\n- 계통출하(공판장·APC) 40%\n- 온라인 직거래 25%\n- 명절 선물세트 단체 납품 20%\n- 사과즙 가공품 판매 10%\n- 체험·학교급식 등 기타 5%'}},
+    {label:'🍇 샤인머스캣', crop:'샤인머스캣', blocks:{
+      b1:'■ 핵심 고객\n- 고급 과일을 찾는 30~50대 소비자\n- 추석·설 프리미엄 선물을 찾는 기업·개인\n- 백화점·프리미엄 과일 전문점\n- 해외 수출 바이어(동남아)\n- 카페·디저트 전문점',
+      b4:'■ 차별화 가치\n- 씨 없고 껍질째 먹는 18브릭스 이상 고당도\n- 송이당 600g 이상 균일한 상품성\n- 당도 측정 라벨 부착 선물 포장\n- 저온저장으로 설 명절까지 출하\n- 재배 과정을 공개하는 프리미엄 농장 브랜드',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 VIP 회원·선주문 예약\n- 당도 보증·불만족 교환 정책\n- 인스타그램 송이 다듬기·수확 콘텐츠\n- 기업 선물 담당 맞춤 견적 응대\n- 라이브커머스(추석 시즌)',
+      b3:'■ 유통채널\n- 온라인 직거래: 스마트스토어·자사몰·카카오톡 선물하기\n- 백화점·프리미엄 과일점 납품\n- 계통출하: 도매시장 공판장\n- 수출: 농협·수출업체 통한 동남아 수출\n- 택배: 송이 보호 트레이 선물박스',
+      b5:'■ 핵심활동\n- 전정(1~2월) → 순 관리 → 송이 다듬기·생장조절제 처리(5~6월)\n- 봉지·갓 씌우기 → 수확(8~10월)\n- 당도 측정·선별·선물 포장\n- 저온저장 출하 조절\n- 수출 규격 관리·잔류농약 검사',
+      b6:'■ 핵심자원\n- 비가림 포도 하우스 4,950㎡(1,500평)\n- 관수·환기 자동화 시설, 저온저장고\n- 당도계·선별 작업장\n- 경영주의 포도 재배 경력, GAP·수출 등록 농가\n- 프리미엄 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 농업기술센터·포도연구회: 재배·품질 기술\n- 지역농협·수출업체: 계통출하·수출\n- 백화점·과일 전문점 MD: 프리미엄 판로\n- 포장재 업체: 선물 트레이·박스\n- 택배사: 파손 방지 배송',
+      b8:'■ 비용구조\n- 고정비: 하우스 시설 감가상각비, 대출이자\n- 변동비: 비료·농약·생장조절제, 봉지·갓\n- 인건비: 송이 다듬기·수확 일용 인력(비중 큼)\n- 유통비: 선물박스·택배비, 수출 검역·물류비\n- 마케팅비: 온라인몰 수수료·광고\n※ 공급 증가로 가격 하락 추세 → 품질 차별화가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 온라인 직거래·선물세트 40%\n- 백화점·과일점 납품 20%\n- 공판장 계통출하 25%\n- 수출 10%\n- 기타(체험·B2B 납품) 5%'}},
+    {label:'🍊 감귤', crop:'감귤', blocks:{
+      b1:'■ 핵심 고객\n- 겨울 제철 과일을 찾는 전국 가정\n- 연말·설 선물을 찾는 개인·기업\n- 제주 여행 중 감귤따기 체험 관광객\n- 공판장 중도매인·대형마트\n- 감귤주스·가공업체(비상품과)',
+      b4:'■ 차별화 가치\n- 타이벡 재배 고당도 노지감귤 + 만감류(한라봉·레드향·천혜향)\n- 산지 직송 당일 선과·발송\n- 감귤따기 체험 + 제주 농장 스토리\n- 5kg·10kg 가정용, 만감류 선물세트\n- 비상품과 착즙 주스로 버림 없는 농장',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널·밴드 단골 회원(수확 소식·선주문)\n- 재구매 할인·후기 이벤트\n- 관광객 체험 후 온라인 재구매 유도(QR 쿠폰)\n- 인스타그램 귤밭 풍경·제주 감성 콘텐츠\n- 명절 선물 고객 사전 안내',
+      b3:'■ 유통채널\n- 계통출하: 감귤농협 APC → 도매시장\n- 온라인 직거래: 스마트스토어·자사몰·카카오톡 선물하기\n- 농장 체험장·현장 판매\n- 제주 관광 체험 예약 플랫폼\n- 택배: 산지 직송(제주 물류)',
+      b5:'■ 핵심활동\n- 전정(3월) → 적과·방제 → 타이벡 피복(8~9월)\n- 수확(노지 11~1월, 만감류 12~3월)\n- 선과·예조·포장·택배 발송\n- 감귤따기 체험 운영\n- 비상품과 착즙 주스 위탁 가공',
+      b6:'■ 핵심자원\n- 노지 감귤원 6,600㎡(2,000평) + 만감류 하우스 1,650㎡\n- 타이벡·관수시설·방풍림\n- 소형 선과기·저온저장고·포장 작업장\n- 체험장·주차 공간\n- 단골 고객 DB, 제주 농장 브랜드',
+      b7:'■ 핵심파트너\n- 감귤농협·APC: 공동선과·계통출하\n- 농업기술센터: 품질관리·병해충 기술\n- 관광 체험 플랫폼·여행사: 체험객 모객\n- 착즙 가공업체: 주스 OEM\n- 택배사: 제주 → 육지 물류',
+      b8:'■ 비용구조\n- 고정비: 과원·하우스 감가상각비, 대출이자\n- 변동비: 비료·농약, 타이벡, 만감류 하우스 난방비\n- 인건비: 수확·선과 일용 인력\n- 유통비: 박스·택배비(제주 물류비 부담), 출하 수수료\n- 마케팅비: 체험 플랫폼 수수료·SNS 광고\n※ 제주 물류비와 수확 인력 확보가 핵심 과제',
+      b9:'■ 수익원(매출 비중)\n- 계통출하(감귤농협) 35%\n- 온라인 직거래 30%\n- 만감류 선물세트 15%\n- 감귤따기 체험비 15%\n- 착즙 주스 판매 5%'}},
+    {label:'🌶️ 고추', crop:'고추', blocks:{
+      b1:'■ 핵심 고객\n- 김장철 국산 고춧가루를 찾는 40~60대 가정\n- 식당·반찬가게·김치 제조업체\n- 지역 농협 수매·공판장\n- 고추장·장류 가공업체\n- 도시 소비자 정기 구매 회원',
+      b4:'■ 차별화 가치\n- 100% 국산 원산지, 재배이력 공개\n- 세척·살균·HACCP 공정 위생 고춧가루\n- 순한맛·보통맛·매운맛 선택, 김장용·양념용 굵기 선택\n- 태양초·화건초 등급 구분\n- 500g·1kg 소포장으로 신선하게',
+      b2:'■ 고객과 만나는 방법\n- 김장철 사전예약 고객 DB 관리\n- 카카오톡 채널 수확·건조 과정 공유\n- 재구매 고객 적립·지인 추천 혜택\n- 식당·반찬가게 정기 납품 관리\n- 직거래 장터·로컬푸드 시식 상담',
+      b3:'■ 유통채널\n- 온라인 직거래: 스마트스토어·자사몰\n- 로컬푸드직매장·직거래 장터\n- 식당·반찬가게·김치업체 직납\n- 지역 농협 수매·공판장 출하\n- 택배: 진공 소포장 배송',
+      b5:'■ 핵심활동\n- 육묘(2~3월) → 정식(5월) → 지주·방제 → 수확(8~10월)\n- 탄저병 등 병해충 예방 방제·비가림 관리\n- 세척·건조·꼭지 제거·분쇄\n- 등급별 소포장·김장철 판매\n- 고추장 등 가공품 위탁 생산',
+      b6:'■ 핵심자원\n- 노지 고추밭 6,600㎡(2,000평) + 비가림하우스 1,650㎡\n- 고추 건조기·세척기·분쇄기\n- 고춧가루 소규모 가공시설·저온저장고\n- 경영주의 고추 재배 경력\n- 김장철 단골 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터: 병해충 진단·재배기술\n- 지역농협: 수매·영농자재 공급\n- 육묘장: 우량 고추묘 공급\n- 장류 가공업체: 고추장 OEM\n- 식당·반찬가게: 고정 거래처',
+      b8:'■ 비용구조\n- 고정비: 건조기·가공시설 감가상각비, 대출이자\n- 변동비: 고추묘·비료·농약, 비닐·지주 자재\n- 인건비: 정식·수확 일용 인력(비중 큼)\n- 가공비: 건조 연료비·전기료, 포장재\n- 유통·마케팅비: 택배비·온라인몰 수수료\n※ 수확 인건비와 탄저병 피해 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 고춧가루 온라인 직거래 40%\n- 식당·반찬가게 직납 20%\n- 로컬푸드·장터 판매 15%\n- 농협 수매·공판장 15%\n- 가공품(고추장 등) 판매 10%'}},
+    {label:'🌾 벼(쌀)', crop:'벼(쌀)', blocks:{
+      b1:'■ 핵심 고객\n- 밥맛을 중시하는 도시 가정\n- 1~2인 가구(소포장 쌀 선호)\n- 학교급식·공공급식센터\n- 떡·막걸리·누룽지 가공업체\n- RPC·농협 수매(대량 판로)',
+      b4:'■ 차별화 가치\n- 지역 브랜드 품종 고품질 쌀(단백질 함량 관리)\n- 주문 후 도정하는 최신 도정일자 쌀\n- 우렁이농법 친환경 인증 쌀\n- 4kg·10kg 소포장, 현미·잡곡 혼합\n- 누룽지·쌀과자 등 가공품',
+      b2:'■ 고객과 만나는 방법\n- 정기배송 회원(월 1회 도정 배송)\n- 카카오톡 채널 모내기·수확 소식 공유\n- 햅쌀 출시 사전예약 이벤트\n- 도시 소비자 모내기·벼베기 체험 초청\n- 급식 영양사 대상 농장 견학',
+      b3:'■ 유통채널\n- RPC·농협 수매, 공공비축미 매입\n- 온라인 직거래: 스마트스토어·자사몰 정기배송\n- 학교급식지원센터 공공급식\n- 로컬푸드직매장\n- 가공업체 원료곡 납품',
+      b5:'■ 핵심활동\n- 육묘·이앙(5월) → 물관리·제초·방제 → 수확(10월)\n- 건조·저온저장\n- 주문형 도정·소포장·정기배송\n- 친환경 인증 관리(우렁이농법)\n- 누룽지 등 가공품 생산(위탁)',
+      b6:'■ 핵심자원\n- 논 50,000㎡(15ha, 임차 포함)\n- 트랙터·이앙기·콤바인·드론 방제기\n- 곡물 건조기·저온저장고·소형 도정기\n- 경영주의 벼 재배 경력, 친환경 인증\n- 정기배송 고객 DB',
+      b7:'■ 핵심파트너\n- RPC·지역농협: 수매·건조·자재 공급\n- 농업기술센터: 재배기술·품종 정보\n- 학교급식지원센터: 공공급식 판로\n- 들녘경영체·농기계임대사업소: 공동 작업\n- 가공 위탁업체: 누룽지·쌀과자 OEM',
+      b8:'■ 비용구조\n- 고정비: 농기계 감가상각비, 농지 임차료, 대출이자\n- 변동비: 종자·비료·농약, 우렁이, 유류비\n- 가공·유통비: 도정비, 포장재, 택배비\n- 인건비: 작업 대행·일용 인력\n- 마케팅비: 온라인몰 수수료·광고\n※ 규모화·기계화로 생산비 절감 + 직거래 확대가 핵심',
+      b9:'■ 수익원(매출 비중)\n- RPC·농협 수매 50%\n- 온라인 직거래·정기배송 20%\n- 공공비축미 15%\n- 학교급식 납품 10%\n- 가공품(누룽지 등) 판매 5%'}},
+    {label:'🍄 표고버섯', crop:'표고버섯', blocks:{
+      b1:'■ 핵심 고객\n- 건강식을 찾는 40~60대 소비자\n- 한식당·중식당·식자재 업체\n- 명절 건표고 선물을 찾는 개인·기업\n- 로컬푸드직매장·학교급식\n- 표고 분말·차 가공업체',
+      b4:'■ 차별화 가치\n- 참나무 원목·톱밥배지 무농약 재배\n- 향이 진한 화고·동고 등급 선별\n- 생표고·건표고·분말로 다양한 형태\n- 연중 안정 공급(배지 재배)\n- 수확체험·버섯 요리 클래스',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 단골 회원·정기배송\n- 명절 선물 사전예약 안내\n- 버섯 요리 레시피 SNS 공유\n- 식당 거래처 정기 방문·품질 관리\n- 체험객 재방문 쿠폰',
+      b3:'■ 유통채널\n- 계통출하: 산림조합·도매시장 공판장\n- 온라인 직거래: 스마트스토어·자사몰\n- 식당·식자재 업체 직납\n- 로컬푸드직매장·학교급식\n- 택배: 생표고 냉장, 건표고 선물박스',
+      b5:'■ 핵심활동\n- 배지 입상·종균 접종 → 배양 → 발생·생육 관리\n- 온습도·환기·조도 환경관리\n- 수확·등급 선별·건조\n- 건표고·분말 가공 및 선물 포장\n- 수확체험·요리 클래스 운영',
+      b6:'■ 핵심자원\n- 버섯 재배사 1,650㎡(500평), 원목 재배장\n- 냉난방·가습 환경제어 장치\n- 건조기·분쇄기·저온저장고\n- 경영주의 버섯 재배 경력, 임산물 인증\n- 식당 거래처·단골 고객 DB',
+      b7:'■ 핵심파트너\n- 산림조합: 종균·자재 공급, 계통출하\n- 한국임업진흥원·산림버섯연구센터: 기술·컨설팅\n- 배지 공급업체: 톱밥배지 안정 공급\n- 식당·식자재 업체: 고정 판매처\n- 가공 위탁업체: 분말·차 OEM',
+      b8:'■ 비용구조\n- 고정비: 재배사·환경제어 감가상각비, 대출이자\n- 변동비: 배지·종균 구입비(비중 큼), 냉난방 전기료\n- 인건비: 수확·선별 일용 인력\n- 유통비: 포장재·택배비, 출하 수수료\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 배지 단가와 냉난방비 관리가 수익성의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 생표고 온라인 직거래 30%\n- 식당·식자재 직납 20%\n- 산림조합·공판장 출하 20%\n- 건표고 선물세트 20%\n- 분말 가공품·체험비 10%'}}
+  ];
+
+  /* 상세 예시(위 10개) 분류·별칭 */
+  const DETAIL_CAT=['fveg','fruit','fveg','fveg','fruit','fruit','fruit','oveg','grain','mush'];
+  const ALIAS={'딸기':0,'시설딸기':0,'설향':0,'블루베리':1,'수박':2,'시설수박':2,'방울토마토':3,'대추방울토마토':3,
+    '사과':4,'샤인머스캣':5,'감귤':6,'귤':6,'밀감':6,'노지감귤':6,'고추':7,'건고추':7,'고춧가루':7,
+    '벼':8,'쌀':8,'벼쌀':8,'수도작':8,'벼농사':8,'표고':9,'표고버섯':9};
+
+  /* ---------- 분류별 표준 경영모델(목록에 없는 작목에 적용) ---------- */
+  const CAT={
+    fruit:{n:'과수',a:'과원 6,600㎡(2,000평)',h:'수확기',p:'즙·잼·건조칩',v:'고당도·고품질'},
+    fveg:{n:'시설과채류',a:'비닐하우스 3,300㎡(1,000평)',h:'연중',p:'즙·피클·건조칩',v:'고당도·균일 품질의'},
+    lveg:{n:'엽채류(쌈채소)',a:'시설하우스 3,300㎡(1,000평)',h:'연중(연 6~8작)',p:'샐러드 키트·녹즙',v:'무농약 재배'},
+    oveg:{n:'노지채소·양념채소',a:'노지 9,900㎡(3,000평)',h:'수확기',p:'손질·소포장·건조품',v:'국산 고품질'},
+    grain:{n:'식량작물',a:'논·밭 30,000㎡(9,000평, 임차 포함)',h:'수확기',p:'가공식품',v:'지역 우수 품종'},
+    herb:{n:'특용·약용작물',a:'재배포장 6,600㎡(2,000평)',h:'수확기',p:'차·청·분말·진액',v:'GAP 인증'},
+    mush:{n:'버섯',a:'재배사 1,650㎡(500평)',h:'연중',p:'건조·분말·장아찌',v:'무농약 재배'},
+    live:{n:'축산',a:'축사 3,300㎡(1,000평)',h:'출하기',p:'정육 소포장·가공육',v:'고급육'},
+    bee:{n:'양봉',a:'벌통 200군·채밀장·저장창고',h:'5~6월(아카시아·밤꿀)',p:'벌꿀·화분·프로폴리스·로열젤리',v:'숙성 천연'},
+    flower:{n:'화훼',a:'화훼 온실 3,300㎡(1,000평)',h:'연중',p:'꽃다발·드라이플라워·꽃차',v:'신선 절화'},
+    forest:{n:'임산물',a:'임야 30,000㎡(약 9,000평) + 저장·가공시설',h:'수확기',p:'건조품·장아찌·가공식품',v:'청정 산림'}
+  };
+  /* 작목명|분류|수확·출하시기|대표 가공품|주산지|특징 */
+  const CROP_RAW=`배|fruit|9~10월|배즙·배청|나주·천안·안성|신고 품종 고당도
+복숭아|fruit|7~9월|통조림·잼·주스|청도·이천·영천|백도·황도 고당도
+포도|fruit|8~9월|포도즙·와인|영동·김천·상주|캠벨얼리·거봉
+자두|fruit|6~8월|잼·건자두|김천·의성|고당도 대석·추희
+감|fruit|10~11월|곶감·감말랭이|상주·청도·영동|둥시·반시
+단감|fruit|10~11월|감말랭이·감식초|창원·김해·진주|부유 단감
+매실|fruit|5~6월|매실청·장아찌|광양·순천·하동|청매·황매
+대추|fruit|9~10월|건대추·대추칩|보은·경산·밀양|복조 대과
+키위|fruit|10~11월|잼·건키위|해남·고흥·제주|골드·그린 키위
+체리|fruit|5~6월|잼·건체리|경주·대구|국산 생과
+아로니아|fruit|8~9월|분말·즙|단양·고창|항산화
+무화과|fruit|8~10월|잼·건무화과|영암·해남|완숙
+한라봉|fruit|12~3월|착즙주스·청|제주|만감류 고당도
+천혜향|fruit|1~3월|착즙주스·청|제주|만감류 고당도
+레드향|fruit|12~2월|착즙주스·청|제주|만감류 고당도
+복분자|fruit|6월|복분자주·즙·잼|고창·순창·정읍|완숙
+오디|fruit|5~6월|오디즙·잼|부안·상주|완숙
+망고|fruit|6~9월|건망고·스무디|제주·영광|국산 애플망고
+레몬|fruit|11~2월|레몬청·레몬즙|제주·고흥|무농약
+토마토|fveg|3~7월|토마토즙·케첩|부여·화천·광주|완숙
+완숙토마토|fveg|3~7월|토마토즙·케첩|부여·화천·광주|완숙
+오이|fveg|연중|피클·오이지|천안·상주·충주|백다다기·취청
+파프리카|fveg|연중|착즙주스·건조칩|김제·진주·화천|컬러
+참외|fveg|2~8월|참외장아찌·피클|성주·칠곡|고당도
+멜론|fveg|6~9월|멜론잼·음료|곡성·나주·익산|네트 고당도
+애호박|fveg|연중|호박즙·말랭이|화천·충주·인제|인큐애호박
+호박|fveg|연중|호박즙·호박죽|해남·화천|단호박·애호박
+단호박|fveg|6~9월|호박즙·호박죽|제주·해남|밤맛
+가지|fveg|5~10월|가지말랭이|광주·춘천|윤기 나는
+풋고추|fveg|연중|장아찌|밀양·진주|아삭이·청양
+피망|fveg|연중|건조칩|화천|아삭한
+상추|lveg|연중|샐러드 키트|논산·이천·남양주|무농약 쌈채소
+깻잎|lveg|연중|깻잎장아찌|금산·밀양|향이 진한
+시금치|lveg|10~3월|데침 냉동 시금치|포항(포항초)·신안(섬초)|노지 월동
+부추|lveg|연중|부추즙·부추전 키트|김해·포항|영양부추
+케일|lveg|연중|녹즙·분말|김해·평택|녹즙용
+미나리|lveg|1~4월|미나리즙|청도(한재)·광주|향긋한
+쌈채소|lveg|연중|샐러드 키트|이천·남양주|다품목 모둠
+로메인|lveg|연중|샐러드 키트|이천·평창|샐러드용
+청경채|lveg|연중|샐러드 키트|이천|연한
+마늘|oveg|6월|흑마늘·깐마늘|의성·서산·남해·단양|알이 단단한 고품질
+양파|oveg|5~6월|양파즙·흑양파|무안·창녕·함양|저장성 우수
+대파|oveg|연중|건조파·냉동 슬라이스|진도·신안·부산|굵고 연한
+쪽파|oveg|9~4월|손질 쪽파·파김치|신안·보령|손질
+생강|oveg|10월|생강청·편강|서산·완주(봉동)|향이 진한
+무|oveg|10~11월|무말랭이·단무지|제주·평창|고랭지·월동
+당근|oveg|11~3월|당근즙|제주(구좌)|월동 고당도
+배추|oveg|10~11월|절임배추·김치|해남·괴산·평창|고랭지·월동
+양배추|oveg|연중|양배추즙|제주·평창|단단한
+브로콜리|oveg|10~2월|냉동 브로콜리|제주|고품질
+비트|oveg|연중|비트즙·분말|제주·평창|고당도
+우엉|oveg|10~11월|우엉차·조림|진주·안동|향이 진한
+콩|grain|10~11월|두부·된장·청국장|파주·연천·안동|국산 백태·서리태
+서리태|grain|10~11월|볶은 콩·콩물|파주·연천|흑태
+감자|grain|6~7월(봄)·10월(가을)|감자칩·전분·감자떡|강원(평창·강릉)·보성|분질 수미감자
+고구마|grain|9~10월|군고구마·말랭이|해남·여주·영암|호박·밤고구마
+옥수수|grain|7~8월|냉동 찰옥수수·뻥튀기|홍천·괴산|찰옥수수
+밀|grain|6월|우리밀 빵·국수|광주·익산·구례|우리밀
+보리|grain|5~6월|보리차·엿기름|김제·영광·군산|찰보리
+들깨|grain|10월|들기름·들깨가루|당진·문경|국산
+참깨|grain|9월|참기름·깨소금|안동·영월|국산
+팥|grain|10월|팥앙금·팥죽|화천·파주|국산 적두
+땅콩|grain|9~10월|볶음땅콩·땅콩버터|여주·고창|국산
+메밀|grain|9~10월|메밀국수·메밀묵|평창(봉평)·제주|국산
+귀리|grain|6월|귀리쌀·오트밀|정읍·김제|국산
+인삼|herb|9~10월(4~6년근)|홍삼·인삼정과·인삼차|금산·영주(풍기)·강화·홍천|6년근
+도라지|herb|10~11월|도라지청·배도라지즙|금산·괴산|3년근 이상
+더덕|herb|10~11월|더덕장아찌·더덕즙|횡성·제주|향이 진한
+당귀|herb|10~11월|당귀차·한약재|평창·정선|참당귀
+오미자|herb|9월|오미자청·원액|문경·장수·인제|고품질
+황기|herb|10월|황기차·삼계탕 재료|제천·정선|국산
+작약|herb|10월(3~4년근)|한약재·꽃|의성·영천|국산
+구기자|herb|9~11월|구기자차·환|청양·진도|국산
+산수유|herb|10~11월|산수유차·진액|구례·이천|국산
+천궁|herb|10월|한약재|영양·울릉|국산
+울금|herb|10~11월|울금분말·환|진도|국산
+삼채|herb|10~11월|삼채장아찌·분말|-|기능성
+느타리버섯|mush|연중|버섯칩·건조|경기·충남|쫄깃한
+새송이버섯|mush|연중|버섯장아찌·칩|진주·부여|단단한
+팽이버섯|mush|연중|버섯칩|경남·충북|신선
+목이버섯|mush|연중|건목이|-|국산 생목이
+노루궁뎅이버섯|mush|연중|분말·차|-|기능성
+송이버섯|mush|9~10월|송이장아찌·냉동송이|양양·봉화·울진|자연산
+한우|live|30개월령 출하|육포·곰탕·정육 소포장|횡성·홍천·함평·장수|1++ 고급육
+번식우|live|송아지 6~7개월령 출하|송아지 판매|전국|우량 혈통
+양돈|live|6개월령(110kg) 출하|햄·소시지·돈가스|홍성·제주·이천|무항생제
+돼지|live|6개월령(110kg) 출하|햄·소시지·돈가스|홍성·제주|무항생제
+산란계|live|연중 집란|구운란·액란|-|동물복지 유정란
+육계|live|약 35일령 출하|닭가슴살·훈제|-|무항생제
+젖소|live|연중 착유|요구르트·치즈·아이스크림|-|1등급 원유
+낙농|live|연중 착유|요구르트·치즈·아이스크림|-|1등급 원유
+흑염소|live|10~12개월령 출하|흑염소 진액·탕|-|방목
+오리|live|약 45일령 출하|훈제오리|나주·영암|무항생제
+양봉|bee|5~6월(아카시아·밤꿀)|벌꿀·화분·프로폴리스·로열젤리|-|숙성 천연꿀
+꿀|bee|5~6월(아카시아·밤꿀)|벌꿀·화분·프로폴리스·로열젤리|-|숙성 천연꿀
+장미|flower|연중|꽃다발·드라이플라워|고양·김해|스프레이·대륜
+국화|flower|연중|국화차·화분|-|스프레이 국화
+백합|flower|연중|꽃다발|강원·제주|오리엔탈 백합
+카네이션|flower|4~5월 집중|꽃바구니|김해·부산|스탠다드
+마리골드|flower|6~10월|마리골드 꽃차|-|식용 꽃
+다육식물|flower|연중|DIY 키트·화분|고양·김해|희귀 품종
+꽃차|flower|봄~가을|꽃차 세트|-|식용 꽃
+밤|forest|9~10월|맛밤·밤묵·밤막걸리|공주·부여·산청·광양|대과
+호두|forest|9월|호두과자·호두기름|천안·김천·무주|국산
+고사리|forest|4~5월|건고사리|제주·남원·구례|청정
+두릅|forest|4~5월|두릅장아찌|-|참두릅
+취나물|forest|3~5월|건취나물|울릉·평창|청정
+곰취|forest|4~6월|곰취장아찌|양구·인제|고랭지
+산양삼|forest|5~7년근 이상|산양삼 진액·선물세트|함양·홍천|임산물 생산이력
+헛개나무|forest|10월|헛개차·추출액|-|국산
+잣|forest|9~10월|잣·잣죽|가평·홍천|국산
+떫은감|forest|10~11월|곶감|상주·산청|국산
+조경수|forest|봄·가을 굴취|분재·조경 시공|-|규격 묘목`;
+  const norm=s=>String(s||'').replace(/[\s()（）\[\]·.,-]/g,'');
+  const CROP_DB={};
+  CROP_RAW.trim().split('\n').forEach(l=>{ const [n,cat,h,p,r,v]=l.split('|'); CROP_DB[norm(n)]={n,cat,h,p,r:(r==='-'?'':r),v}; });
+  const CAT_RULES=[
+    ['mush',/버섯|송이/],
+    ['bee',/양봉|벌꿀|꿀벌|토종벌|꿀/],
+    ['live',/한우|육우|젖소|낙농|양돈|돼지|양계|산란|육계|닭|오리|염소|사슴|축산|메추리|토끼|소$/],
+    ['flower',/꽃|화훼|장미|국화|백합|카네이션|튤립|다육|난초|안개|프리지아|거베라|분화|절화/],
+    ['herb',/인삼|약초|약용|당귀|천궁|오미자|도라지|더덕|황기|작약|구기자|산수유|감초|울금|홍화|삼채|하수오/],
+    ['forest',/임산|산나물|고사리|취$|곰취|두릅|호두|잣|^밤|산양삼|헛개|옻|산초|마가목|조경수|묘목/],
+    ['grain',/벼|쌀|보리|밀$|^밀|콩|옥수수|감자|고구마|수수|메밀|팥|녹두|깨$|땅콩|귀리|잡곡/],
+    ['fruit',/사과|배$|복숭아|자두|포도|감$|대봉|매실|대추|키위|다래|체리|살구|무화과|베리|아로니아|석류|망고|레몬|귤|봉$|향$|자몽|패션|오디|모과/],
+    ['fveg',/토마토|오이|파프리카|피망|가지|호박|참외|멜론|수박|딸기|고추/],
+    ['lveg',/상추|깻잎|시금치|케일|쑥갓|청경채|부추|미나리|아욱|쌈|엽채|샐러드|로메인|새싹|어린잎|근대|양상추/],
+    ['oveg',/마늘|양파|파$|생강|무$|당근|비트|우엉|연근|토란|배추|양배추|브로콜리|콜라비|채소|나물/]
+  ];
+  /* 작목명 인식: 상세 예시 → 작목DB(정확/포함) → 키워드 분류 */
+  function findCrop(raw){
+    const n=norm(raw); if(!n) return null;
+    if(n in ALIAS) return {type:'detail',idx:ALIAS[n],cat:DETAIL_CAT[ALIAS[n]]};
+    if(CROP_DB[n]) return {type:'db',meta:CROP_DB[n],cat:CROP_DB[n].cat};
+    let bestA=null; Object.keys(ALIAS).forEach(k=>{ if(k.length>=2&&n.includes(k)&&(!bestA||k.length>bestA.length)) bestA=k; });
+    let bestD=null; Object.keys(CROP_DB).forEach(k=>{ if(k.length>=2&&n.includes(k)&&(!bestD||k.length>bestD.length)) bestD=k; });
+    if(bestA&&(!bestD||bestA.length>=bestD.length)) return {type:'detail',idx:ALIAS[bestA],cat:DETAIL_CAT[ALIAS[bestA]]};
+    if(bestD) return {type:'db',meta:CROP_DB[bestD],cat:CROP_DB[bestD].cat};
+    for(const [cat,re] of CAT_RULES){ if(re.test(n)) return {type:'cat',cat}; }
+    return null;
+  }
+
+  /* 분류별 표준 BM 생성 */
+  function buildGeneric(c,cat,meta){
+    const d=CAT[cat]; meta=meta||{};
+    const m={h:meta.h||d.h, p:meta.p||d.p, v:meta.v||d.v, r:meta.r||'', a:d.a};
+    const top=(m.r?m.r+' 등 주산지 수준의 ':'')+m.v+' '+c;
+    const T={
+    fruit:{
+      b1:'■ 핵심 고객\n- 제철 '+c+' 직거래를 원하는 30~50대 도시 가정\n- 설·추석 명절 선물을 찾는 개인·기업·기관\n- 공판장 중도매인·대형마트·농협 APC(대량 판로)\n- 로컬푸드직매장·학교급식 납품처\n- '+m.p+' 가공업체·카페·베이커리(B2B, 비상품과 활용)',
+      b4:'■ 차별화 가치\n- '+top+'\n- 비파괴 당도선별로 균일한 품질·당도 보증\n- 특·대과 명절 선물세트 / 가정용 실속 박스 구성\n- GAP 인증·재배이력 공개로 믿고 먹는 과일\n- 비상품과로 만든 '+m.p+' 등 연중 판매 상품',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널·밴드로 수확 소식·선주문 안내\n- 명절 선주문 고객 DB 관리·재구매 적립\n- 과원 사계절(개화·적과·수확) SNS 콘텐츠 공유\n- 수확 체험·과원 견학 초청 행사\n- 구매후기 이벤트·품질 불만 시 교환 보증',
+      b3:'■ 유통채널\n- 계통출하: 지역농협 APC 공선출하·도매시장 공판장\n- 온라인 직거래: 스마트스토어·자사몰·카카오톡 선물하기\n- 기업·기관 명절 단체 납품\n- 로컬푸드직매장·학교급식\n- 택배: 완충 트레이 선물박스 배송',
+      b5:'■ 핵심활동\n- 전정(겨울) → 개화·수분 → 적화·적과(봄) → 병해충 방제·시비 → 수확('+m.h+')\n- 착색·당도 관리, 관수·배수 관리\n- 선별·저온저장으로 출하 시기 조절\n- 선물세트 기획·포장·택배 발송\n- 비상품과 '+m.p+' 가공(위탁)·수확 체험 운영',
+      b6:'■ 핵심자원\n- '+c+' '+m.a+'\n- SS기(방제기)·관수시설·방상팬·운반차\n- 저온저장고·선별기·포장 작업장\n- 경영주의 재배 경력, GAP 인증\n- 명절 선물 고객 DB, 농장 브랜드·로고',
+      b7:'■ 핵심파트너\n- 농업기술센터·작목반(연구회): 재배기술·병해충 정보\n- 지역농협·APC: 공동선별·계통출하·영농자재 공급\n- 가공 위탁업체: '+m.p+' OEM 생산\n- 기업·기관 구매 담당: 명절 단체 주문\n- 택배사·포장재 업체: 선물 포장·콜드체인 배송\n- NH농협손해보험: 농작물재해보험',
+      b8:'■ 비용구조\n- 고정비: 과원 조성·장비 감가상각비, 저장고 전기료, 대출이자\n- 변동비: 비료·농약, 봉지·반사필름 등 자재비\n- 인건비: 적과·수확기 일용 인력(비중 큼)\n- 유통비: 선물박스·택배비, 공판장 수수료\n- 가공·마케팅비: 위탁가공비, 온라인몰 수수료·광고\n※ 기상재해(냉해·우박·태풍) 대비 재해보험 가입 필수',
+      b9:'■ 수익원(매출 비중)\n- 계통출하(APC·공판장) 40%\n- 온라인 직거래 25%\n- 명절 선물세트 단체 납품 15%\n- 로컬푸드·학교급식 10%\n- 가공품('+m.p+')·체험 10%'},
+    fveg:{
+      b1:'■ 핵심 고객\n- 신선한 '+c+' 구매를 원하는 30~40대 가정·1~2인 가구\n- 대형마트·온라인몰 MD\n- 공판장 중도매인·산지유통인\n- 학교급식지원센터·로컬푸드직매장\n- 식자재·샐러드·외식업체(B2B)',
+      b4:'■ 차별화 가치\n- '+top+'\n- 스마트팜 환경관리로 연중 균일한 품질\n- 천적 활용 저농약 재배·GAP 인증\n- 완숙 수확·당일 선별 출하로 신선도 보장\n- 1~2인 가구용 소포장, 비상품과 '+m.p+' 가공',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 정기배송 회원 관리\n- 첫 구매 할인·정기구독 할인·재구매 적립\n- 수확·선별 영상 등 하우스 일상 SNS 공유\n- 로컬푸드 매장 시식 행사\n- 공판장·B2B 거래처 정기 품질 미팅',
+      b3:'■ 유통채널\n- 계통출하: 농협 공선출하회·도매시장 공판장\n- 온라인 직거래: 스마트스토어·쿠팡·자사몰\n- 오프라인: 로컬푸드직매장, 대형마트 납품\n- 학교급식지원센터 공공급식\n- 식자재·외식업체 직납',
+      b5:'■ 핵심활동\n- 육묘·정식 → 생육관리(유인·적엽·착과) → 수확('+m.h+')\n- 온습도·CO₂·양액 스마트팜 환경관리\n- 천적 활용 병해충 방제·GAP 관리\n- 선별·소포장·출하 및 택배 발송\n- 비상품과 '+m.p+' 가공·SNS 판매',
+      b6:'■ 핵심자원\n- '+m.a+' (연동형·스마트팜)\n- 복합환경제어 시스템·양액기·보온커튼·난방기\n- 선별기·소포장 작업장·저온저장고\n- 경영주의 재배 경력·스마트팜 교육 이수\n- GAP 인증, 농장 브랜드, 단골 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터: 재배기술·환경제어 컨설팅\n- 육묘장·종묘사·천적 공급업체: 우량묘·천적 공급\n- 지역농협·공선출하회: 공동선별·계통출하\n- 학교급식지원센터·로컬푸드: 고정 판매처\n- 스마트팜 장비 업체: 유지보수(AS)\n- 택배사·포장재 업체: 물류·포장',
+      b8:'■ 비용구조\n- 고정비: 하우스·스마트팜 감가상각비, 상시 인건비, 대출이자\n- 변동비: 종묘·양액·배지·비료, 천적·방제비\n- 에너지비: 난방비(전기·유류)\n- 유통비: 포장재·택배비, 공판장 수수료\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 난방비·인건비 절감(에너지 절감시설·작업 효율화)이 수익성의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 공판장 계통출하 35%\n- 온라인 직거래·정기배송 20%\n- 로컬푸드·마트 납품 20%\n- 학교급식 공공급식 15%\n- B2B 직납·가공품 10%'},
+    lveg:{
+      b1:'■ 핵심 고객\n- 쌈·샐러드용 '+c+' 구매 가정·1~2인 가구\n- 고깃집·한식당·식자재 유통업체\n- 학교급식지원센터·어린이집 급식\n- 샐러드·도시락 제조업체(B2B)\n- 로컬푸드직매장·대형마트',
+      b4:'■ 차별화 가치\n- '+top+'\n- 당일 아침 수확·당일 출하하는 신선함\n- 무농약 인증·수경/토경 청정 재배\n- 여러 쌈채소를 섞은 모둠 소포장·샐러드 키트\n- 연중 '+m.h+' 안정 공급으로 거래처 신뢰 확보',
+      b2:'■ 고객과 만나는 방법\n- 식당 거래처 정기 방문·주문 카톡방 운영\n- 가정 고객 주 1회 정기배송 회원제\n- SNS로 쌈채소 레시피·수확 영상 공유\n- 급식 영양사 대상 농장 견학\n- 로컬푸드 매장 시식·생산자 소개 POP',
+      b3:'■ 유통채널\n- 식당·식자재 업체 직납(주 2~3회 배송)\n- 학교급식지원센터 공공급식\n- 로컬푸드직매장·대형마트 납품\n- 온라인 정기배송: 스마트스토어·자사몰\n- 계통출하: 도매시장 공판장',
+      b5:'■ 핵심활동\n- 파종·육묘 → 정식 → 수확('+m.h+') 연속 작부 관리\n- 온습도·관수·양액 환경관리\n- 무농약 인증 유지·병해충 예방 관리\n- 세척·선별·소포장·예냉 후 당일 출하\n- 샐러드 키트 등 '+m.p+' 상품화',
+      b6:'■ 핵심자원\n- '+m.a+'\n- 관수·환경제어 장치, 수경 재배 베드\n- 예냉실·저온저장고·세척 및 포장 작업장\n- 배송 차량(냉장 탑차)\n- 무농약 인증, 고정 거래처·정기배송 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터: 재배기술·인증 지원\n- 종묘사: 품종·종자 공급\n- 식당·식자재 업체: 고정 판매처\n- 학교급식지원센터·로컬푸드직매장: 공공·지역 판로\n- 포장재·택배사: 소포장·냉장 배송',
+      b8:'■ 비용구조\n- 고정비: 하우스·시설 감가상각비, 상시 인건비, 대출이자\n- 변동비: 종자·상토·양액·비료, 난방·냉방 전기료\n- 인건비: 수확·선별·포장 인력(비중 큼)\n- 유통비: 배송 차량 유류비, 포장재·택배비\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 수확·포장 인건비와 여름철 고온 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 식당·식자재 직납 30%\n- 학교급식 공공급식 20%\n- 로컬푸드·마트 납품 20%\n- 온라인 정기배송 15%\n- 공판장 계통출하 15%'},
+    oveg:{
+      b1:'■ 핵심 고객\n- 국산 '+c+' 구매를 원하는 40~60대 가정(김장·양념용)\n- 식당·반찬가게·김치 제조업체\n- 지역농협 수매·계약재배 업체\n- '+m.p+' 등 가공업체(원료 납품)\n- 로컬푸드직매장·학교급식',
+      b4:'■ 차별화 가치\n- '+top+'\n- 100% 국산·산지 직송, 재배이력 공개\n- 손질·세척·소포장으로 바로 쓰는 편리함\n- 계약재배·저장 출하로 연중 안정 공급\n- '+m.p+' 등 가공품으로 부가가치 확대',
+      b2:'■ 고객과 만나는 방법\n- 수확기 사전예약 고객 DB 관리\n- 카카오톡 채널로 파종·수확 소식 공유\n- 재구매 고객 적립·지인 추천 혜택\n- 식당·반찬가게 정기 납품 관리\n- 직거래 장터·로컬푸드 시식 상담',
+      b3:'■ 유통채널\n- 계약재배·지역농협 수매\n- 계통출하: 도매시장 공판장\n- 온라인 직거래: 스마트스토어·자사몰\n- 식당·반찬가게·김치업체 직납\n- 로컬푸드직매장·직거래 장터',
+      b5:'■ 핵심활동\n- 파종·정식 → 생육관리(제초·방제·관수) → 수확('+m.h+')\n- 수확 후 건조·예냉·저장 관리\n- 선별·손질·소포장\n- 저장 출하로 가격 대응·계약재배 물량 관리\n- '+m.p+' 가공(자가·위탁) 및 판매',
+      b6:'■ 핵심자원\n- '+c+' '+m.a+' (임차 포함)\n- 트랙터·관리기·파종기/정식기·수확기\n- 저온저장고·건조장·선별 작업장\n- 경영주의 재배 경력, GAP 인증\n- 계약재배처·단골 고객 DB',
+      b7:'■ 핵심파트너\n- 농업기술센터: 재배기술·병해충 진단\n- 지역농협·계약재배 업체: 수매·영농자재\n- 농기계임대사업소: 파종·수확 기계 임대\n- 가공 위탁업체: '+m.p+' OEM\n- 식당·김치업체: 고정 거래처',
+      b8:'■ 비용구조\n- 고정비: 농기계 감가상각비, 농지 임차료, 대출이자\n- 변동비: 종자·종구·비료·농약·멀칭비닐\n- 인건비: 정식·수확 일용 인력(비중 큼)\n- 저장·유통비: 저장고 전기료, 포장재·택배비, 출하 수수료\n- 가공·마케팅비: 위탁가공비, 온라인몰 수수료\n※ 가격 변동이 커 계약재배·저장 출하 조절과 기계화가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 계약재배·농협 수매 40%\n- 공판장 계통출하 20%\n- 온라인 직거래 15%\n- 식당·김치업체 직납 15%\n- 가공품('+m.p+') 판매 10%'},
+    grain:{
+      b1:'■ 핵심 고객\n- 국산 '+c+' 구매를 원하는 건강 지향 가정\n- 1~2인 가구(소포장 선호)\n- 학교급식·공공급식센터\n- '+m.p+' 가공업체(원료 납품)\n- RPC·농협 수매·공공비축(대량 판로)',
+      b4:'■ 차별화 가치\n- '+top+'\n- 친환경(무농약·유기) 인증 재배\n- 주문 후 선별·도정하는 신선한 소포장\n- 생산이력 공개·국산 원산지 보증\n- '+m.p+' 등 가공품으로 부가가치 확대',
+      b2:'■ 고객과 만나는 방법\n- 정기배송 회원(월 1회 배송)\n- 카카오톡 채널로 파종·수확 소식 공유\n- 햇곡 출시 사전예약 이벤트\n- 도시 소비자 파종·수확 체험 초청\n- 급식 영양사 대상 농장 견학',
+      b3:'■ 유통채널\n- RPC·농협 수매, 공공비축 매입\n- 온라인 직거래: 스마트스토어·자사몰 정기배송\n- 학교급식지원센터 공공급식\n- 로컬푸드직매장\n- 가공업체 원료 납품(계약재배)',
+      b5:'■ 핵심활동\n- 파종·이앙 → 물·잡초·병해충 관리 → 수확('+m.h+')\n- 건조·정선·저온저장\n- 주문형 도정·선별·소포장·정기배송\n- 친환경 인증 관리·생산이력 기록\n- '+m.p+' 가공(위탁) 및 판매',
+      b6:'■ 핵심자원\n- '+m.a+'\n- 트랙터·이앙기/파종기·콤바인·드론 방제기\n- 곡물 건조기·저온저장고·선별기(도정기)\n- 경영주의 재배 경력, 친환경 인증\n- 정기배송 고객 DB',
+      b7:'■ 핵심파트너\n- RPC·지역농협: 수매·건조·영농자재\n- 농업기술센터: 재배기술·품종 정보\n- 들녘경영체·농기계임대사업소: 공동 작업·기계 임대\n- 학교급식지원센터: 공공급식 판로\n- 가공 위탁업체: '+m.p+' OEM',
+      b8:'■ 비용구조\n- 고정비: 농기계 감가상각비, 농지 임차료, 대출이자\n- 변동비: 종자·비료·농약·유류비\n- 작업비: 작업 대행·일용 인력\n- 가공·유통비: 건조·도정비, 포장재·택배비\n- 마케팅비: 온라인몰 수수료·광고\n※ 규모화·기계화로 생산비 절감 + 공익직불금·전략작물직불금 활용이 핵심',
+      b9:'■ 수익원(매출 비중)\n- RPC·농협 수매 45%\n- 온라인 직거래·정기배송 20%\n- 학교급식 납품 15%\n- 공공비축·계약재배 10%\n- 가공품('+m.p+') 판매 10%'},
+    herb:{
+      b1:'■ 핵심 고객\n- 건강을 챙기는 40~60대 소비자\n- 명절·기념일 건강 선물을 찾는 개인·기업\n- 한약재 유통업체·약령시장\n- 건강기능식품·식품 가공업체(원료 납품)\n- 한방카페·한식당·약선요리 업체',
+      b4:'■ 차별화 가치\n- '+top+'\n- 재배 연근·생산이력·잔류농약 검사 결과 공개\n- '+m.p+' 등 바로 먹는 가공품\n- 건강 선물세트 구성\n- 재배지 견학·치유농업 체험 연계',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 단골 회원·명절 선주문\n- 효능·섭취법 콘텐츠 SNS·블로그 공유\n- 재구매 할인·정기배송 혜택\n- 한약재·가공업체 거래처 정기 미팅\n- 체험·견학 방문객 재구매 쿠폰',
+      b3:'■ 유통채널\n- 계통출하: 품목농협·약초조합·약령시장\n- 온라인 직거래: 스마트스토어·자사몰\n- 가공업체·제약사 원료 납품(계약재배)\n- 로컬푸드직매장·지역 특산물 판매장\n- 택배: 선물세트 배송',
+      b5:'■ 핵심활동\n- 종자·묘 준비 → 정식 → 다년 재배 관리 → 수확('+m.h+')\n- 해가림·배수·병해충 관리, GAP 관리\n- 세척·건조·선별\n- '+m.p+' 가공(자가·위탁)·선물 포장\n- 잔류농약·중금속 검사 등 품질관리',
+      b6:'■ 핵심자원\n- '+c+' '+m.a+'\n- 해가림시설·관수시설·농기계\n- 세척기·건조기·소규모 가공시설\n- 경영주의 재배 경력, GAP 인증\n- 거래처·선물 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 농업기술센터·특작 연구회: 재배기술\n- 품목농협·약초조합: 수매·계통출하\n- 한약재 유통업체·가공업체: 원료 판매처\n- 가공 위탁업체: '+m.p+' OEM\n- 치유농업센터·관광 업체: 체험 연계',
+      b8:'■ 비용구조\n- 고정비: 시설 감가상각비, 장기 재배에 따른 자금 회수 지연, 대출이자\n- 변동비: 종자·묘삼·비료·농약, 해가림 자재\n- 인건비: 정식·수확·선별 인력\n- 가공비: 건조 연료비, 위탁가공비, 포장재\n- 인증·검사비: GAP, 잔류농약·중금속 검사\n※ 재배 기간이 길어 연작장해 관리와 자금 계획이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 원물 계통출하·약재시장 35%\n- 가공품 온라인 판매 25%\n- 건강 선물세트 20%\n- 가공업체 원료 납품 15%\n- 체험·견학 5%'},
+    mush:{
+      b1:'■ 핵심 고객\n- 건강식을 찾는 40~60대 소비자\n- 한식당·중식당·식자재 업체\n- 명절 선물을 찾는 개인·기업\n- 로컬푸드직매장·학교급식\n- 분말·차 등 가공업체',
+      b4:'■ 차별화 가치\n- '+top+'\n- 균일한 품질의 등급 선별 출하\n- 생물·건조·분말 등 다양한 형태\n- 배지 재배로 연중 안정 공급\n- 수확체험·버섯 요리 클래스',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 단골 회원·정기배송\n- 명절 선물 사전예약 안내\n- 버섯 요리 레시피 SNS 공유\n- 식당 거래처 정기 방문·품질 관리\n- 체험객 재방문 쿠폰',
+      b3:'■ 유통채널\n- 계통출하: 산림조합·도매시장 공판장\n- 온라인 직거래: 스마트스토어·자사몰\n- 식당·식자재 업체 직납\n- 로컬푸드직매장·학교급식\n- 택배: 생버섯 냉장, 건조품 선물박스',
+      b5:'■ 핵심활동\n- 배지 입상·종균 접종 → 배양 → 발생·생육 관리 → 수확('+m.h+')\n- 온습도·환기·조도 환경관리\n- 등급 선별·예냉·포장\n- '+m.p+' 가공 및 선물 포장\n- 수확체험·요리 클래스 운영',
+      b6:'■ 핵심자원\n- '+m.a+'\n- 냉난방·가습 환경제어 장치\n- 건조기·분쇄기·저온저장고\n- 경영주의 버섯 재배 경력, 친환경·임산물 인증\n- 식당 거래처·단골 고객 DB',
+      b7:'■ 핵심파트너\n- 산림조합·농협: 종균·자재 공급, 계통출하\n- 농업기술센터·버섯연구기관: 기술·컨설팅\n- 배지 공급업체: 톱밥배지 안정 공급\n- 식당·식자재 업체: 고정 판매처\n- 가공 위탁업체: 분말·차 OEM',
+      b8:'■ 비용구조\n- 고정비: 재배사·환경제어 감가상각비, 대출이자\n- 변동비: 배지·종균 구입비(비중 큼), 냉난방 전기료\n- 인건비: 수확·선별 인력\n- 유통비: 포장재·택배비, 출하 수수료\n- 마케팅비: 온라인몰 수수료·SNS 광고\n※ 배지 단가와 냉난방비 관리가 수익성의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 생버섯 온라인 직거래 30%\n- 식당·식자재 직납 25%\n- 공판장·계통출하 20%\n- 선물세트 15%\n- 가공품·체험비 10%'},
+    live:{
+      b1:'■ 핵심 고객\n- 축산물 공판장(경매)·축협 계열 출하처\n- 정육점·식육식당·급식업체\n- 온라인 정육 직거래 소비자(30~50대 가정)\n- 명절 선물세트를 찾는 개인·기업\n- '+m.p+' 가공업체',
+      b4:'■ 차별화 가치\n- '+top+'\n- HACCP·무항생제·동물복지 인증, 축산물 이력제\n- 체계적 사양관리로 높은 등급·균일 품질\n- 소포장 정육·'+m.p+' 등 가공품\n- 지역 브랜드(공동 브랜드) 참여로 신뢰도 확보',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 정육 회원·공동구매 안내\n- 명절 선물 사전예약·기업 단체 견적\n- 사육 환경 공개(축사 영상) SNS 콘텐츠\n- 식당 거래처 정기 방문·품질 피드백\n- 구매후기·재구매 적립 혜택',
+      b3:'■ 유통채널\n- 축협·계열사 출하, 축산물 공판장 경매\n- 정육점·식육식당 직납\n- 온라인 직거래: 스마트스토어·자사몰\n- 농장 직영 정육판매장·로컬푸드직매장\n- 냉장·냉동 콜드체인 택배',
+      b5:'■ 핵심활동\n- 입식·번식 → 사양관리(사료 급여·체중 관리) → 출하('+m.h+')\n- 질병 예방·방역·소독, 축사 환경관리\n- 조사료 자가 생산·TMR 급여\n- 가축분뇨 퇴비화·자원순환\n- 도축 후 가공(위탁)·소포장 판매',
+      b6:'■ 핵심자원\n- '+m.a+' (사육 규모 기재)\n- 자동급이기·급수기·환기·CCTV·스마트 축사 장비\n- 조사료 생산 농지·농기계, 퇴비사\n- 경영주의 사육 경력, HACCP·무항생제 인증\n- 거래처·정육 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 축협·계열사: 출하·사료·자금 지원\n- 공수의·가축병원: 질병 진단·방역\n- 사료회사·조사료 생산 경종농가(경축순환)\n- 도축장·식육가공업체: 도축·가공 위탁\n- 축산물품질평가원·지자체: 등급판정·인증·방역 지원',
+      b8:'■ 비용구조\n- 사료비: 배합사료·조사료(총 생산비의 50% 이상)\n- 가축비: 송아지·자돈·병아리 입식비\n- 방역·약품비, 축사 전기·수도료\n- 고정비: 축사·장비 감가상각비, 대출이자, 인건비\n- 분뇨처리비, 도축·가공·유통비\n※ 사료비 비중이 커 조사료 자가 생산·생산성(증체·번식률) 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 공판장·계열 출하 60%\n- 정육 온라인·직판 15%\n- 식당·급식 B2B 납품 10%\n- 가공품('+m.p+') 판매 10%\n- 퇴비 판매·기타 5%'},
+    bee:{
+      b1:'■ 핵심 고객\n- 천연 꿀을 찾는 40~60대 건강 지향 소비자\n- 명절·기념일 선물을 찾는 개인·기업\n- 카페·베이커리·전통식품 업체(B2B)\n- 양봉농협 수매\n- 로컬푸드직매장·관광지 특산품 매장',
+      b4:'■ 차별화 가치\n- '+top+'\n- 한국양봉협회 품질검사·이력 공개\n- 아카시아·밤꿀·잡화꿀 등 밀원별 상품\n- 화분·프로폴리스·로열젤리 기능성 제품\n- 양봉 체험·꿀 뜨기 체험 프로그램',
+      b2:'■ 고객과 만나는 방법\n- 채밀 시기 카카오톡 사전예약 안내\n- 재구매 고객 적립·정기배송\n- 벌통 관리·채밀 영상 SNS 공유\n- 명절 선물 고객 사전 연락\n- 체험객 대상 꿀 시음·재구매 쿠폰',
+      b3:'■ 유통채널\n- 양봉농협 수매·계통출하\n- 온라인 직거래: 스마트스토어·자사몰\n- 로컬푸드직매장·특산품 매장\n- 카페·베이커리 직납\n- 택배: 병·스틱 포장 선물세트',
+      b5:'■ 핵심활동\n- 월동·봄 육성 → 분봉 관리 → 이동 양봉(밀원 따라) → 채밀('+m.h+')\n- 응애·말벌 등 병해충 방제\n- 숙성·여과·병입·검사\n- '+m.p+' 상품화\n- 체험 프로그램 운영',
+      b6:'■ 핵심자원\n- '+m.a+'\n- 채밀기·숙성 탱크·여과 설비·이동 차량\n- 밀원 확보(아카시아·밤나무 산지)\n- 경영주의 양봉 경력, 이력·품질 인증\n- 단골 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 한국양봉협회·양봉농협: 품질검사·수매\n- 농업기술센터: 병해충·사양 기술\n- 산림청·지자체: 밀원수 식재 지원\n- 병·포장재 업체: 선물 포장\n- 카페·특산품 매장: 고정 판로',
+      b8:'■ 비용구조\n- 고정비: 벌통·채밀 장비·차량 감가상각비\n- 변동비: 설탕(사양)·약제·벌통 자재\n- 이동 양봉 유류비·밀원지 임차료\n- 포장재(병·박스)·택배비, 검사비\n- 마케팅비: 온라인몰 수수료·광고\n※ 꿀벌 집단 폐사·기상 영향이 커 봉군 관리와 재해보험이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 벌꿀 온라인 직거래 40%\n- 양봉농협 수매 25%\n- 선물세트 15%\n- 화분·프로폴리스·로열젤리 15%\n- 체험·기타 5%'},
+    flower:{
+      b1:'■ 핵심 고객\n- 꽃 도매시장 중도매인(대량 판로)\n- 꽃집·플라워샵·웨딩·행사업체\n- 꽃 정기구독을 원하는 20~40대 직장인\n- 기념일(졸업·어버이날·연말) 선물 고객\n- 관공서·기업 행사·조경 업체',
+      b4:'■ 차별화 가치\n- '+top+'\n- 수확 당일 출하로 긴 꽃 수명(병 수명)\n- 다양한 색상·품종 구성\n- 꽃 정기구독·꽃다발 소포장\n- '+m.p+' 등 체험·가공 상품',
+      b2:'■ 고객과 만나는 방법\n- 꽃집 거래처 카톡방 주문·입고 안내\n- 정기구독 회원 관리(주·격주 배송)\n- 인스타그램 꽃 사진·플라워 클래스 홍보\n- 기념일 시즌 사전예약 이벤트\n- 농장 개방·꽃 따기 체험',
+      b3:'■ 유통채널\n- 화훼공판장(aT 양재·지역 공판장) 경매\n- 꽃집·플라워샵 직납\n- 온라인 꽃 정기구독·스마트스토어\n- 로컬푸드직매장·지역 행사 납품\n- 콜드체인 택배·직배송',
+      b5:'■ 핵심활동\n- 육묘·정식 → 생육관리(적뢰·유인·병해충) → 수확·출하('+m.h+')\n- 온실 온습도·광 환경관리\n- 선별·결속·물올림·저온 보관\n- 시즌(졸업·어버이날 등) 출하 조절\n- 플라워 클래스·'+m.p+' 상품화',
+      b6:'■ 핵심자원\n- '+m.a+'\n- 환경제어·냉난방·보광 장치\n- 선별장·저온저장고·물올림 시설\n- 경영주의 화훼 재배 경력, 품종 사용권\n- 꽃집 거래처·구독 고객 DB',
+      b7:'■ 핵심파트너\n- 화훼공판장·중도매인: 주 판로\n- 종묘·품종 업체: 신품종·로열티\n- 농업기술센터·화훼연구회: 재배기술\n- 꽃집·웨딩업체: 고정 거래처\n- 택배사: 콜드체인 배송',
+      b8:'■ 비용구조\n- 고정비: 온실 감가상각비, 대출이자, 상시 인건비\n- 변동비: 묘·구근·품종 로열티, 비료·농약\n- 에너지비: 난방·보광 전기료(비중 큼)\n- 유통비: 결속·포장재, 운송비, 경매 수수료\n- 마케팅비: 온라인 광고·구독 플랫폼 수수료\n※ 난방비와 시즌별 가격 변동 관리가 수익성의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 화훼공판장 경매 45%\n- 꽃집·행사업체 직납 25%\n- 온라인 정기구독 15%\n- 플라워 클래스·체험 10%\n- 가공품('+m.p+') 5%'},
+    forest:{
+      b1:'■ 핵심 고객\n- 청정 산림 먹거리를 찾는 40~60대 소비자\n- 명절 선물을 찾는 개인·기업\n- 산림조합 수매·공판장\n- 식당·가공업체(원료 납품)\n- 로컬푸드직매장·휴양림 등 관광객',
+      b4:'■ 차별화 가치\n- '+top+'\n- 임산물 생산이력·친환경 인증\n- 건조·손질·소포장으로 편리한 상품\n- '+m.p+' 등 가공품\n- 산림 체험·숲 치유 프로그램 연계',
+      b2:'■ 고객과 만나는 방법\n- 수확기 카카오톡 사전예약 안내\n- 명절 선물 고객 DB 관리\n- 산림 경관·수확 과정 SNS 공유\n- 체험객 재방문 쿠폰\n- 식당·가공업체 정기 납품 관리',
+      b3:'■ 유통채널\n- 계통출하: 산림조합 공판장·수매\n- 온라인 직거래: 스마트스토어·자사몰·숲푸드 판매처\n- 로컬푸드직매장·휴양림 판매장\n- 식당·가공업체 직납\n- 택배: 선물세트 배송',
+      b5:'■ 핵심활동\n- 조림·식재 → 숲 가꾸기·풀베기 → 수확('+m.h+')\n- 병해충·산불·야생동물 피해 관리\n- 선별·건조·손질·포장\n- '+m.p+' 가공(자가·위탁)\n- 산림 체험·견학 프로그램 운영',
+      b6:'■ 핵심자원\n- '+c+' '+m.a+'\n- 임도·관수시설·운반 장비(모노레일 등)\n- 건조기·저온저장고·선별 작업장\n- 경영주의 임업 경력, 독림가·임업후계자 자격\n- 산림경영계획서, 고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 산림조합: 계통출하·자재·기술 지원\n- 한국임업진흥원·산림청: 임업직불금·컨설팅·판로 지원\n- 지자체 산림부서: 임산물 생산기반 보조사업\n- 가공 위탁업체: '+m.p+' OEM\n- 휴양림·관광 업체: 체험 연계',
+      b8:'■ 비용구조\n- 고정비: 시설·장비 감가상각비, 임야 임차료, 대출이자\n- 변동비: 묘목·비료·약제, 풀베기 자재\n- 인건비: 수확·풀베기 일용 인력(비중 큼)\n- 가공·유통비: 건조 연료비, 포장재·택배비, 수수료\n- 마케팅비: 온라인몰 수수료·광고\n※ 수확 노동력 확보와 임업직불금·임산물 보조사업 활용이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 산림조합 계통출하 35%\n- 온라인 직거래 25%\n- 명절 선물세트 15%\n- 가공품('+m.p+') 판매 15%\n- 체험·기타 10%'}
+    };
+    return T[cat];
+  }
+
+  /* ---------- 작목 선택(칩·콤보) + 예시작목 버튼 ---------- */
+  const sampleBar=$('sampleBar'), fPick=$('fPick'), fCat=$('fCat'), pickHint=$('pickHint');
+  let lastGen=null, catTouched=false;
+  SAMPLES.forEach((s,i)=>{
+    const c=document.createElement('button');
+    c.type='button'; c.className='chip'; c.textContent=s.label; c.dataset.i=i;
+    c.setAttribute('aria-pressed','false');
+    c.addEventListener('click',()=>{ if(bizMode) setBizMode(false); fPick.value=s.crop; catTouched=false; onPick(); $('btnSample').classList.remove('pulse'); void $('btnSample').offsetWidth; $('btnSample').classList.add('pulse'); });
+    sampleBar.appendChild(c);
+  });
+  /* 콤보 목록: 상세 예시 + 작목DB */
+  (function(){
+    const names=SAMPLES.map(s=>s.crop).concat(CROP_RAW.trim().split('\n').map(l=>l.split('|')[0]));
+    const dl=$('cropList'); [...new Set(names)].forEach(n=>{ const o=document.createElement('option'); o.value=n; dl.appendChild(o); });
+  })();
+  function markChip(i){
+    sampleBar.querySelectorAll('.chip').forEach(c=>{
+      const on=Number(c.dataset.i)===i; c.classList.toggle('on',on); c.setAttribute('aria-pressed',String(on));
+    });
+  }
+  function hint(t,cls){ pickHint.textContent=t; pickHint.className='pick-hint'+(cls?' '+cls:''); }
+  function onPick(){
+    if(bizMode) return onPickBiz();
+    const v=fPick.value.trim(); fCat.classList.remove('need');
+    if(!v){ markChip(-1); if(!catTouched) fCat.value=''; hint('품목 버튼을 누르거나, 목록에 없는 작목은 직접 입력한 뒤 [예시작목]을 누르세요.'); return; }
+    const f=findCrop(v);
+    markChip(f&&f.type==='detail'&&norm(v)===norm(SAMPLES[f.idx].crop)?f.idx:(f&&f.type==='detail'&&norm(v) in ALIAS?f.idx:-1));
+    if(!catTouched) fCat.value=f?f.cat:'';
+    if(!f){ hint('「'+v+'」은(는) 목록에 없는 작목입니다 → 옆의 분류를 선택한 뒤 [예시작목]을 누르세요.','warn'); return; }
+    const cn=CAT[fCat.value||f.cat].n;
+    if(f.type==='detail') hint('✔ '+v+' — 상세 표준사례로 채웁니다. [예시작목]을 누르세요.','ok');
+    else if(f.type==='db') hint('✔ '+v+' — '+cn+' 표준모델 + '+f.meta.n+' 작목정보(주산지·수확기·가공품)로 채웁니다.','ok');
+    else hint('✔ '+v+' — '+cn+' 분류로 인식했습니다. 분류가 다르면 바꾼 뒤 [예시작목]을 누르세요.','ok');
+  }
+  fPick.addEventListener('input',()=>{ catTouched=false; onPick(); });
+  fPick.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); applyExample(); } });
+  fCat.addEventListener('change',()=>{ catTouched=!!fCat.value; fCat.classList.remove('need'); onPick(); });
+
+  function sampleIndexOf(blocks){
+    return SAMPLES.findIndex(s=>BLOCKS.every(b=>(blocks[b.key]||'')===(s.blocks[b.key]||'')));
+  }
+  const sameBlocks=(a,b)=>!!a&&!!b&&BLOCKS.every(k=>(a[k.key]||'')===(b[k.key]||''));
+  async function applyExample(){
+    if(bizMode) return applyBiz();
+    let v=fPick.value.trim();
+    if(!v && fCrop.value.trim()){ v=fCrop.value.trim(); fPick.value=v; onPick(); }
+    if(!v){ await modal({type:'err',title:'작목 선택',msg:'예시를 볼 작목을 먼저 선택해 주세요.\n(품목 버튼을 누르거나 입력칸에 작목명을 직접 입력)'}); fPick.focus(); return; }
+    const f=findCrop(v);
+    let blocks, kind, idx=-1;
+    const cat=fCat.value||(f&&f.cat)||'';
+    if(f&&f.type==='detail'&&(!catTouched||cat===f.cat)){ idx=f.idx; blocks=SAMPLES[idx].blocks; kind='상세 표준사례'; }
+    else if(cat){ blocks=buildGeneric(v,cat,f&&f.type==='db'?f.meta:null); kind=CAT[cat].n+' 표준모델'; }
+    else{
+      fCat.classList.add('need');
+      await modal({type:'warn',title:'분류 선택',msg:'「'+v+'」은(는) 등록된 작목 목록에 없습니다.\n입력칸 옆의 [분류]에서 과수·채소·축산 등 가장 가까운 분류를 고른 뒤 다시 [예시작목]을 눌러 주세요.'});
+      fCat.focus(); return;
+    }
+    const cur=collect();
+    const hasOwn=BLOCKS.some(b=>cur.blocks[b.key].trim()) && sampleIndexOf(cur.blocks)<0 && !sameBlocks(cur.blocks,lastGen);
+    if(hasOwn){
+      const ok=await modal({type:'warn',title:v+' 예시 보기',
+        msg:'지금 캔버스에 작성된 내용이 '+v+' 예시로 바뀝니다.\n계속할까요?',ok:'예시로 바꾸기',cancel:'취소'});
+      if(!ok) return;
+    }
+    fCrop.value=v; fCrop.classList.remove('invalid');
+    BLOCKS.forEach(b=>{ $(b.key).value=blocks[b.key]||''; $('blk-'+b.key).classList.remove('empty'); updateBlock(b.key); });
+    lastGen=collect().blocks;
+    markChip(idx); save();
+    $('savedMsg').textContent=v+' 예시('+kind+')를 불러왔습니다 — 우리 농장 내용으로 고쳐 써 주세요';
+    $('canvas').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('btnSample').addEventListener('click',applyExample);
+/* ============================================================
+ *  🐄 축산(축종별) 예시 데이터 — 3개 입력폼 공통
+ *  (작성 요령 안내용 가상 예시: 사육규모·매출은 일반 농가 수준 예시)
+ * ============================================================ */
+var LIVE_DB = [
+  { k: '한우', e: '🐂', al: ['한우', '소', '비육우', '번식우', '한우번식', '한우비육'], farm: '푸른한우목장', reg: '홍천',
+    prim: [['한우 비육우 80두(우사)', 2310], ['한우 번식우 30두(우사)', 990], ['조사료(옥수수 사일리지·호밀)', 19800]],
+    etc: '축산(한우 번식·비육 일관사육)', cat: '외식중심형', sales: 800000,
+    proc: ['한우 곰탕(레토르트)', '한우 육포', '한우 떡갈비·불고기 밀키트'],
+    exp: ['한우 정육식당 운영', '송아지 먹이주기 체험', '목장 캠핑·바비큐'],
+    tasks: ['사료값 상승과 한우 도매가격 하락으로 적자가 우려되어 조사료 자가 생산 확대와 사료비 절감 방안이 필요합니다.',
+            '번식우 분만간격이 길고 송아지 폐사가 있어 발정탐지기·CCTV 등 스마트 축사 장비 도입 지원사업을 알고 싶습니다.',
+            '정육식당·가공품으로 부가가치를 높이고 싶어 식육즉석판매가공업 등 인허가와 HACCP 인증 방법이 필요합니다.'],
+    S: ['번식·비육 일관사육 15년 경력, 1++ 출현율이 높은 사양관리 기술 보유', '조사료포 자가 생산으로 경축순환 체계 구축', '지역 한우 브랜드·축협 계통출하로 안정적 판로 확보'],
+    W: ['사료비가 생산비의 절반 이상으로 가격 하락기 적자 위험이 큼', '축사 노후화와 악취 민원, 분뇨 처리 비용 부담', '직판·가공 경험과 농장 자체 브랜드 부족'],
+    O: ['명절 선물·고급육 수요와 한우 수출(홍콩·싱가포르 등) 확대', '스마트 축사(ICT)·조사료 생산 지원사업 확대', '정육식당·목장 캠핑 등 축산 체험관광 수요 증가'],
+    T: ['사육두수 증가로 도매가격 하락, 수입 소고기와 가격 경쟁', '럼피스킨·구제역 등 가축전염병 발생 위험', '사료 원료 국제가격·금리 상승에 따른 경영비 증가'],
+    cust: ['축협 공판장 경매·지역 한우 브랜드 경영체(계통출하)', '명절 선물세트를 찾는 개인·기업·기관', '온라인 정육 직거래 30~50대 가정', '정육식당·한식당·급식업체'],
+    val: ['1++ 등급 고급육, 축산물 이력제로 생산이력 공개', '무항생제·HACCP 농장 인증으로 믿고 먹는 한우', '자가 조사료 급여·깨끗한 축산농장 지정', '부위별 소포장·선물세트·곰탕 등 가공품'],
+    chan: ['축협 공판장 경매·한우 브랜드 계통출하', '농장 직영 정육식당·정육판매장', '온라인 직거래: 스마트스토어·자사몰(냉장 택배)', '식당·급식 B2B 직납, 로컬푸드직매장'],
+    act: ['번식(인공수정·분만) → 송아지 육성 → 비육(약 30개월령) 출하', 'TMR·조사료 급여, 체중·등급 관리', '방역·소독, 럼피스킨·구제역 백신 접종', '분뇨 퇴비화(경축순환), 도축·가공 위탁 및 판매'],
+    res: ['우사 3,300㎡(1,000평), 한우 110두(비육 80·번식 30)', '자동급이기·급수기·CCTV·발정탐지기', '조사료포 19,800㎡·농기계·퇴비사', '경영주 15년 사육 경력, 무항생제·HACCP 인증'],
+    part: ['축협·한우 브랜드 경영체: 출하·사료·자금', '공수의·가축병원: 방역·진료', '경종농가: 볏짚·퇴비 교환(경축순환)', '도축장·식육가공업체: 도축·가공 위탁', '축산물품질평가원·지자체: 등급판정·지원사업'],
+    cost: ['사료비(배합사료·조사료): 생산비의 50% 이상', '송아지 입식·인공수정·방역약품비', '고정비: 축사 감가상각비, 전기료, 대출이자, 인건비', '분뇨 처리비, 도축·가공·택배비'],
+    note: '사료비 절감과 1++ 출현율 향상이 수익의 핵심',
+    rev: ['공판장·브랜드 계통출하 60%', '정육식당·직판장 20%', '온라인 정육·선물세트 10%', '가공품(곰탕·육포) 7%', '송아지·퇴비 판매 3%'] },
+
+  { k: '젖소', e: '🐄', al: ['젖소', '낙농', '젖소낙농', '낙농목장', '원유', '목장우유', '홀스타인'], farm: '초록들낙농목장', reg: '평창',
+    prim: [['젖소 착유우 60두(우사)', 2640], ['육성우·건유우 30두(우사)', 990], ['조사료(옥수수 사일리지·호밀)', 23100]],
+    etc: '축산(낙농·원유 생산)', cat: '가공중심형', sales: 1200000,
+    proc: ['목장 우유(저온살균)', '수제 치즈(스트링·리코타)', '요거트·아이스크림'],
+    exp: ['치즈·피자 만들기 체험', '송아지 우유주기 체험', '목장 카페 운영'],
+    tasks: ['사료비 상승으로 원유 1kg당 생산비가 올라 조사료 자가 생산과 착유 효율 개선 방안이 필요합니다.',
+            '목장형 유가공(치즈·요거트)을 하고 싶어 유가공업 허가와 HACCP, 낙농체험목장 인증 절차를 알고 싶습니다.',
+            '하루 2회 착유 노동이 힘들어 로봇착유기·자동포유기 도입 지원사업과 인력 확보 방법이 필요합니다.'],
+    S: ['체세포·세균수 1등급 원유 생산 기술 보유', '원유 납유처(유업체 집유) 확보로 안정적 기본 소득', '목초지·조사료포 자가 보유'],
+    W: ['하루 2회 착유로 노동 집중, 후계 인력 부족', '사료비·시설 투자비 부담이 큼', '유가공 기술과 판매·마케팅 경험 부족'],
+    O: ['목장형 유가공(치즈·요거트) 프리미엄 시장 성장', '낙농체험목장·치유농업 연계 교육 수요', '로봇착유기·스마트 축사 정부 지원 확대'],
+    T: ['저출산으로 흰 우유 소비 감소', '미국·EU산 유제품 관세 철폐에 따른 수입 유제품 경쟁', '럼피스킨 등 질병과 축산 탄소중립 규제 강화'],
+    cust: ['유업체·낙농진흥회(원유 납유)', '목장 우유·치즈를 찾는 건강 지향 가정', '카페·베이커리·피자 전문점(B2B)', '낙농체험 유치원·학교 단체'],
+    val: ['1등급 원유로 목장에서 바로 만든 신선 유제품', 'HACCP 목장·무항생제 인증', '수제 치즈·요거트 등 목장형 유가공품', '송아지·치즈 만들기 체험 교육'],
+    chan: ['원유 납유: 유업체 집유(기본 판로)', '목장 직영 카페·판매장', '온라인 정기배송(냉장 택배)', '카페·베이커리 B2B 직납, 로컬푸드직매장'],
+    act: ['착유(1일 2회)·원유 위생관리', '번식·송아지 육성, TMR 사양관리', '조사료 생산·사일리지 제조', '유가공(치즈·요거트) 생산·체험 운영'],
+    res: ['우사 3,630㎡, 착유우 60두·육성우 30두', '착유시설(파이프라인·밀크탱크)·TMR 배합기', '조사료포 23,100㎡, 유가공실·체험장', '경영주 20년 낙농 경력, HACCP 인증'],
+    part: ['유업체·낙농진흥회: 집유·원유대금 정산', '낙농조합·사료회사: 사료·자재 공급', '수의사·유질 검사기관: 질병·유질 관리', '교육청·학교: 체험학습 연계', '지자체·농협: 시설·자금 지원'],
+    cost: ['사료비(배합사료·조사료)', '착유·냉각 전기료, 시설 감가상각비, 대출이자', '송아지 육성·번식·방역비, 인건비', '유가공 원부재료·포장재·택배비'],
+    note: '원유 1kg당 생산비 관리와 유질 등급 유지가 핵심',
+    rev: ['원유 납유 70%', '유가공품 직판·온라인 15%', '목장 카페·체험 8%', '송아지·도태우 판매 5%', '퇴비 판매 2%'] },
+
+  { k: '돼지', e: '🐖', al: ['돼지', '양돈', '돈육', '흑돼지', '한돈', '비육돈', '모돈'], farm: '건강한돈농장', reg: '홍성',
+    prim: [['모돈 150두 일관사육(돈사)', 3300], ['비육돈 1,500두(돈사)', 3300], ['분뇨 퇴비·액비화 시설', 660]],
+    etc: '축산(양돈 일관사육)', cat: '생산중심형', sales: 2000000,
+    proc: ['수제 햄·소시지', '돈가스(냉동 간편식)', '양념 돼지갈비·떡갈비'],
+    exp: ['소시지 만들기 체험', '농장 직영 정육식당', '양돈 견학·축산 교육'],
+    tasks: ['돈사 악취 민원이 있어 악취 저감 시설(바이오필터·안개분무)과 깨끗한 축산농장 지정 방법이 필요합니다.',
+            '아프리카돼지열병(ASF) 차단방역을 강화하고 싶어 방역시설(울타리·소독시설) 지원사업을 알고 싶습니다.',
+            'MSY(모돈당 출하두수)를 높이고 사료비를 줄이기 위해 스마트 양돈(ICT) 장비 도입 방안이 필요합니다.'],
+    S: ['모돈 일관사육 경영 노하우와 번식 관리 기술', '무항생제 인증, 계열·브랜드 돈육 안정 출하', '퇴비·액비를 경종농가와 연계하는 자원순환 체계'],
+    W: ['악취·분뇨 처리 비용과 주민 민원', '돼지 가격 변동이 커 수익이 불안정', '직판·가공 역량과 자체 브랜드 부족'],
+    O: ['숙성 삼겹살·흑돼지 등 프리미엄 돈육과 간편식 수요 증가', '스마트 양돈·악취 저감 시설 지원사업 확대', '햄·소시지 가공 6차산업화 기회'],
+    T: ['ASF·PED 등 가축전염병 발생 위험', '수입 돼지고기 증가로 가격 경쟁 심화', '사료 원료 국제가격·환율 상승'],
+    cust: ['축협·양돈 계열사·도매시장(대량 출하)', '정육점·삼겹살 전문식당', '학교·단체급식, 식자재 업체', '온라인 정육 구매 가정'],
+    val: ['무항생제·HACCP 인증 한돈', '도축 후 바로 공급하는 신선 냉장육·숙성 삼겹살', '축산물 이력제로 생산이력 공개', '수제 햄·소시지 등 가공품'],
+    chan: ['계열사·축협 출하, 도매시장 경매', '정육점·식당 직납', '온라인 직거래: 스마트스토어·자사몰', '농장 직영 정육판매장'],
+    act: ['교배·분만·이유 → 자돈·육성 → 비육(약 6개월령, 115kg 내외) 출하', '사료·온도·환기 등 돈사 환경관리', 'ASF 차단방역·소독·백신 접종', '분뇨 퇴비·액비화와 경종농가 공급'],
+    res: ['돈사 6,600㎡, 모돈 150두·비육돈 1,500두', '자동급이·환기·안개분무 악취 저감 장치', '퇴비사·액비저장조', '경영주 18년 양돈 경력, 무항생제·HACCP 인증'],
+    part: ['계열사·축협: 출하·사료·자금', '수의사·방역기관: 질병 진단·방역', '경종농가: 액비·퇴비 공급', '도축장·식육가공업체: 도축·가공 위탁', '대한한돈협회·지자체: 정보·지원사업'],
+    cost: ['사료비: 생산비의 60% 내외', '방역·약품·인공수정비', '고정비: 돈사 감가상각비, 전기료, 인건비(외국인 근로자 포함), 대출이자', '분뇨 처리비, 도축·운송비'],
+    note: 'MSY 향상과 사료요구율 개선이 수익의 핵심',
+    rev: ['계열·축협 출하 75%', '정육점·식당 직납 10%', '가공품(햄·소시지) 7%', '온라인 정육 5%', '퇴비·액비 판매 3%'] },
+
+  { k: '산란계', e: '🥚', al: ['산란계', '계란', '달걀', '유정란', '양계', '닭', '채란'], farm: '햇살알농장', reg: '김해',
+    prim: [['산란계 3만 수(개선 케이지 계사)', 3300], ['동물복지 평사 산란계 5천 수', 1650], ['계분 건조·퇴비화 시설', 660]],
+    etc: '축산(산란계 채란)', cat: '유통중심형', sales: 1000000,
+    proc: ['구운란·훈제란', '액란·에그샐러드', '계분 유기질 퇴비'],
+    exp: ['달걀 줍기 체험(동물복지 평사)', '카스텔라·쿠키 만들기 체험', '동물복지 농장 견학'],
+    tasks: ['강화된 산란계 사육밀도 기준(마리당 0.075㎡)에 맞춰 계사를 개선해야 해 시설 개선 지원과 자금 계획이 필요합니다.',
+            '해마다 고병원성 조류인플루엔자(AI) 위험이 있어 차단방역 시설과 방역 매뉴얼을 보완하고 싶습니다.',
+            '자체 브랜드 계란을 직접 팔고 싶어 식용란선별포장업 허가와 온라인 정기배송 방법을 알고 싶습니다.'],
+    S: ['자동 급이·집란·선별 설비로 하루 2만 개 이상 안정 채란', '동물복지 인증 평사 운영 경험', '식자재·마트 등 고정 납품처 확보'],
+    W: ['사료비 비중이 크고 계란 가격 변동에 취약', '노후 케이지 교체·사육밀도 개선 투자 부담', '자체 브랜드·직판 경험 부족'],
+    O: ['동물복지·유정란 등 프리미엄 계란 수요 증가', '구운란·액란 등 계란 가공식품 시장 성장', '식용란 선별포장 직판으로 유통 마진 확보'],
+    T: ['고병원성 AI 반복 발생과 살처분 위험', '수입 계란·정부 가격 안정 정책에 따른 가격 하락', '사료가·전기요금 상승'],
+    cust: ['식용란선별포장업체(GP센터)·계란 유통상', '대형마트·식자재 업체·제과점', '동물복지·유정란을 찾는 가정', '학교급식·로컬푸드직매장'],
+    val: ['동물복지·HACCP 인증 신선란', '산란일자 표시, 당일 집란·당일 출하', '무항생제 사육으로 믿고 먹는 계란', '구운란·액란 등 간편 가공란'],
+    chan: ['GP센터(식용란선별포장업) 납품', '대형마트·식자재 업체 직납', '온라인 정기배송(동물복지란)', '로컬푸드직매장·농장 직판'],
+    act: ['병아리 입추 → 육성(약 18주령) → 산란(20주령~) → 노계 도태', '집란·선별·세척·포장', '사료·점등·환기 등 계사 환경관리', 'AI 차단방역·소독·출입 통제'],
+    res: ['계사 4,950㎡, 산란계 3.5만 수', '자동 급이기·집란기·계란 선별기', '계분 건조·퇴비화 시설', '경영주 12년 양계 경력, 동물복지·HACCP 인증'],
+    part: ['사료회사·부화장: 사료·병아리 공급', 'GP센터·계란 유통업체: 선별·판매', '방역기관·수의사: AI 예찰·방역', '대한산란계협회: 시세·정보', '지자체: 방역·시설 지원'],
+    cost: ['사료비: 생산비의 절반 이상', '병아리 구입·육성비', '고정비: 계사 감가상각비, 전기료, 인건비, 대출이자', '난좌·포장재·운송비'],
+    note: '산란율·폐사율 관리와 AI 차단방역이 수익의 핵심',
+    rev: ['GP센터·유통상 납품 55%', '마트·식자재 직납 20%', '온라인 동물복지란 10%', '가공란(구운란·액란) 10%', '노계·퇴비 판매 5%'] },
+
+  { k: '육계', e: '🍗', al: ['육계', '닭고기', '브로일러', '삼계', '육용닭'], farm: '맑은숲육계농장', reg: '익산',
+    prim: [['육계 5만 수(무창계사, 연 5~6회전)', 3300], ['삼계 2만 수(무창계사)', 1650], ['계분 퇴비화 시설', 660]],
+    etc: '축산(육계 계열 위탁사육)', cat: '생산중심형', sales: 450000,
+    proc: ['닭가슴살 간편식', '훈제 닭', '삼계탕(레토르트)'],
+    exp: ['농장 견학·축산 교육(방역구역 밖)', '닭백숙·삼계탕 식당 연계', '계분 퇴비 활용 텃밭 체험'],
+    tasks: ['계열사 위탁 사육수수료에 의존해 출하체중·사료요구율을 높여 생산성 인센티브를 받는 방안이 필요합니다.',
+            '여름철 폭염 폐사와 겨울철 난방비 부담이 커서 쿨링패드·자동환경제어 등 스마트 계사 지원사업을 알고 싶습니다.',
+            'AI 차단방역 강화와 깔짚·계분 퇴비 처리 방법을 개선하고 싶습니다.'],
+    S: ['계열 위탁계약으로 병아리·사료 안정 공급과 판로 확보', '무창계사 자동 환경관리 운영 경험', '연 5~6회전 안정 생산 체계'],
+    W: ['위탁수수료 구조로 수익 상한이 있음', '폭염·혹한기 에너지 비용과 폐사 위험', '자체 브랜드·직판 경로 없음'],
+    O: ['닭가슴살 등 단백질 간편식 수요 증가', '스마트 계사·에너지 절감 시설 지원 확대', '동물복지·무항생제 육계 프리미엄 시장'],
+    T: ['고병원성 AI 발생 시 입추 제한·살처분', '브라질 등 수입 닭고기 증가', '계열사 계약조건 변경과 경영비 상승'],
+    cust: ['육계 계열사(위탁 사육계약)', '치킨 프랜차이즈·식자재 업체(계열 유통)', '동물복지·무항생제 닭을 찾는 가정', '삼계탕·백숙 식당'],
+    val: ['무항생제·HACCP 인증 신선 닭', '균일한 출하체중과 높은 육성률', '동물복지 사육 환경', '삼계탕·훈제 등 가공품'],
+    chan: ['계열사 출하(기본 판로)', '삼계탕·백숙 식당 직납', '온라인 가공품 판매', '로컬푸드직매장'],
+    act: ['입추 → 육성(약 35일) → 출하 → 청소·소독(공사 기간)', '온습도·환기·조명 계사 환경관리', 'AI 차단방역·출입 통제', '깔짚 관리·계분 퇴비화'],
+    res: ['무창계사 4,950㎡, 연 35만 수 출하 규모', '자동환경제어·쿨링패드·자동급이 설비', '계분 퇴비사', '경영주 10년 육계 사육 경력, HACCP 인증'],
+    part: ['육계 계열사: 병아리·사료·출하', '수의사·방역기관: 질병 관리', '경종농가: 계분 퇴비 공급', '한국육계협회: 정보·교육', '지자체: 방역·시설 지원'],
+    cost: ['깔짚·연료·전기료(위탁 시 농가 부담 항목)', '인건비', '계사 감가상각비·대출이자', '계분 처리·방역비'],
+    note: '육성률·출하체중·사료요구율(생산성 지수) 향상이 수익의 핵심',
+    rev: ['계열 위탁 사육수수료 80%', '생산성 인센티브 10%', '계분 퇴비 판매 5%', '가공품·식당 납품 5%'] },
+
+  { k: '토종닭', e: '🐓', al: ['토종닭', '재래닭', '오골계', '방사닭', '토종계'], farm: '숲속토종닭농장', reg: '공주',
+    prim: [['토종닭 1만 수(평사·방사)', 2310], ['오골계 2천 수(평사)', 660], ['산지 방사장', 6600]],
+    etc: '축산(토종닭 방사 사육)', cat: '외식중심형', sales: 350000,
+    proc: ['토종닭 백숙·닭볶음탕 밀키트', '삼계탕(레토르트)', '토종닭 유정란'],
+    exp: ['토종닭 백숙 식당 운영', '유정란 줍기 체험', '숲속 방사 농장 견학'],
+    tasks: ['판매가 식당 수요에 좌우되어 백숙 밀키트 등 가공품과 온라인 판로를 만들고 싶습니다.',
+            '방사 사육이라 야생조류에 의한 AI 위험이 있어 방사장 차단방역 방법과 시설 지원이 필요합니다.',
+            '토종닭 품종 인증과 농장 브랜드를 만들어 일반 육계와 차별화하고 싶습니다.'],
+    S: ['산지 방사 사육으로 육질이 쫄깃한 토종닭 생산', '직영 백숙 식당 운영 경험과 단골 고객', '오골계 등 특수 품종 병행 사육'],
+    W: ['사육 기간이 길어(약 70~80일) 생산비가 높음', '도계·가공 시설이 없어 위탁 의존', '온라인 판매·마케팅 경험 부족'],
+    O: ['보양식·건강식 수요, 여름 복날 특수', '밀키트·간편식 시장 성장', '농가맛집·농촌관광 연계 지원사업'],
+    T: ['방사 사육의 AI·야생동물 피해 위험', '저가 육계와의 가격 경쟁', '사료비·인건비 상승'],
+    cust: ['토종닭 백숙·삼계탕 식당', '보양식을 찾는 40~60대 가정', '복날·명절 단체 주문(기업·모임)', '농촌관광 방문객'],
+    val: ['산지 방사로 키운 쫄깃한 국산 토종닭', '무항생제 사육·생산이력 공개', '농장 직영 백숙 식당의 신선한 맛', '밀키트·레토르트 간편 보양식'],
+    chan: ['식당 직납(생닭·도계육)', '농장 직영 식당·판매장', '온라인 밀키트 판매(냉장·냉동 택배)', '로컬푸드직매장·직거래 장터'],
+    act: ['병아리 입추 → 방사 육성(약 70~80일) → 출하', '방사장·계사 환경관리, 사료·풀 급여', 'AI 차단방역·야생동물 차단', '도계·가공 위탁, 식당 운영'],
+    res: ['평사 계사 2,970㎡·산지 방사장 6,600㎡', '토종닭 1만 수·오골계 2천 수', '직영 식당·판매장', '경영주 12년 사육 경력, 무항생제 인증'],
+    part: ['토종닭 종계·부화장: 병아리 공급', '도계장·가공 위탁업체', '수의사·방역기관', '지역 식당·관광업체: 판로', '지자체: 농가맛집·관광 지원'],
+    cost: ['사료비', '병아리 구입비', '고정비: 계사·식당 감가상각비, 인건비, 대출이자', '도계·가공 위탁비, 포장·택배비'],
+    note: '식당·가공 등 직판 비중을 높여 부가가치를 확보하는 것이 핵심',
+    rev: ['식당 직납 35%', '직영 식당 30%', '밀키트·가공품 20%', '유정란 판매 10%', '체험·기타 5%'] },
+
+  { k: '흑염소', e: '🐐', al: ['흑염소', '염소', '산양', '재래흑염소'], farm: '산골흑염소목장', reg: '화순',
+    prim: [['흑염소 150두(축사·방목)', 1650], ['번식 흑염소 50두(축사)', 990], ['조사료(목초지)', 13200]],
+    etc: '축산(흑염소 번식·비육)', cat: '가공중심형', sales: 300000,
+    proc: ['흑염소 진액(즙)', '흑염소탕(간편식)', '흑염소 곰탕'],
+    exp: ['아기 염소 먹이주기 체험', '흑염소 요리 식당 운영', '목장 산책·캠핑'],
+    tasks: ['흑염소 진액 가공을 위탁하고 있어 직접 가공을 위한 식품제조업 허가와 HACCP 방법을 알고 싶습니다.',
+            '흑염소 이력제 시행에 맞춰 개체 관리와 귀표 부착 등 사양관리 체계를 갖추고 싶습니다.',
+            '건강원 납품 위주라 가격이 불안정해 진액 브랜드와 온라인 판로를 만들고 싶습니다.'],
+    S: ['방목·축사 병행 사육으로 건강한 흑염소 생산', '목초지 자가 보유로 조사료비 절감', '진액 가공 위탁 판매 경험'],
+    W: ['번식률·증체 관리 기술 부족', '도축·가공 시설 부족으로 위탁 의존', '건강원 납품 위주로 판로 단조'],
+    O: ['보양·건강식품 수요 증가', '흑염소 이력제 도입으로 국산 신뢰도 상승', '체험목장·치유농업 연계'],
+    T: ['호주산 등 수입 염소고기 증가', '구제역 등 질병', '사료비 상승과 사육 노동력 부족'],
+    cust: ['건강원·흑염소 전문식당', '보양식을 찾는 40~60대', '출산·회복기 건강식을 찾는 가정', '명절 건강 선물 구매 고객'],
+    val: ['방목으로 키운 국산 흑염소, 이력 공개', '농장 직접 가공한 진액·탕', '무항생제 사육', '먹이주기 체험 등 가족 체험'],
+    chan: ['건강원·전문식당 직납', '온라인 직거래(진액 선물세트)', '농장 직영 식당·판매장', '로컬푸드직매장'],
+    act: ['번식(교배·분만) → 육성 → 출하(10~12개월령)', '방목·조사료 급여, 체중 관리', '구제역 예방접종·구충', '진액 가공(위탁)·포장 판매'],
+    res: ['축사 2,640㎡, 흑염소 200두', '목초지 13,200㎡·방목장', '가공 위탁처·진액 포장설비', '경영주 10년 사육 경력'],
+    part: ['축협·흑염소협회: 정보·출하', '가공 위탁업체(진액·탕 OEM)', '수의사: 방역·진료', '건강원·식당: 고정 판로', '지자체: 시설·가공 지원'],
+    cost: ['사료비(조사료·배합사료)', '종축 구입·방역·약품비', '고정비: 축사 감가상각비, 인건비, 대출이자', '도축·가공 위탁비, 포장·택배비'],
+    note: '번식률 향상과 진액 등 가공품 직판 비중 확대가 핵심',
+    rev: ['건강원·식당 생체 납품 45%', '진액·가공품 판매 35%', '온라인 선물세트 10%', '체험·식당 7%', '퇴비 3%'] },
+
+  { k: '오리', e: '🦆', al: ['오리', '육용오리', '유황오리', '훈제오리'], farm: '들녘오리농장', reg: '나주',
+    prim: [['육용오리 1만 수(축사, 연 6회전)', 3300], ['유황오리 2천 수(축사)', 990], ['왕겨 퇴비화 시설', 330]],
+    etc: '축산(육용오리 사육)', cat: '생산중심형', sales: 400000,
+    proc: ['훈제오리', '오리 백숙 밀키트', '오리 주물럭'],
+    exp: ['오리 요리 식당', '오리농법 논 견학', '농장 견학·축산 교육'],
+    tasks: ['겨울철 철새로 인한 AI 위험이 커서 휴지기 운영과 차단방역 시설 지원사업을 알고 싶습니다.',
+            '계열사 출하에만 의존하고 있어 훈제오리 등 가공품 직판 방안이 필요합니다.',
+            '축사 악취와 깔짚 처리 문제를 줄이는 시설 개선 방법이 필요합니다.'],
+    S: ['오리 사육 15년 경력, 계열 출하로 안정 판로', '왕겨 깔짚 퇴비화로 자원순환', '유황오리 등 특화 사육'],
+    W: ['겨울철 AI 휴지기로 연간 사육 회전 감소', '악취·깔짚 처리 부담', '가공·직판 경험 부족'],
+    O: ['훈제오리·간편식 수요 증가', '오리고기 건강 이미지(불포화지방산)', '스마트 축사·방역시설 지원'],
+    T: ['철새 도래기 고병원성 AI', '수입 오리고기·가격 변동', '사료비·인건비 상승'],
+    cust: ['오리 계열사·도계장', '오리 전문식당', '훈제오리 등 간편식 구매 가정', '급식·식자재 업체'],
+    val: ['무항생제·HACCP 인증 국산 오리', '훈제·주물럭 등 간편 조리 제품', '깨끗한 축사 관리', '유황오리 등 특화 상품'],
+    chan: ['계열사 출하', '오리 전문식당 직납', '온라인 가공품 판매', '로컬푸드직매장'],
+    act: ['입추 → 육성(약 42~45일) → 출하·축사 소독', '깔짚·온습도·환기 관리', 'AI 차단방역(휴지기 대응)', '가공 위탁·판매'],
+    res: ['오리 축사 4,290㎡, 1.2만 수 규모', '자동급이·급수·환기 설비', '왕겨 퇴비사', '경영주 15년 경력, HACCP 인증'],
+    part: ['오리 계열사: 새끼오리·사료·출하', '수의사·방역기관', '경종농가: 퇴비 공급', '가공 위탁업체: 훈제·양념육', '한국오리협회·지자체'],
+    cost: ['사료비·새끼오리 입추비', '깔짚(왕겨)·연료·전기료', '고정비: 축사 감가상각비, 인건비, 대출이자', '방역·분뇨 처리비'],
+    note: 'AI 휴지기 대응과 가공품 직판이 수익 안정의 핵심',
+    rev: ['계열 출하 70%', '식당 직납 10%', '훈제·가공품 판매 12%', '퇴비 판매 5%', '기타 3%'] },
+
+  { k: '양봉', e: '🐝', al: ['양봉', '꿀벌', '꿀', '벌꿀', '토종벌', '토봉'], farm: '꽃길양봉원', reg: '진안',
+    prim: [['서양종 꿀벌 200군', 990], ['토종벌 50군', 330], ['밀원수(아카시아·헛개) 식재', 6600]],
+    etc: '양봉(꿀벌)', cat: '가공중심형', sales: 150000,
+    proc: ['아카시아·야생화 꿀', '프로폴리스', '벌꿀 스틱·화분'],
+    exp: ['꿀 뜨기 체험', '밀랍초 만들기 체험', '양봉 생태교육'],
+    tasks: ['꿀벌 실종·응애 피해가 반복되어 봉군 관리와 친환경 응애 방제 기술이 필요합니다.',
+            '밀원수 부족으로 채밀량이 줄어 밀원수 조성 지원사업과 이동 양봉 계획을 알고 싶습니다.',
+            '꿀 소분·스틱 가공 판매를 위한 식품 표시·소분업 인허가와 온라인 판매 방법이 필요합니다.'],
+    S: ['양봉 15년 경력, 아카시아·밤꿀 채밀 기술', '토종벌 병행으로 고가 토종꿀 생산', '한국양봉협회 품질검사 통과 꿀'],
+    W: ['기상과 밀원 상태에 따라 채밀량 변동이 큼', '응애·말벌 피해 관리 부담', '브랜드·온라인 판매 경험 부족'],
+    O: ['천연 꿀·프로폴리스 등 건강식품 수요', '밀원수 조성·양봉산업 지원 확대', '양봉 체험·생태교육 수요'],
+    T: ['꿀벌 집단 폐사(월동 실패) 반복', '수입 꿀·사양꿀과 가격 경쟁', '기후변화로 아카시아 개화 불안정'],
+    cust: ['천연 꿀을 찾는 40~60대 건강 지향 소비자', '명절·기념일 선물 구매 개인·기업', '카페·베이커리·전통식품 업체(B2B)', '양봉농협 수매'],
+    val: ['숙성 천연꿀, 양봉협회 품질검사 결과 공개', '아카시아·밤꿀·토종꿀 등 밀원별 상품', '프로폴리스·화분 기능성 제품', '꿀 뜨기·밀랍초 체험'],
+    chan: ['양봉농협 수매·계통출하', '온라인 직거래: 스마트스토어·자사몰', '로컬푸드직매장·특산품 매장', '카페·베이커리 직납'],
+    act: ['월동·봄 육성 → 분봉 관리 → 이동 양봉 → 채밀(5~6월)', '응애·말벌 방제, 사양 관리', '숙성·여과·병입·품질검사', '가공품 상품화·체험 운영'],
+    res: ['벌통 250군(서양종 200·토종 50)', '채밀기·숙성 탱크·이동 차량', '밀원수 식재지 6,600㎡', '경영주 15년 양봉 경력'],
+    part: ['한국양봉협회·양봉농협: 품질검사·수매', '농업기술센터: 병해충·사양 기술', '산림청·지자체: 밀원수 식재 지원', '병·포장재 업체', '카페·특산품 매장: 고정 판로'],
+    cost: ['설탕(사양)·약제·벌통 자재', '이동 양봉 유류비·밀원지 임차료', '고정비: 장비·차량 감가상각비', '포장재·택배비·검사비'],
+    note: '봉군 관리(월동·응애)와 재해보험 가입이 핵심',
+    rev: ['벌꿀 온라인 직거래 40%', '양봉농협 수매 25%', '선물세트 15%', '프로폴리스·화분 15%', '체험 5%'] },
+
+  { k: '사슴', e: '🦌', al: ['사슴', '꽃사슴', '엘크', '녹용', '양록'], farm: '녹용사슴목장', reg: '홍천',
+    prim: [['꽃사슴 50두(사육장)', 3300], ['엘크 20두(사육장)', 1650], ['조사료(목초지)', 9900]],
+    etc: '축산(사슴·녹용 생산)', cat: '가공중심형', sales: 300000,
+    proc: ['녹용 진액', '녹용 절편', '사슴 육포'],
+    exp: ['아기 사슴 먹이주기 체험', '목장 산책', '목장 카페'],
+    tasks: ['녹용 가공품을 직접 만들기 위한 식품제조업 허가와 위생 기준을 알고 싶습니다.',
+            '뉴질랜드산 수입 녹용과 차별화하기 위해 국산 녹용 인증과 브랜드가 필요합니다.',
+            '사슴 체험목장을 운영하려고 하는데 안전관리와 관련 인허가를 알고 싶습니다.'],
+    S: ['녹용 절각·건조 기술 보유', '국산 생녹용 단골 고객 확보', '목초지 보유로 조사료 자급'],
+    W: ['사육 규모가 작고 출하 주기가 1년 1회', '가공 시설 미비', '젊은 소비자 대상 마케팅 부족'],
+    O: ['면역·건강식품 수요 증가', '체험목장·관광 연계', '녹용 기능성 제품 개발 지원'],
+    T: ['뉴질랜드·러시아산 수입 녹용 가격 경쟁', '결핵 등 질병 관리', '사료비 상승'],
+    cust: ['한의원·건강원', '건강식품을 찾는 50~60대', '명절 선물 구매 고객', '체험목장 방문 가족'],
+    val: ['국산 생녹용, 절각 시기·이력 공개', '농장 직접 가공 진액·절편', '체험목장 운영', '선물세트 구성'],
+    chan: ['한의원·건강원 직납', '온라인 직거래', '농장 직판장·카페', '지역 특산품 매장'],
+    act: ['번식·육성 → 녹용 절각(5~7월)', '건조·가공(위탁)·포장', '사양·방역 관리', '체험·카페 운영'],
+    res: ['사육장 4,950㎡, 사슴 70두', '녹용 건조실', '목초지 9,900㎡', '경영주 20년 사육 경력'],
+    part: ['한국양록협회', '가공 위탁업체', '수의사·방역기관', '한의원·건강원', '지자체: 관광·가공 지원'],
+    cost: ['사료비(조사료·배합사료)', '방역·약품비', '고정비: 시설 감가상각비, 인건비', '가공 위탁·포장·택배비'],
+    note: '녹용 품질 관리와 직판 가공품 비중 확대가 핵심',
+    rev: ['녹용 직판(한의원·건강원) 45%', '진액·절편 가공품 30%', '온라인 선물세트 10%', '체험·카페 10%', '기타 5%'] },
+
+  { k: '말', e: '🐎', al: ['말', '제주마', '경주마', '승마', '말산업', '한라마'], farm: '오름말목장', reg: '서귀포',
+    prim: [['번식 암말 20두(마사)', 1650], ['육성마 15두(마사·방목)', 990], ['초지(방목·조사료)', 33000]],
+    etc: '축산(말 번식·승용마 육성)', cat: '농촌관광중심형', sales: 350000,
+    proc: ['말뼈 진액(위탁 가공)', '마유 화장품 원료(위탁 생산)', '말 퇴비'],
+    exp: ['승마 체험(농어촌형 승마시설)', '말 먹이주기·교감 체험', '말 목장 투어·포토존'],
+    tasks: ['승용마 수요 확대에 맞춰 순치·조련 인력과 기술을 갖추고 싶습니다.',
+            '농어촌형 승마시설 등록과 체험 운영 시 안전관리·보험 기준을 알고 싶습니다.',
+            '말 부산물(마유·말뼈) 가공품 개발과 판로 확보 방법이 필요합니다.'],
+    S: ['넓은 초지 보유로 방목 사육', '번식·육성 경험', '관광지 인근 입지'],
+    W: ['조련 인력 부족', '시설 투자비 부담', '수익원 다변화 미흡'],
+    O: ['승마·말산업 육성 지원사업', '관광객 승마체험 수요', '말 부산물 기능성 제품'],
+    T: ['경마 수요 변화와 가격 불안', '말 질병·사고 위험', '사료비·초지 관리비 상승'],
+    cust: ['승마장·승마클럽(승용마 구매)', '관광객·가족 체험객', '학생 승마 체험(교육청)', '말 부산물 가공업체'],
+    val: ['방목으로 키운 건강한 승용마', '안전한 농어촌형 승마 체험', '말 교감 체험', '말 부산물 가공품'],
+    chan: ['승마장·말 경매 시장', '체험 예약 플랫폼', '관광지·여행사 연계', '온라인 가공품'],
+    act: ['번식 → 육성 → 순치·조련 → 판매', '승마 체험·안전 교육', '초지·마사 관리', '방역·장제(편자) 관리'],
+    res: ['마사 2,640㎡, 말 35두', '초지 33,000㎡·원형 마장', '조련사·체험 지도사', '경영주 15년 말 사육 경력'],
+    part: ['한국마사회·말산업 지원기관', '수의사·장제사', '여행사·관광업체', '교육청(학생 승마)', '지자체'],
+    cost: ['사료·조사료비', '조련·인건비', '고정비: 시설 감가상각비, 보험료', '장제·진료비'],
+    note: '승용마 조련과 체험 운영 안전관리가 핵심',
+    rev: ['승용마 판매 40%', '승마 체험 35%', '학생 승마 10%', '가공품 10%', '퇴비 5%'] },
+
+  { k: '메추리', e: '🐦', al: ['메추리', '메추라기', '메추리알'], farm: '알찬메추리농장', reg: '여주',
+    prim: [['산란 메추리 5만 수(계사)', 1650], ['육성 메추리 1만 수', 660], ['분뇨 퇴비화 시설', 330]],
+    etc: '축산(메추리 채란)', cat: '가공중심형', sales: 400000,
+    proc: ['깐 메추리알(장조림용)', '메추리알 장조림', '훈제 메추리알'],
+    exp: ['농장 견학', '메추리알 요리 체험', '어린이 생태 교육'],
+    tasks: ['깐 메추리알 가공을 위한 식품제조 시설과 HACCP 인증 방법을 알고 싶습니다.',
+            '여름철 산란율 저하를 줄이는 환경제어 장비 도입 지원이 필요합니다.',
+            '급식·반찬업체 등 안정적 납품처를 확보하고 싶습니다.'],
+    S: ['소규모 시설로 대량 채란 가능', '깐 메추리알 가공 경험', '반찬업체 고정 납품처'],
+    W: ['소비 시장이 작고 가격 협상력 약함', '가공 인력 부담', '브랜드 부족'],
+    O: ['간편 반찬·도시락 수요 증가', '급식·식자재 시장', '가공시설 지원사업'],
+    T: ['AI 등 조류 질병', '가격 변동', '사료비 상승'],
+    cust: ['반찬·도시락 제조업체', '학교·단체급식', '식자재 유통업체', '가정(장조림용)'],
+    val: ['당일 채란 신선 메추리알', 'HACCP 깐 메추리알', '장조림 등 간편 가공품', '생산이력 공개'],
+    chan: ['반찬업체 직납', '급식·식자재 업체', '온라인 가공품', '로컬푸드직매장'],
+    act: ['입추 → 육성 → 산란(약 6주령~)', '채란·선별·세척', '삶기·껍질 탈각 가공', 'AI 방역'],
+    res: ['계사 2,310㎡, 메추리 6만 수', '탈각기·가공실', '퇴비사', '경영주 10년 경력'],
+    part: ['부화장·사료회사', '반찬·식자재 업체', '방역기관', '가공 설비업체', '지자체'],
+    cost: ['사료비', '가공 인건비', '고정비: 시설 감가상각비, 전기료', '포장·운송비'],
+    note: '산란율 유지와 가공품 비중 확대가 핵심',
+    rev: ['반찬업체 납품 45%', '급식·식자재 25%', '가공품 온라인 15%', '로컬푸드 10%', '퇴비 5%'] }
+];
+
+/* 축종명 → 데이터 찾기 (없으면 null) */
+function liveNorm(s) { return String(s || '').replace(/[\s()\[\]·.,\-]/g, ''); }
+function findLive(raw) {
+  var n = liveNorm(raw); if (!n) return null;
+  var best = null, bestLen = 0;
+  for (var i = 0; i < LIVE_DB.length; i++) {
+    var al = LIVE_DB[i].al;
+    for (var j = 0; j < al.length; j++) {
+      if (n === al[j]) return LIVE_DB[i];
+      if (al[j].length >= 2 && n.indexOf(al[j]) >= 0 && al[j].length > bestLen) { best = LIVE_DB[i]; bestLen = al[j].length; }
+    }
+  }
+  return best;
+}
+/* 목록에 없는 축종: 공통 축산 예시 ({p} = 축종명) */
+function genericLive(raw) {
+  var p = String(raw).replace(/[<>"'&\\\/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 15);
+  return { k: p, e: '🐾', al: [p], farm: p + '목장', reg: '',
+    prim: [[p + ' 사육(축사)', 1650], [p + ' 번식·육성(축사)', 990], ['조사료포·퇴비사', 6600]],
+    etc: '축산(' + p + ')', cat: '생산중심형', sales: 300000,
+    proc: [p + ' 정육 소포장', p + ' 가공식품(간편식·진액 등)', '유기질 퇴비'],
+    exp: [p + ' 먹이주기 체험', '목장 견학·축산 교육', '농장 직영 판매장·식당'],
+    tasks: ['사료값 상승으로 경영비 부담이 커서 자가 조사료 확대와 ' + p + ' 사양관리 개선 방안이 필요합니다.',
+            '축사 악취·분뇨 처리 민원 해결을 위한 악취 저감 시설과 깨끗한 축산농장 지정 방법을 알고 싶습니다.',
+            p + ' 가공·직판으로 부가가치를 높이기 위한 축산물 가공업 인허가와 HACCP 인증 방법이 필요합니다.'],
+    S: [p + ' 사육 경험과 기본 사양관리 기술 보유', '축사·조사료포 등 사육 기반 확보', '지역 고정 거래처와 단골 고객 확보'],
+    W: ['사료비 비중이 커 가격 하락기 수익 악화', '분뇨 처리·악취 관리 부담', '가공·직판·온라인 마케팅 경험 부족'],
+    O: ['국산·무항생제 축산물 등 안전 먹거리 수요 증가', '스마트 축사·축산 환경개선 지원사업 확대', p + ' 가공품·체험목장 등 6차산업화 기회'],
+    T: ['가축전염병 발생 위험', '수입 축산물 증가와 가격 경쟁', '사료 원료 국제가격·인건비 상승'],
+    cust: ['축협·도매시장·유통업체(대량 출하)', '정육점·전문식당·급식업체', '온라인 직거래 소비자(30~50대 가정)', '명절 선물을 찾는 개인·기업'],
+    val: ['국산 ' + p + ', 생산이력 공개', '무항생제·HACCP 인증', '체계적 사양관리로 균일한 품질', '소포장·가공품으로 편리한 구매'],
+    chan: ['축협·유통업체 출하', '정육점·식당 직납', '온라인 직거래: 스마트스토어·자사몰', '농장 직판장·로컬푸드직매장'],
+    act: ['입식·번식 → 육성·비육(사양관리) → 출하', '사료 급여·체중·건강 관리', '방역·소독·예방접종', '분뇨 퇴비화, 가공(위탁)·판매'],
+    res: ['축사 2,640㎡, ' + p + ' 사육 규모 기재', '자동급이·급수·환기·CCTV 장비', '조사료포·퇴비사', '경영주 사육 경력, 인증 현황'],
+    part: ['축협·관련 협회: 출하·정보', '수의사·방역기관: 질병 관리', '경종농가: 조사료·퇴비 교환', '도축·가공 위탁업체', '지자체: 시설·지원사업'],
+    cost: ['사료비(배합사료·조사료)', '가축 입식·방역·약품비', '고정비: 축사 감가상각비, 전기료, 인건비, 대출이자', '분뇨 처리·도축·가공·유통비'],
+    note: '사료비 절감과 생산성(증체·번식률) 관리가 핵심',
+    rev: ['축협·유통 출하 60%', '정육점·식당 직납 15%', '온라인 직거래 10%', '가공품 10%', '퇴비·기타 5%'], _generic: true };
+}
+function getLive(raw) { return findLive(raw) || genericLive(raw); }
+/* BM 9블록 만들기 */
+function liveBlocks(L) {
+  var li = function (h, a) { return '■ ' + h + '\n- ' + a.join('\n- '); };
+  return {
+    b1: li('핵심 고객', L.cust),
+    b4: li('차별화 가치', L.val),
+    b2: li('고객과 만나는 방법', ['카카오톡 채널·밴드로 단골 회원 관리(출하·할인 소식)', '명절 선물 사전예약·기업 단체 견적',
+      L.k + ' 사육 환경·사양관리 영상을 SNS로 공개(신뢰 확보)', '거래처(식당·납품처) 정기 방문·품질 피드백', '구매후기 이벤트·재구매 적립, 체험객 재방문 쿠폰']),
+    b3: li('유통채널', L.chan),
+    b5: li('핵심활동', L.act),
+    b6: li('핵심자원', L.res),
+    b7: li('핵심파트너', L.part),
+    b8: li('비용구조', L.cost) + '\n※ ' + L.note,
+    b9: li('수익원(매출 비중)', L.rev)
+  };
+}
+var LIVE_CHIPS = ['한우', '젖소', '돼지', '산란계', '육계', '토종닭', '흑염소', '오리', '양봉', '사슴', '말', '메추리'];
+
+function liveChipMark(k) {
+  document.querySelectorAll('.live-chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-k') === k); });
+}
+function liveMsgSet(t, cls) { var m = document.getElementById('liveMsg'); m.textContent = t; m.className = 'live-msg' + (cls ? ' ' + cls : ''); }
+(function () {
+  var box = document.getElementById('liveChips'), dl = document.getElementById('liveList');
+  LIVE_CHIPS.forEach(function (k) {
+    var L = findLive(k), b = document.createElement('button');
+    b.type = 'button'; b.className = 'live-chip'; b.setAttribute('data-k', L.k);
+    b.textContent = L.e + ' ' + L.k;
+    b.addEventListener('click', function () { document.getElementById('liveInput').value = L.k; liveApply(); });
+    box.appendChild(b);
+  });
+  LIVE_DB.forEach(function (L) { L.al.forEach(function (a) { var o = document.createElement('option'); o.value = a; dl.appendChild(o); }); });
+  document.getElementById('liveInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); liveApply(); } });
+  document.getElementById('liveInput').addEventListener('input', function () { this.classList.remove('invalid'); });
+  document.getElementById('btnLiveGo').addEventListener('click', function () { liveApply(); });
+})();
+function liveReadInput() {
+  var inp = document.getElementById('liveInput'), v = inp.value.replace(/[<>"'&\\\/]/g, '').trim();
+  if (!v) { inp.classList.add('invalid'); inp.focus(); liveMsgSet('축종을 입력하거나 위 축종 버튼을 눌러 주세요.', 'fail'); return null; }
+  return v;
+}
+
+  function toggleLivePanel(open){
+    const p=$('livePanel'), show=open==null?p.hidden:open;
+    p.hidden=!show; $('btnLive').classList.toggle('open',show); $('btnLive').setAttribute('aria-expanded',String(show));
+    $('liveToggleChip').classList.toggle('on',show);
+    if(show){ p.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$('liveInput').focus({preventScroll:true}),300); }
+  }
+  async function liveApply(){
+    const v=liveReadInput(); if(!v) return;
+    const L=getLive(v), name=L._generic?v:L.k, blocks=liveBlocks(L);
+    const cur=collect();
+    const hasOwn=BLOCKS.some(b=>cur.blocks[b.key].trim()) && sampleIndexOf(cur.blocks)<0 && !sameBlocks(cur.blocks,lastGen);
+    if(hasOwn){
+      const ok=await modal({type:'warn',title:name+' 예시 보기',msg:'지금 캔버스에 작성된 내용이 '+name+'(축산) 예시로 바뀝니다.\n계속할까요?',ok:'예시로 바꾸기',cancel:'취소'});
+      if(!ok) return;
+    }
+    if(bizMode) setBizMode(false);
+    fCrop.value=name+'(축산)'; fCrop.classList.remove('invalid');
+    BLOCKS.forEach(b=>{ $(b.key).value=blocks[b.key]||''; $('blk-'+b.key).classList.remove('empty'); updateBlock(b.key); });
+    lastGen=collect().blocks;
+    markChip(-1); liveChipMark(L._generic?'':L.k); save();
+    liveMsgSet(L._generic?'✔ "'+v+'"은(는) 목록에 없는 축종이라 축산 공통 BM으로 채웠습니다. 우리 농장 내용으로 고쳐 써 주세요.':'✔ '+L.e+' '+L.k+' 축종 BM 예시를 채웠습니다.','ok');
+    $('savedMsg').textContent=name+' 예시(축산 축종별 표준모델)를 불러왔습니다 — 우리 농장 내용으로 고쳐 써 주세요';
+    $('canvas').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('btnLive').addEventListener('click',()=>toggleLivePanel());
+  $('liveToggleChip').addEventListener('click',()=>toggleLivePanel());
+
+  /* =====================================================================
+     작목외(농외소득) 분야: 농촌체험·치유농업·산림치유·농촌관광·6차산업 등
+     ===================================================================== */
+  const BIZ_CHIPS=[
+    ['exp','🧺 농촌체험'],['care','🌿 치유농업'],['forestheal','🌲 산림·임산물치유'],['tour','🏡 농촌관광·농박'],
+    ['proc','🏭 6차산업(가공)'],['rest','🍲 농가맛집·카페'],['camp','⛺ 팜핑·캠핑'],['edu','🎓 교육농장'],
+    ['social','🤝 사회적농업'],['local','📦 꾸러미·직거래']];
+  const BIZ_NAME={exp:'농촌체험(체험농장)',care:'치유농업',forestheal:'산림치유·임산물치유',tour:'농촌관광(농촌민박·팜스테이)',
+    proc:'6차산업(농산물 가공)',rest:'농가맛집·농촌카페',camp:'팜핑(농촌캠핑)',edu:'교육농장',social:'사회적농업(돌봄)',local:'꾸러미·온라인 직거래'};
+  const BIZ_LIST=['농촌체험','딸기 수확체험','블루베리 체험농장','고구마 캐기 체험','치유농업','원예치료 케어팜','산림치유','임산물 치유(숲체험)',
+    '농촌관광','농촌민박(팜스테이)','농촌 한달살기','6차산업','농산물 가공','전통주 양조','장류 가공','잼·청 가공','농가맛집','농촌카페',
+    '팜핑','농촌캠핑','교육농장','농촌 체험학습','귀농귀촌 교육','사회적농업','농촌돌봄','농산물 꾸러미','라이브커머스 직거래'];
+  const BIZ_RULES=[
+    ['forestheal',/산림|숲|임산물|휴양림|피톤치드/],
+    ['care',/치유|원예치료|케어팜|힐링|웰니스|명상/],
+    ['camp',/캠핑|팜핑|글램핑|야영|차박/],
+    ['tour',/관광|민박|농박|펜션|숙박|스테이|한달살기|살아보기|여행|휴양/],
+    ['rest',/맛집|식당|카페|레스토랑|음식|밥상|베이커리|빵/],
+    ['proc',/6차|육차|가공|제조|공장|양조|전통주|술|발효|장류|된장|떡|잼|청$|즙|HACCP|밀키트/],
+    ['edu',/교육|아카데미|학교|학습|강의|교실/],
+    ['social',/사회적|돌봄|장애|어르신|노인|복지|협동조합|공동체/],
+    ['local',/꾸러미|직거래|로컬|직판|라이브|유통|쇼핑몰|구독|공동구매/],
+    ['exp',/체험|수확|따기|캐기|만들기|팜파티|농장투어|체험농장/]
+  ];
+  /* 사업명 속 작목 찾기(예: 딸기 수확체험 → 딸기) */
+  function cropIn(n){
+    let best=''; Object.keys(ALIAS).concat(Object.keys(CROP_DB)).forEach(k=>{ if(k.length>=2&&n.includes(k)&&k.length>best.length) best=k; });
+    if(!best){ ['배','감','밤','콩','무'].forEach(k=>{ if(!best&&new RegExp('^'+k+'(체험|따기|캐기|수확|가공|농장)').test(n)) best=k; }); }
+    if(best==='벼쌀') best='쌀';
+    return best;
+  }
+  function findBiz(raw){
+    const n=norm(raw); if(!n) return null;
+    for(const [k,re] of BIZ_RULES){ if(re.test(n)) return {cat:k,crop:cropIn(n)}; }
+    return {cat:'',crop:cropIn(n)};
+  }
+  function buildBiz(c,cat,k){
+    const p=k||'제철 농산물', P=k?k+' 등 우리 농장 농산물':'우리 농장 농산물';
+    const T={
+    exp:{
+      b1:'■ 핵심 고객\n- 주말 나들이를 찾는 30~40대 가족(유아·초등 자녀 동반)\n- 유치원·어린이집·초등학교 현장체험학습 단체\n- 기업·기관 워크숍·가족 행사 단체\n- 도시 근교 당일 여행객·커플\n- 지역 축제·관광지 방문객',
+      b4:'■ 차별화 가치\n- 직접 수확하고 만들어 보는 '+p+' 오감 체험\n- 계절별 프로그램(봄 파종·여름 수확·가을 추수·겨울 가공)\n- 안전·위생 관리가 검증된 체험농장(농촌교육농장 인증)\n- 체험 후 수확물·만든 가공품을 가져가는 만족감\n- 체험+식사+기념품 단체 맞춤 패키지',
+      b2:'■ 고객과 만나는 방법\n- 네이버 예약·카카오톡 채널로 예약·안내\n- 단체 담당 교사·기관 담당자 DB 관리\n- SNS 체험 후기 이벤트·사진 공유\n- 재방문 쿠폰·가족 회원제\n- 계절 프로그램 오픈 알림',
+      b3:'■ 유통채널\n- 네이버 예약·스마트플레이스\n- 체험 예약 플랫폼(야놀자·여기어때·마이리얼트립 등)\n- 농촌관광 포털(웰촌)·지자체 관광 홈페이지\n- 교육청·학교 체험학습 연계, 여행사 패키지\n- 농장 현장 판매장(수확물·가공품)',
+      b5:'■ 핵심활동\n- 시즌별 체험 프로그램 기획·운영\n- 예약·인원·동선 관리\n- 안전교육·영업배상책임보험 가입 등 안전관리\n- 체험장·편의시설(주차·화장실·쉼터) 관리\n- 체험 작물 재배, 수확물·가공품 판매\n- SNS 홍보 콘텐츠 제작',
+      b6:'■ 핵심자원\n- 체험 포장(노지·하우스)과 실내 체험장(우천 대비)\n- 주차장·화장실·쉼터·손 씻는 곳\n- 체험 도구·가공 체험실\n- 체험지도사 등 운영 인력, 농촌교육농장 인증\n- 예약 시스템·고객 DB, 농장 브랜드',
+      b7:'■ 핵심파트너\n- 농업기술센터: 농촌교육농장 인증·컨설팅\n- 농촌체험휴양마을·인근 농장: 공동 코스 운영\n- 유치원·학교·교육청: 단체 체험 고객\n- 여행사·체험 예약 플랫폼: 모객\n- 지자체 관광부서·보험사: 홍보·안전 보장',
+      b8:'■ 비용구조\n- 고정비: 체험시설 감가상각비, 편의시설 유지비, 대출이자\n- 변동비: 체험 재료비('+p+'·포장용기·가공 재료)\n- 인건비: 체험 강사·보조 인력\n- 보험료(영업배상·상해), 전기·수도료\n- 플랫폼 수수료·광고비\n※ 우천·비수기 대비 실내 프로그램과 단체 예약 확보가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 체험비 50%\n- 수확물·가공품 현장·온라인 판매 25%\n- 단체 패키지(체험+식사) 15%\n- 교육·강의·공모사업 10%'},
+    care:{
+      b1:'■ 핵심 고객\n- 고령자·치매안심센터·노인복지시설\n- 장애인 복지기관·발달장애 청소년\n- 학교 위기학생·Wee센터, 청소년 상담기관\n- 직무 스트레스를 겪는 직장인·공공기관(직원 힐링)\n- 정신건강복지센터·보건소 등 의료·복지기관',
+      b4:'■ 차별화 가치\n- 원예·농작업·동물 돌보기를 통한 심리·정서·신체 회복\n- 치유농업사가 설계한 대상별 맞춤 프로그램\n- 사전·사후 효과 측정(스트레스·우울 척도)으로 성과 제시\n- '+P+'를 활용한 수확·요리 치유 활동\n- 기관 연간 계약형 회기 프로그램(8~12회기)',
+      b2:'■ 고객과 만나는 방법\n- 기관 담당자 정기 미팅·결과보고서 제공\n- 참여자 개별 상담·피드백\n- 회기별 활동 기록·사진 공유\n- 수료식·가족 초청 행사\n- 블로그·SNS에 운영 사례 공유',
+      b3:'■ 유통채널\n- 지자체·복지기관·보건소 위탁 계약\n- 기업·공공기관 직원 연수 프로그램\n- 치유농업 관련 공모·시범사업\n- 네이버 예약(개인·가족 프로그램)\n- 지역 치유농업센터·농업기술센터 연계 홍보',
+      b5:'■ 핵심활동\n- 대상별 치유 프로그램 개발(회기 설계)\n- 회기 운영 및 참여자 관찰 기록\n- 효과 측정·결과보고서 작성\n- 치유 정원·텃밭·온실 관리\n- 기관 영업·제안서 작성, 안전관리',
+      b6:'■ 핵심자원\n- 치유 정원·텃밭·온실, 실내 활동실\n- 무장애 동선·휴게 공간\n- 치유농업사 자격(1·2급) 보유 인력\n- 프로그램 매뉴얼·효과 평가도구\n- 치유농업시설 인증·운영 실적',
+      b7:'■ 핵심파트너\n- 농촌진흥청·도농업기술원·농업기술센터: 교육·지원사업\n- 지자체 복지·보건 부서: 위탁 발주\n- 복지관·치매안심센터·학교: 참여 대상 기관\n- 사회복지사·임상심리 전문가: 협력 강사\n- 대학 연구기관: 효과 검증',
+      b8:'■ 비용구조\n- 고정비: 시설 조성 감가상각비, 시설 유지비\n- 인건비: 치유농업사·보조 인력\n- 재료비: 모종·화분·가공 재료\n- 차량(셔틀)·보험료\n- 홍보비·자격 보수교육비\n※ 기관 계약 확보와 효과 측정 데이터 축적이 지속 성장의 핵심',
+      b9:'■ 수익원(매출 비중)\n- 기관 위탁 프로그램 45%\n- 공모·지원사업 20%\n- 기업·공공기관 연수 15%\n- 개인·가족 프로그램 10%\n- 치유 농산물·가공품 판매 10%'},
+    forestheal:{
+      b1:'■ 핵심 고객\n- 숲 힐링을 원하는 도시 직장인\n- 기업·공공기관 단체 연수\n- 중장년·은퇴자 건강 관리 수요\n- 유아숲·청소년 숲교육 단체\n- 휴양림·관광지 방문객',
+      b4:'■ 차별화 가치\n- 숲길 걷기·명상·숲 체조 등 산림치유 프로그램\n- 산나물·약초·버섯 등 '+(k?k+' 등 ':'')+'임산물 채취·요리 체험\n- 산림치유지도사·숲해설가 진행\n- 임산물 숲 밥상·숙박 연계 패키지\n- 임산물 가공품 기념품',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널 예약 회원 관리\n- 기관 담당자 연간 계약·정기 연락\n- 계절별 숲 소식 SNS 공유\n- 재방문 할인·체험 후기 이벤트\n- 임산물 정기구매 회원',
+      b3:'■ 유통채널\n- 네이버 예약·산림복지 예약 플랫폼 연계\n- 기업·기관 연수 직접 영업\n- 여행사·지자체 관광 프로그램\n- 산림복지서비스 이용권(바우처) 이용\n- 현장 판매장·온라인몰(임산물 가공품)',
+      b5:'■ 핵심활동\n- 산림치유 프로그램 운영(걷기·명상·숲 체조)\n- 임산물 채취·요리·가공 체험 운영\n- 숲길·데크 관리, 산불·안전관리\n- 숲 밥상 운영\n- 임산물 생산·가공·판매',
+      b6:'■ 핵심자원\n- 임야와 숲길·데크·쉼터\n- 체험관·가공실\n- 산림치유지도사·숲해설가 자격 인력\n- 임산물 생산 기반(산나물·약초·버섯 재배지)\n- 숙박·식당 시설(선택)',
+      b7:'■ 핵심파트너\n- 한국산림복지진흥원·산림청: 산림복지 제도·이용권\n- 산림조합·한국임업진흥원: 임산물 생산·판로 지원\n- 지자체 산림부서: 인허가·보조사업\n- 기업·공공기관: 연수 고객\n- 인근 휴양림·숙박업소: 연계 상품',
+      b8:'■ 비용구조\n- 고정비: 숲길·시설 조성 감가상각비, 유지보수비\n- 인건비: 지도사·해설사·보조 인력\n- 체험 재료비, 숲 밥상 식재료비\n- 보험료·안전장비\n- 홍보비·플랫폼 수수료, 인허가 관련 비용\n※ 산지관리법 등 인허가 확인과 사계절 프로그램 구성이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 산림치유 프로그램비 40%\n- 임산물 체험·숲 밥상 25%\n- 임산물 가공품 판매 20%\n- 기관 연수·이용권 10%\n- 기타 5%'},
+    tour:{
+      b1:'■ 핵심 고객\n- 조용한 시골 휴식을 원하는 도시 가족·커플\n- 농촌 한달살기·워케이션 수요\n- 외국인 관광객\n- 동호회·소규모 단체\n- 귀농귀촌 탐색자(농촌에서 살아보기)',
+      b4:'■ 차별화 가치\n- 농가 생활을 경험하는 농촌민박(팜스테이)\n- 아침 수확 체험과 '+p+' 제철 조식\n- 마을 둘레길·주변 관광지 연계 코스\n- 깨끗한 객실·농촌 감성 공간\n- 농산물 꾸러미 기념품',
+      b2:'■ 고객과 만나는 방법\n- 예약 플랫폼 후기 관리·답글\n- 재방문 할인·단골 카카오톡 채널\n- 인스타그램 농촌 감성 콘텐츠\n- 계절 이벤트(수확철·김장철) 알림\n- 체크인 시 마을·농장 소개',
+      b3:'■ 유통채널\n- 에어비앤비·야놀자·여기어때·네이버 예약\n- 농촌관광 포털(웰촌)·농촌체험휴양마을\n- 지자체 관광 홈페이지·농촌에서 살아보기 사업\n- 여행사 패키지\n- 자체 SNS·블로그',
+      b5:'■ 핵심활동\n- 객실 운영·청소·위생 관리\n- 조식·체험 프로그램 운영\n- 예약 관리·고객 응대\n- 주변 관광 코스 안내\n- 농산물·가공품 판매\n- 농어촌민박 신고·안전점검 관리',
+      b6:'■ 핵심자원\n- 객실(농어촌민박 기준: 연면적 230㎡ 미만 단독·다가구주택)\n- 마당·바비큐장·주차 공간\n- 체험 농장\n- 운영자의 친절·지역 정보\n- 예약 플랫폼 계정·누적 후기',
+      b7:'■ 핵심파트너\n- 지자체: 농어촌민박 신고·관광 홍보\n- 농촌체험휴양마을·인근 체험장: 연계 프로그램\n- 예약 플랫폼·여행사: 모객\n- 인근 식당·카페: 제휴 할인\n- 청소·세탁 업체',
+      b8:'■ 비용구조\n- 고정비: 리모델링 감가상각비, 대출이자\n- 운영비: 청소·세탁·소모품, 전기·난방·수도\n- 플랫폼 수수료·광고비\n- 보험료(영업배상)\n- 조식·체험 재료비\n※ 주중·비수기 가동률을 높이고 후기를 관리하는 것이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 숙박료 60%\n- 체험·조식 15%\n- 농산물·가공품 판매 15%\n- 농촌에서 살아보기 등 위탁사업 10%'},
+    proc:{
+      b1:'■ 핵심 고객\n- 건강·간편식을 찾는 30~50대 소비자\n- 명절 선물을 찾는 개인·기업\n- 로컬푸드·친환경매장·백화점 MD\n- 카페·식당(B2B 원료 납품)\n- 온라인몰·라이브커머스 소비자',
+      b4:'■ 차별화 가치\n- 직접 재배한 '+P+'로 만든 국산 원료 100% 가공품\n- HACCP 등 위생 공정, 원산지·제조 이력 공개\n- 첨가물 최소화·저당 레시피\n- 선물세트·소포장 구성\n- 농장 스토리를 담은 브랜드·디자인',
+      b2:'■ 고객과 만나는 방법\n- 카카오톡 채널·정기구독 회원 관리\n- 박람회·직거래장터 시식\n- SNS 레시피·활용법 콘텐츠\n- 재구매 적립·후기 이벤트\n- B2B 거래처 정기 관리',
+      b3:'■ 유통채널\n- 온라인: 스마트스토어·자사몰·카카오톡 선물하기\n- 오프라인: 로컬푸드·하나로마트·친환경매장\n- 박람회·직거래장터\n- 라이브커머스·TV홈쇼핑\n- B2B 납품·OEM 공급',
+      b5:'■ 핵심활동\n- 원료 생산·수매\n- 제품 개발(레시피·포장 디자인)\n- 가공·품질관리(HACCP·자가품질검사)\n- 영업신고·품목제조보고·표시사항 관리\n- 마케팅·판매, 농촌융복합산업 인증 관리',
+      b6:'■ 핵심자원\n- 가공시설(즉석판매제조가공업 또는 식품제조가공업)\n- 가공 장비·저온창고·포장실\n- 원료 생산 농지\n- HACCP·농촌융복합산업 인증\n- 브랜드·상표권·디자인',
+      b7:'■ 핵심파트너\n- 농업기술센터: 가공 교육·공동 가공센터\n- 농촌융복합산업지원센터: 인증·컨설팅·판로\n- OEM 제조업체: 위탁 생산\n- 포장·디자인 업체\n- 유통 MD·라이브커머스 업체',
+      b8:'■ 비용구조\n- 고정비: 시설·장비 감가상각비, 대출이자\n- 원부재료비·포장재비\n- 인건비: 가공·포장 인력\n- 인증·검사비(자가품질검사·HACCP)\n- 유통비: 수수료·택배비, 마케팅비\n※ 원가율 관리와 판로 확보(재고 관리)가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 온라인 판매 35%\n- 로컬·매장 납품 25%\n- 선물세트 20%\n- B2B·OEM 10%\n- 가공 체험·교육 10%'},
+    rest:{
+      b1:'■ 핵심 고객\n- 주말 드라이브·나들이 가족·커플\n- 인근 직장인(평일 점심)\n- 지역 관광객\n- 모임·단체 예약 고객\n- 건강식을 찾는 중장년',
+      b4:'■ 차별화 가치\n- 직접 기른 '+P+'로 만든 제철 농가 밥상·디저트\n- 향토 음식·전통 레시피\n- 농촌 풍경이 보이는 감성 공간\n- 농장 산책·체험 연계\n- 매장 내 농산물·가공품 판매',
+      b2:'■ 고객과 만나는 방법\n- 네이버 스마트플레이스 리뷰 관리\n- 인스타그램 메뉴·풍경 콘텐츠\n- 예약제 운영·단골 쿠폰\n- 계절 메뉴 출시 알림\n- 단체 예약 담당자 관리',
+      b3:'■ 유통채널\n- 매장 방문(네이버 지도·카카오맵 노출)\n- 예약 플랫폼(캐치테이블 등)\n- 포장·밀키트 판매\n- 지역 관광 코스·여행사 연계\n- 매장 판매대·온라인몰',
+      b5:'■ 핵심활동\n- 메뉴 개발·식재료 재배\n- 조리·서비스\n- 위생관리(영업신고·위생교육)\n- 예약·고객 관리\n- SNS 홍보, 농산물·가공품 판매',
+      b6:'■ 핵심자원\n- 식당·카페 공간과 주방\n- 식재료 텃밭·농장\n- 조리 인력·고유 레시피\n- 일반음식점·휴게음식점 영업신고, 위생교육 이수\n- 경관·주차 공간',
+      b7:'■ 핵심파트너\n- 농촌진흥청·농업기술센터: 농가맛집 육성 지원\n- 지역 농가: 부족 식재료 공급\n- 여행사·지자체 관광부서: 모객\n- 식자재·포장 업체\n- 인근 체험장·숙박: 연계 코스',
+      b8:'■ 비용구조\n- 고정비: 시설·인테리어 감가상각비, 대출이자\n- 식재료비(매출의 30~35% 내외 목표)\n- 인건비: 조리·서빙 인력\n- 전기·가스·수도료\n- 카드·플랫폼 수수료, 홍보비\n※ 평일 고객 확보와 식재료 원가 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 식사·음료 매출 70%\n- 단체 예약 10%\n- 농산물·가공품 판매 10%\n- 밀키트·포장 판매 10%'},
+    camp:{
+      b1:'■ 핵심 고객\n- 캠핑을 즐기는 가족(유아·초등 자녀)\n- 차박·캠핑 커플·동호회\n- 장비 없이 즐기려는 글램핑 초보\n- 반려견 동반 여행객\n- 학교·기관 단체 캠프',
+      b4:'■ 차별화 가치\n- 농장 속 캠핑 + 수확 체험(팜핑)\n- 바비큐용 '+p+' 꾸러미\n- 아이 놀이 공간·동물 먹이주기\n- 깨끗한 화장실·개수대·샤워장\n- 별 보기 등 농촌 야경',
+      b2:'■ 고객과 만나는 방법\n- 예약 플랫폼 후기 관리·재방문 쿠폰\n- 카카오톡 채널 공지\n- SNS 감성 사진·영상\n- 시즌 이벤트(수확 체험)\n- 단골 회원 우선 예약',
+      b3:'■ 유통채널\n- 캠핑 예약 플랫폼·네이버 예약\n- 자체 홈페이지\n- 캠핑 유튜버·인플루언서 협업\n- 지자체 관광 홍보\n- 현장 매점',
+      b5:'■ 핵심활동\n- 사이트 운영·예약 관리\n- 수확 체험 프로그램 운영\n- 편의시설 청소·안전관리(야영장업 등록 기준 준수)\n- 매점·농산물 꾸러미 판매\n- 홍보 콘텐츠 제작',
+      b6:'■ 핵심자원\n- 캠핑 사이트(데크·파쇄석)\n- 개수대·화장실·샤워장·전기 설비\n- 체험 농장\n- 야영장업 등록·보험 가입\n- 소화기·CCTV 등 안전설비',
+      b7:'■ 핵심파트너\n- 지자체: 야영장업 등록·인허가\n- 캠핑 예약 플랫폼\n- 인근 농가·마을: 체험·농산물 공급\n- 캠핑장비 대여 업체\n- 보험사',
+      b8:'■ 비용구조\n- 고정비: 시설 조성 감가상각비, 대출이자\n- 인건비: 청소·관리 인력\n- 전기·수도·쓰레기 처리비\n- 플랫폼 수수료·광고비\n- 보험·안전점검비, 소모품비\n※ 야영장 등록 요건(농지 전용·개발행위 등) 확인과 안전관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 사이트 이용료 55%\n- 체험비 15%\n- 농산물 꾸러미·매점 15%\n- 글램핑·장비 대여 10%\n- 기타 5%'},
+    edu:{
+      b1:'■ 핵심 고객\n- 초·중·고 교과 연계 체험학습 단체\n- 유치원·어린이집\n- 귀농귀촌 예정자·청년농 교육생\n- 방과후·돌봄교실\n- 기관·기업 연수',
+      b4:'■ 차별화 가치\n- 교과과정(과학·사회 등) 연계 농업 교육 프로그램\n- 농촌교육농장 품질인증 농장\n- '+p+' 재배 실습 중심 교육\n- 활동지·교구 제공\n- 현장 농업인 멘토링',
+      b2:'■ 고객과 만나는 방법\n- 교사·기관 담당자 DB 관리\n- 학기별 프로그램 안내 발송\n- 활동 사진·결과 공유\n- 만족도 조사 반영\n- 수료생 멘토링·커뮤니티 운영',
+      b3:'■ 유통채널\n- 교육청·학교 직접 영업\n- 지자체·농업기술센터 농촌교육농장 홍보\n- 귀농귀촌 교육기관 위탁\n- 네이버 예약(가족 교육)\n- 교육 관련 공모사업',
+      b5:'■ 핵심활동\n- 교육 프로그램 개발(교안·활동지)\n- 교육 운영·실습 지도\n- 품질인증 유지 관리\n- 안전관리\n- 강사 역량 강화',
+      b6:'■ 핵심자원\n- 교육장·실습 포장\n- 교구·기자재\n- 농촌교육농장 인증\n- 강사(경영주)의 자격·경력\n- 교육 콘텐츠·교안',
+      b7:'■ 핵심파트너\n- 농촌진흥청·농업기술센터: 인증·교육 지원\n- 교육청·학교\n- 귀농귀촌 교육기관\n- 마을·인근 농장: 공동 프로그램\n- 보험사',
+      b8:'■ 비용구조\n- 고정비: 교육장 유지비, 감가상각비\n- 교재·재료비\n- 강사료·보조 인건비\n- 보험료\n- 홍보비\n※ 학기 일정에 맞춘 예약 확보와 콘텐츠 품질 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 학교 단체 교육비 40%\n- 귀농·성인 교육 위탁 25%\n- 가족 체험 15%\n- 공모·지원사업 10%\n- 농산물 판매 10%'},
+    social:{
+      b1:'■ 핵심 고객(참여자·이용자)\n- 장애인·고령자·다문화가정 등 돌봄이 필요한 주민\n- 복지기관·지자체(위탁 발주)\n- 지역 주민 공동체\n- 가치 소비자·공공기관 구매처\n- ESG 활동 기업',
+      b4:'■ 차별화 가치\n- 농업활동으로 돌봄·교육·일자리 제공\n- 참여자 특성에 맞춘 농작업 설계\n- 지역 공동체 회복\n- 사회적 가치를 담은 '+p+' 생산·판매\n- 사회적 성과 보고',
+      b2:'■ 고객과 만나는 방법\n- 기관·보호자 정기 소통\n- 참여자 개별 상담\n- 지역 행사·마을 축제\n- 성과 공유회\n- 꾸러미 회원 관리',
+      b3:'■ 유통채널\n- 사회적농업 활성화 지원사업\n- 지자체·복지기관 위탁\n- 공공급식·공공기관 우선구매\n- 로컬푸드·꾸러미\n- 사회적경제 온라인 판로',
+      b5:'■ 핵심활동\n- 돌봄·교육 프로그램 운영\n- 농작업 지도\n- 농산물 생산·판매\n- 지역 네트워크 구축\n- 성과 측정·보고',
+      b6:'■ 핵심자원\n- 농장·작업장(무장애 편의시설)\n- 사회복지사·농업 지도 인력\n- 사회적경제 조직(협동조합 등) 법인\n- 지역 협력 네트워크\n- 운영 실적·성과 자료',
+      b7:'■ 핵심파트너\n- 농림축산식품부·지자체: 지원사업\n- 복지관·장애인단체: 참여자 연계\n- 사회적경제지원센터: 컨설팅\n- 로컬푸드·공공급식: 판로\n- 기업: ESG 후원',
+      b8:'■ 비용구조\n- 인건비(지도·돌봄 인력)\n- 시설 유지비\n- 재료·농자재비\n- 교통(셔틀)·보험료\n- 행정·회계 비용\n※ 지원사업 의존도를 낮추고 자체 판매 수익을 키우는 것이 핵심',
+      b9:'■ 수익원(매출 비중)\n- 지원사업 보조금 35%\n- 위탁 프로그램 25%\n- 농산물·가공품 판매 25%\n- 기업 후원·ESG 10%\n- 기타 5%'},
+    local:{
+      b1:'■ 핵심 고객\n- 제철 먹거리 정기구독을 원하는 맞벌이·1~2인 가구\n- 친환경 식품 소비자\n- 직장·아파트 공동구매 모임\n- 명절 선물 고객\n- 고향 농산물을 찾는 출향인',
+      b4:'■ 차별화 가치\n- 인근 농가와 함께 구성하는 제철 '+p+' 꾸러미\n- 수확 당일 발송\n- 친환경·생산자 실명제\n- 정기구독 할인·소포장\n- 레시피 카드 동봉',
+      b2:'■ 고객과 만나는 방법\n- 정기구독 회원 관리\n- 카카오톡 채널 주간 구성 안내\n- 라이브커머스 소통\n- 후기 리워드\n- 생산 농장 방문 초청',
+      b3:'■ 유통채널\n- 스마트스토어·자사몰 정기구독\n- 카카오톡 선물하기\n- 라이브커머스\n- 로컬푸드직매장\n- 직장·아파트 공동구매',
+      b5:'■ 핵심활동\n- 주간 꾸러미 구성 기획\n- 참여 농가 수급 조정\n- 선별·포장·발송\n- 고객 응대(CS)\n- 콘텐츠·라이브 방송 제작',
+      b6:'■ 핵심자원\n- 공동 선별·포장장, 저온창고\n- 참여 농가 네트워크\n- 온라인몰·구독 고객 DB\n- 라이브 방송 장비\n- 농장·공동 브랜드',
+      b7:'■ 핵심파트너\n- 참여 농가·작목반\n- 택배사·포장재 업체\n- 온라인 판매 플랫폼\n- 지자체: 직거래·온라인 판로 지원\n- 마을 협동조합',
+      b8:'■ 비용구조\n- 농산물 매입비\n- 포장재·택배비(아이스팩 포함)\n- 플랫폼 수수료\n- 인건비(포장·CS)\n- 광고비\n※ 구독 유지율과 택배·포장비 관리가 핵심',
+      b9:'■ 수익원(매출 비중)\n- 정기구독 꾸러미 50%\n- 단품 온라인 판매 20%\n- 선물세트 15%\n- 라이브커머스 10%\n- 공동구매 5%'}
+    };
+    return T[cat];
+  }
+
+  /* ---------- 작목외 모드 전환 ---------- */
+  let bizMode=false;
+  const CROP_OPTS=fCat.innerHTML;
+  const BIZ_OPTS='<option value="">사업유형(자동 인식)</option>'+BIZ_CHIPS.map(([k])=>'<option value="'+k+'">'+BIZ_NAME[k]+'</option>').join('');
+  const bizBar=$('bizBar');
+  (function(){
+    const dl=document.createElement('datalist'); dl.id='bizList';
+    BIZ_LIST.forEach(n=>{ const o=document.createElement('option'); o.value=n; dl.appendChild(o); });
+    document.body.appendChild(dl);
+    BIZ_CHIPS.forEach(([k,lbl])=>{
+      const c=document.createElement('button'); c.type='button'; c.className='chip biz'; c.textContent=lbl; c.dataset.k=k;
+      c.addEventListener('click',()=>{ fPick.value=lbl.replace(/^\S+\s/,''); fCat.value=k; catTouched=true; onPick();
+        $('btnSample').classList.remove('pulse'); void $('btnSample').offsetWidth; $('btnSample').classList.add('pulse'); });
+      bizBar.appendChild(c);
+    });
+  })();
+  function markBiz(k){ bizBar.querySelectorAll('.chip').forEach(c=>{ const on=c.dataset.k===k; c.classList.toggle('on',on); c.setAttribute('aria-pressed',String(on)); }); }
+  function setBizMode(on){
+    bizMode=on;
+    $('btnBiz').classList.toggle('on',on); $('btnBiz').setAttribute('aria-pressed',String(on));
+    $('btnBiz').textContent=on?'🌾 작목으로':'🏡 작목외';
+    $('pickLbl').textContent=on?'작목외 사업':'예시 작목';
+    $('bizToggleChip').textContent=on?'🌾 작목 예시로 돌아가기':'🏡 작목외(농외소득)';
+    $('btnSample').textContent=on?'📋 예시작성':'📋 예시작목';
+    fPick.setAttribute('list',on?'bizList':'cropList');
+    fPick.placeholder=on?'예) 딸기 체험농장, 치유농업':'품목 선택 또는 직접 입력';
+    fCat.innerHTML=on?BIZ_OPTS:CROP_OPTS;
+    sampleBar.hidden=on; bizBar.hidden=!on;
+    $('sbLbl').textContent=on?'🏡 작목외(농외소득) BM 예시':'📌 품목별 BM 예시';
+    $('sbTip').innerHTML=on
+      ?'① 사업유형 버튼을 누르거나 위 입력칸에 사업명을 직접 입력(예: <b>블루베리 체험농장</b>, <b>산림치유</b>, <b>전통주 양조</b>) → ② 상단 <b>[📋 예시작성]</b> 클릭. 사업명에 작목이 들어 있으면 그 작목을 반영해 채웁니다.'
+      :SB_TIP;
+    fPick.value=''; fCat.value=''; catTouched=false; markChip(-1); markBiz('');
+    onPick(); fPick.focus();
+  }
+  const SB_TIP=$('sbTip').innerHTML;
+  $('btnBiz').addEventListener('click',()=>setBizMode(!bizMode));
+  $('bizToggleChip').addEventListener('click',()=>setBizMode(!bizMode));
+
+  function onPickBiz(){
+    const v=fPick.value.trim(); fCat.classList.remove('need');
+    if(!v){ markBiz(catTouched?fCat.value:''); if(!catTouched) fCat.value=''; hint('사업유형 버튼을 누르거나, 사업명을 직접 입력한 뒤 [예시작성]을 누르세요.'); return; }
+    const f=findBiz(v);
+    if(!catTouched) fCat.value=f.cat;
+    markBiz(fCat.value);
+    if(!fCat.value){ hint('「'+v+'」의 사업유형을 알 수 없습니다 → 옆의 사업유형을 선택한 뒤 [예시작성]을 누르세요.','warn'); return; }
+    hint('✔ '+v+' — '+BIZ_NAME[fCat.value]+' 표준모델'+(f.crop?' + 작목('+f.crop+') 반영으로':'로')+' 채웁니다.','ok');
+  }
+  async function applyBiz(){
+    const v=fPick.value.trim();
+    if(!v){ await modal({type:'err',title:'사업 선택',msg:'예시를 볼 작목외 사업을 먼저 선택해 주세요.\n(사업유형 버튼을 누르거나 입력칸에 사업명을 직접 입력)'}); fPick.focus(); return; }
+    const f=findBiz(v), cat=fCat.value||f.cat;
+    if(!cat){
+      fCat.classList.add('need');
+      await modal({type:'warn',title:'사업유형 선택',msg:'「'+v+'」의 사업유형을 자동으로 알 수 없습니다.\n입력칸 옆의 [사업유형]에서 가장 가까운 유형을 고른 뒤 다시 [예시작성]을 눌러 주세요.'});
+      fCat.focus(); return;
+    }
+    const blocks=buildBiz(v,cat,f.crop);
+    const cur=collect();
+    const hasOwn=BLOCKS.some(b=>cur.blocks[b.key].trim()) && sampleIndexOf(cur.blocks)<0 && !sameBlocks(cur.blocks,lastGen);
+    if(hasOwn){
+      const ok=await modal({type:'warn',title:v+' 예시 보기',msg:'지금 캔버스에 작성된 내용이 '+v+' 예시로 바뀝니다.\n계속할까요?',ok:'예시로 바꾸기',cancel:'취소'});
+      if(!ok) return;
+    }
+    fCrop.value=v; fCrop.classList.remove('invalid');
+    BLOCKS.forEach(b=>{ $(b.key).value=blocks[b.key]||''; $('blk-'+b.key).classList.remove('empty'); updateBlock(b.key); });
+    lastGen=collect().blocks; markChip(-1); markBiz(cat); save();
+    $('savedMsg').textContent=v+' 예시('+BIZ_NAME[cat]+' 표준모델)를 불러왔습니다 — 우리 농장 내용으로 고쳐 써 주세요';
+    $('canvas').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  markChip(sampleIndexOf(collect().blocks));
+
+  $('btnPrint').addEventListener('click', ()=>window.print());
+  window.addEventListener('beforeprint', ()=>BLOCKS.forEach(b=>$('pt-'+b.key).textContent=$(b.key).value));
+
+  /* ---------- PDF 생성(브라우저): html2canvas + jsPDF ---------- */
+  const LIBS={h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+              jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
+  const loaded={};
+  function loadScript(src){
+    if(loaded[src]) return loaded[src];
+    return loaded[src]=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res;
+      s.onerror=()=>{ delete loaded[src]; rej(new Error('PDF 도구를 불러오지 못했습니다(인터넷 연결 확인)')); }; document.head.appendChild(s); });
+  }
+  const escP=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function pdfCell(key,d,extra){
+    const b=BLOCKS.find(x=>x.key===key), v=(d.blocks[key]||'').trim();
+    return '<td '+(extra||'')+' style="border:1.5px solid #000;vertical-align:top;padding:7px 9px">'+
+      '<div style="font-size:12.5px;font-weight:700;margin-bottom:5px;line-height:1.35"><span style="color:#1F5A2B">'+b.no+b.title+'</span> : '+escP(b.desc)+'</div>'+
+      '<div style="font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-all">'+escP(v)+'</div></td>';
+  }
+  function pdfSheetHTML(d){
+    const stamp=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+    const F="font-family:'맑은 고딕','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#000";
+    return '<div style="'+F+';padding:26px 30px 20px;width:1123px;box-sizing:border-box;background:#fff">'+
+      '<table style="width:100%;border-collapse:collapse;margin-bottom:8px"><tr>'+
+      '<td style="font-size:25px;font-weight:800;vertical-align:middle">농업인을 위한 비즈니스모델 캔버스(BM)</td>'+
+      '<td style="width:62px;border:1.5px solid #000;background:#E4E8E1;font-size:13px;font-weight:700;text-align:center">성명</td>'+
+      '<td style="width:120px;border:1.5px solid #000;font-size:15px;padding:6px 8px">'+escP(d.name)+'</td>'+
+      '<td style="width:62px;border:1.5px solid #000;background:#E4E8E1;font-size:13px;font-weight:700;text-align:center">작목명</td>'+
+      '<td style="width:120px;border:1.5px solid #000;font-size:15px;padding:6px 8px">'+escP(d.crop)+'</td></tr></table>'+
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed">'+
+      '<tr style="height:225px">'+pdfCell('b7',d,'rowspan="2"')+pdfCell('b5',d)+pdfCell('b4',d,'rowspan="2"')+pdfCell('b2',d)+pdfCell('b1',d,'rowspan="2"')+'</tr>'+
+      '<tr style="height:225px">'+pdfCell('b6',d)+pdfCell('b3',d)+'</tr></table>'+
+      '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:-1.5px"><tr style="height:150px">'+pdfCell('b8',d)+pdfCell('b9',d)+'</tr></table>'+
+      '<div style="font-size:11px;color:#555;margin-top:6px">제출일시: '+stamp+' | 연락처: '+escP(d.phone||'-')+' | 이메일: '+escP(d.email||'-')+
+      ' &nbsp;&nbsp; ㈜스마트경영연구소 | 대표 김유열 | 010-9466-9287</div></div>';
+  }
+  async function buildPdf(d){
+    await loadScript(LIBS.h2c); await loadScript(LIBS.jspdf);
+    const stage=$('pdfStage'); stage.innerHTML=pdfSheetHTML(d);
+    try{
+      const canvas=await window.html2canvas(stage.firstChild,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const pw=297, ph=210, m=6;
+      let w=pw-2*m, hgt=canvas.height*w/canvas.width;
+      if(hgt>ph-2*m){ hgt=ph-2*m; w=canvas.width*hgt/canvas.height; }
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(pw-w)/2,m,w,hgt);
+      return pdf.output('blob');
+    }finally{ stage.innerHTML=''; }
+  }
+  function pdfNameOf(d){ return fileNameOf(d).replace(/\.docx$/,'.pdf'); }
+  function downloadBlob(blob,name){
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+  async function needNameCrop(){
+    const d=collect();
+    if(!d.name){ await fail(fName,'파일 이름에 들어갈 성명을 입력해 주세요.'); return null; }
+    if(!d.crop){ await fail(fCrop,'파일 이름에 들어갈 작목명을 입력해 주세요.'); return null; }
+    return d;
+  }
+  $('btnDocx').addEventListener('click', async ()=>{
+    const d=await needNameCrop(); if(!d) return;
+    try{ downloadBlob(buildDocx(d),fileNameOf(d)); $('saveMsg').textContent='✔ '+fileNameOf(d)+' 저장 완료(다운로드 폴더)'; }
+    catch(e){ $('saveMsg').textContent='저장하지 못했습니다: '+(e.message||e); }
+  });
+  $('btnPdf').addEventListener('click', async ()=>{
+    const d=await needNameCrop(); if(!d) return;
+    const b=$('btnPdf'); b.disabled=true; $('saveMsg').textContent='PDF 만드는 중…';
+    try{ downloadBlob(await buildPdf(d),pdfNameOf(d)); $('saveMsg').textContent='✔ '+pdfNameOf(d)+' 저장 완료(다운로드 폴더)'; }
+    catch(e){ $('saveMsg').textContent='PDF를 만들지 못했습니다: '+(e.message||e); }
+    finally{ b.disabled=false; }
+  });
+
+  function blobToB64(blob){
+    return new Promise((res,rej)=>{ const r=new FileReader();
+      r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); });
+  }
+
+  /* ---------- 제출 ---------- */
+  const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  async function fail(el,msg){ el.classList.add('invalid'); await modal({type:'err',title:'입력 확인',msg}); el.focus(); }
+
+  $('btnSubmit').addEventListener('click', async ()=>{
+    const d=collect();
+    if(!d.name) return fail(fName,'성명을 입력해 주세요.');
+    if(!d.crop) return fail(fCrop,'작목명을 입력해 주세요.');
+    if(d.email && !EMAIL_RE.test(d.email)) return fail(fEmail,'이메일 형식이 올바르지 않습니다.\n예) farmer@gmail.com\n(사본이 필요 없으면 비워 두세요)');
+    if(!fAgree.checked){ await modal({type:'err',title:'동의 필요',msg:'제출 동의에 체크해 주세요.'}); fAgree.focus(); return; }
+    const HAS_GAS = typeof google!=='undefined' && !!google.script && !!google.script.run;
+    const url=String(SCRIPT_URL||'').trim();
+    const useScript = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url);
+
+    BLOCKS.forEach(b=>$('blk-'+b.key).classList.remove('empty'));
+    const empties=ORDERED.filter(b=>!d.blocks[b.key].trim());
+    if(empties.length){
+      empties.forEach(b=>$('blk-'+b.key).classList.add('empty'));
+      const ok=await modal({type:'warn',title:'빈 블록 확인',
+        msg:'아직 비어 있는 블록이 '+empties.length+'개 있습니다.\n('+empties.map(b=>b.no+b.title).join(', ')+')\n\n그대로 제출할까요?',
+        ok:'그대로 제출',cancel:'더 작성하기'});
+      if(!ok){ $(empties[0].key).focus(); $('blk-'+empties[0].key).scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    }
+
+    const payload={
+      name:d.name, crop:d.crop, phone:d.phone, email:d.email,
+      blocks:d.blocks, submittedAt:new Date().toISOString(), agent:navigator.userAgent,
+      rid:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)
+    };
+    const btn=$('btnSubmit'); btn.disabled=true;
+    $('loading').classList.add('show');
+    // 원본 양식과 같은 Word(.docx)·PDF 파일을 만들어 함께 전송
+    try{ payload.docxBase64=await blobToB64(buildDocx(d)); payload.fileName=fileNameOf(d); }catch(e){}
+    try{ payload.pdfBase64=await blobToB64(await withTimeout(buildPdf(d),25000,'PDF 생성 시간 초과')); }catch(e){ /* 실패 시 서버에서 PDF 생성 */ }
+    try{
+      if(HAS_GAS){
+        /* ① Apps Script 웹 앱 주소로 열었을 때: 서버 함수 직접 호출 */
+        let r;
+        try{ r=await callGas(payload); }
+        catch(e1){
+          /* 첨부 용량 문제 대비: PDF를 빼고 한 번 더 시도(서버가 PDF 생성) */
+          if(!payload.pdfBase64) throw e1;
+          delete payload.pdfBase64; r=await callGas(payload);
+        }
+        if(!r||!r.ok) throw new Error((r&&r.error)||'서버 처리 중 오류가 발생했습니다.');
+      }else if(useScript){
+        /* ② 파일·다른 사이트에서 열었을 때: 웹 앱 주소로 직접 전송 */
+        /*    숨은 폼(payload 필드)으로 보내고, 서버의 처리 결과(성공/실패)를 받아 확인 */
+        const r=await postViaForm(url,payload,90000);
+        if(!r||!r.ok) throw new Error((r&&r.error)||'서버 처리 중 오류가 발생했습니다.');
+      }else{
+        const e=new Error(url
+          ? '자동 발송 서버 주소(SCRIPT_URL)가 올바르지 않습니다.\n…/macros/s/…/exec 로 끝나는 웹 앱 주소인지 확인해 주세요.'
+          : '자동 발송 서버가 설정되지 않은 파일입니다.\n(강사님: Apps Script 웹 앱 주소로 열거나, 파일 안 SCRIPT_URL에 웹 앱 주소를 넣어 주세요)');
+        e.setup=true; throw e;
+      }
+      $('loading').classList.remove('show');
+      await modal({title:'제출 완료',
+        msg:d.name+'님의 BM 캔버스('+d.crop+')가 김유열 강사 Gmail로 발송되었습니다.'+
+            '\n(첨부: Word(.docx)·PDF 파일)'+(d.email?'\n\n입력하신 이메일('+d.email+')로 Word·PDF 사본을 보냈습니다.':'')+
+            '\n\n작성 내용은 이 기기에 그대로 남아 있습니다.\n새로 작성하려면 상단 [초기화]를 누르세요.'});
+    }catch(err){
+      $('loading').classList.remove('show');
+      const m=String((err&&err.message)||err||'');
+      let why;
+      if(err&&err.setup) why=m;
+      else if(err&&err.timeout) why='발송 요청은 보냈지만 서버의 확인 응답을 받지 못했습니다.\n메일이 이미 도착했을 수 있으니, 아래 방법은 강사님께 확인 후 필요할 때만 사용해 주세요.';
+      else if(/Failed to fetch|NetworkError|Load failed|network/i.test(m)) why='인터넷 연결 또는 자동 발송 서버에 연결할 수 없습니다.';
+      else if(/권한|authoriz|permission/i.test(m)) why='자동 발송 서버의 메일 권한이 승인되지 않았습니다.\n(강사님: Apps Script에서 testSend를 한 번 실행해 권한을 허용해 주세요)';
+      else why='자동 발송 오류: '+m;
+      console.error('[BM 제출 오류]',err);
+      openFallback(d, why);
+    }finally{
+      btn.disabled=false; save();
+    }
+  });
+  /* 웹 앱으로 숨은 폼 POST → 서버가 postMessage로 결과(ok/error)를 돌려줌 */
+  function postViaForm(url,payload,ms){
+    return new Promise((resolve,reject)=>{
+      const name='bmSend_'+payload.rid;
+      const ifr=document.createElement('iframe'); ifr.name=name; ifr.style.display='none';
+      const form=document.createElement('form'); form.method='POST'; form.action=url; form.target=name;
+      form.acceptCharset='UTF-8'; form.style.display='none';
+      const inp=document.createElement('input'); inp.type='hidden'; inp.name='payload'; inp.value=JSON.stringify(payload);
+      form.appendChild(inp);
+      let timer;
+      const cleanup=()=>{ clearTimeout(timer); window.removeEventListener('message',onMsg); setTimeout(()=>{ form.remove(); ifr.remove(); },1000); };
+      function onMsg(ev){
+        let d=ev.data; try{ if(typeof d==='string') d=JSON.parse(d); }catch(e){ return; }
+        if(!d||d.source!=='nongrimBM'||(d.rid&&d.rid!==payload.rid)) return;
+        cleanup(); resolve(d);
+      }
+      window.addEventListener('message',onMsg);
+      timer=setTimeout(()=>{ cleanup(); const e=new Error('서버 응답 시간 초과'); e.timeout=true; reject(e); },ms);
+      document.body.appendChild(ifr); document.body.appendChild(form); form.submit();
+    });
+  }
+  function callGas(payload){
+    return new Promise((resolve,reject)=>{
+      google.script.run.withSuccessHandler(resolve)
+        .withFailureHandler(e=>reject(new Error((e&&e.message)||String(e)))).submitForm(payload);
+    });
+  }
+  function withTimeout(promise,ms,msg){
+    let t; return Promise.race([promise,new Promise((_,rej)=>{ t=setTimeout(()=>rej(new Error(msg)),ms); })]).finally(()=>clearTimeout(t));
+  }
+
+  /* ---------- 서버 연결이 안 될 때: 브라우저에서 진짜 Word(.docx) 생성 ---------- */
+  const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const FONT='맑은 고딕';
+  function run(t,sz,bold,color){
+    return '<w:r><w:rPr><w:rFonts w:ascii="'+FONT+'" w:hAnsi="'+FONT+'" w:eastAsia="'+FONT+'" w:cs="'+FONT+'"/>'+
+      (bold?'<w:b/>':'')+(color?'<w:color w:val="'+color+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr>'+
+      '<w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>';
+  }
+  function para(runs,opt){ opt=opt||{};
+    return '<w:p><w:pPr><w:spacing w:before="0" w:after="'+(opt.after||0)+'" w:line="264" w:lineRule="auto"/>'+
+      (opt.jc?'<w:jc w:val="'+opt.jc+'"/>':'')+'</w:pPr>'+runs+'</w:p>'; }
+  const BORDERS='<w:tcBorders><w:top w:val="single" w:sz="8" w:color="000000"/><w:left w:val="single" w:sz="8" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:color="000000"/><w:right w:val="single" w:sz="8" w:color="000000"/></w:tcBorders>';
+  function tc(w,content,opt){ opt=opt||{};
+    return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(opt.vMerge?'<w:vMerge'+(opt.vMerge==='restart'?' w:val="restart"':'')+'/>':'')+
+      (opt.noBorder?'':BORDERS)+(opt.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+opt.fill+'"/>':'')+
+      '<w:vAlign w:val="'+(opt.vAlign||'top')+'"/></w:tcPr>'+(content||para(''))+'</w:tc>'; }
+  function blockContent(key,d){
+    const b=BLOCKS.find(x=>x.key===key), v=(d.blocks[key]||'').trim();
+    let x=para(run(b.no+b.title,17,true,'1F5A2B')+run(' : '+b.desc,17,true),{after:60});
+    (v?v.split('\n'):['']).forEach(line=>{ x+=para(run(line,18)); });
+    return x;
+  }
+  function tbl(widths,rows){
+    return '<w:tbl><w:tblPr><w:tblW w:w="'+widths.reduce((a,b)=>a+b,0)+'" w:type="dxa"/><w:tblLayout w:type="fixed"/>'+
+      '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>'+
+      '<w:tblGrid>'+widths.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl>'; }
+  const tr=(cells,h)=>'<w:tr>'+(h?'<w:trPr><w:trHeight w:val="'+h+'" w:hRule="atLeast"/></w:trPr>':'')+cells+'</w:tr>';
+  function buildDocxXml(d){
+    const W=15718, c=Math.floor(W/5), half=Math.floor(W/2);
+    const stamp=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+    const hw=[W-3600,800,1000,800,1000];
+    const head=tbl(hw, tr(
+      tc(hw[0],para(run('농업인을 위한 비즈니스모델 캔버스(BM)',34,true)),{noBorder:true,vAlign:'center'})+
+      tc(hw[1],para(run('성명',18,true),{jc:'center'}),{fill:'E4E8E1',vAlign:'center'})+
+      tc(hw[2],para(run(d.name,21)),{vAlign:'center'})+
+      tc(hw[3],para(run('작목명',18,true),{jc:'center'}),{fill:'E4E8E1',vAlign:'center'})+
+      tc(hw[4],para(run(d.crop,21)),{vAlign:'center'}) ,500));
+    const cw=[c,c,c,c,W-4*c];
+    const canvas=tbl(cw,
+      tr(tc(cw[0],blockContent('b7',d),{vMerge:'restart'})+tc(cw[1],blockContent('b5',d))+
+         tc(cw[2],blockContent('b4',d),{vMerge:'restart'})+tc(cw[3],blockContent('b2',d))+
+         tc(cw[4],blockContent('b1',d),{vMerge:'restart'}),3300)+
+      tr(tc(cw[0],'',{vMerge:'cont'})+tc(cw[1],blockContent('b6',d))+
+         tc(cw[2],'',{vMerge:'cont'})+tc(cw[3],blockContent('b3',d))+
+         tc(cw[4],'',{vMerge:'cont'}),3300));
+    const bw=[half,W-half];
+    const bottom=tbl(bw, tr(tc(bw[0],blockContent('b8',d))+tc(bw[1],blockContent('b9',d)),2200));
+    const info=para(run('제출일시: '+stamp+'  |  연락처: '+(d.phone||'-')+'  |  이메일: '+(d.email||'-')+'      ㈜스마트경영연구소 | 대표 김유열 | 010-9466-9287',15,false,'555555'));
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
+      head+para('',{after:0})+canvas+bottom+info+
+      '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'+
+      '<w:pgMar w:top="480" w:right="560" w:bottom="480" w:left="560" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>'+
+      '</w:body></w:document>';
+  }
+  /* 최소 ZIP(무압축) 작성기 */
+  const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  function makeZip(files){
+    const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+    files.forEach(f=>{
+      const name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+      const lh=new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+      lh.setUint16(10,0,true); lh.setUint16(12,0x21,true); lh.setUint32(14,crc,true);
+      lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+      parts.push(new Uint8Array(lh.buffer),name,data);
+      const ch=new DataView(new ArrayBuffer(46));
+      ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true);
+      ch.setUint16(10,0,true); ch.setUint16(12,0,true); ch.setUint16(14,0x21,true); ch.setUint32(16,crc,true);
+      ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,name.length,true);
+      ch.setUint16(30,0,true); ch.setUint16(32,0,true); ch.setUint16(34,0,true); ch.setUint16(36,0,true);
+      ch.setUint32(38,0,true); ch.setUint32(42,off,true);
+      central.push(new Uint8Array(ch.buffer),name);
+      off+=30+name.length+data.length;
+    });
+    const csize=central.reduce((a,b)=>a+b.length,0);
+    const end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+    end.setUint32(12,csize,true); end.setUint32(16,off,true);
+    return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  }
+  function buildDocx(d){
+    return makeZip([
+      {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+      {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+      {name:'word/document.xml',data:buildDocxXml(d)}
+    ]);
+  }
+  let fbData=null;
+  const safeName=s=>s.replace(/[\\/:*?"<>|\s]+/g,'_');
+  function fileNameOf(d){ return '농림업BM_'+safeName(d.name)+'_'+safeName(d.crop)+'.docx'; }
+  function gmailUrl(d){
+    const subject='[농림업BM 제출] '+d.name+' - '+d.crop;
+    const body='김유열 강사님, 농업인을 위한 비즈니스모델 캔버스(BM)를 Word 파일로 첨부해 제출합니다.\n\n'+
+      '성명: '+d.name+'\n작목명: '+d.crop+'\n연락처: '+(d.phone||'-')+'\n\n첨부: '+fileNameOf(d);
+    return {subject,body,url:'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(TEACHER_EMAIL)+
+      '&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)};
+  }
+  function openFallback(d, why){
+    fbData=d;
+    const g=gmailUrl(d);
+    $('fbGmail').href=g.url;
+    $('fbMailto').href='mailto:'+TEACHER_EMAIL+'?subject='+encodeURIComponent(g.subject)+'&body='+encodeURIComponent(g.body);
+    $('fbFile').textContent=fileNameOf(d);
+    $('fbWhy').textContent=why;
+    $('fbWordMsg').textContent='';
+    const share=canShareFile(d);
+    $('fbShare').style.display=share?'':'none';
+    $('fbShareTip').style.display=share?'':'none';
+    $('fbPcTip').style.display=share?'none':'';
+    $('fbGo').className=share?'btn btn-cancel fb-a':'btn btn-ok fb-a';
+    $('fbGo').textContent=share?'다른 방법: Word 파일 저장 + Gmail 열기':'📎 Word 파일 저장 + Gmail 열기';
+    $('fbWrap').classList.add('show');
+  }
+  function saveDocx(){
+    try{
+      const blob=buildDocx(fbData);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=fileNameOf(fbData);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      $('fbWordMsg').textContent='✔ '+fileNameOf(fbData)+' 저장 완료(다운로드 폴더). Gmail 화면에서 📎로 첨부해 주세요.';
+      return true;
+    }catch(e){
+      $('fbWordMsg').textContent='이 화면에서는 파일 저장이 막혀 있습니다. 크롬·엣지 등 브라우저에서 이 입력폼을 직접 열어 주세요.';
+      return false;
+    }
+  }
+  $('fbGo').addEventListener('click', ()=>{
+    if(!fbData) return;
+    $('fbPcTip').style.display='';
+    saveDocx();
+    window.open(gmailUrl(fbData).url,'_blank','noopener');
+  });
+  /* 휴대폰: 공유하기로 Gmail 앱에 파일 자동 첨부 */
+  const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function docxFile(d){
+    try{ return new File([buildDocx(d)],fileNameOf(d),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }catch(e){ return null; }
+  }
+  function canShareFile(d){
+    if(!IS_MOBILE||!navigator.share||!navigator.canShare) return false;
+    const f=docxFile(d); try{ return !!(f&&navigator.canShare({files:[f]})); }catch(e){ return false; }
+  }
+  $('fbShare').addEventListener('click', async ()=>{
+    if(!fbData) return;
+    const g=gmailUrl(fbData), f=docxFile(fbData);
+    try{ await navigator.clipboard.writeText(TEACHER_EMAIL); }catch(e){}
+    try{
+      await navigator.share({files:[f], title:g.subject, text:'받는사람: '+TEACHER_EMAIL+'\n제목: '+g.subject+'\n\n'+g.body});
+      $('fbWordMsg').textContent='✔ Gmail에서 [보내기]까지 누르셨다면 제출이 끝났습니다.';
+    }catch(e){
+      if(e&&e.name==='AbortError') return;
+      $('fbWordMsg').textContent='공유하기가 안 되어 아래 방식으로 진행해 주세요.';
+      $('fbShare').style.display='none'; $('fbShareTip').style.display='none'; $('fbPcTip').style.display='';
+    }
+  });
+  $('fbWordOnly').addEventListener('click', e=>{ e.preventDefault(); if(fbData) saveDocx(); });
+  $('fbClose').addEventListener('click', ()=>$('fbWrap').classList.remove('show'));
+})();
+</script>
+</body>
+</html>

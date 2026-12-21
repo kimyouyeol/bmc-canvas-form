@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>농장 SWOT 분석 입력폼</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{--green:#2E7D32;--green-dark:#1B5E20;--line:#333;--bg:#F3F6F1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#222;font-size:15px}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .topbar .guide{color:#555;font-size:14px}
+  .btn{font-family:inherit;font-size:15px;padding:9px 16px;border-radius:6px;border:1px solid #888;background:#fff;cursor:pointer}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-reset{border-color:#C62828;color:#C62828}
+  .btn-reset:hover{background:#FFEBEE}
+  .topbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-sample{border-color:#E65100;color:#E65100;font-weight:700}
+  .btn-sample:hover{background:#FFF3E0}
+  .sample-ask{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;color:#BF360C}
+  .sample-ask.show{display:flex}
+  .sample-ask .yes{background:#E65100;color:#fff;border-color:#E65100}
+  .reset-ask{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;background:#FFEBEE;border:1px solid #FFCDD2;border-radius:6px;color:#B71C1C}
+  .reset-ask.show{display:flex}
+  .reset-ask .yes{background:#C62828;color:#fff;border-color:#C62828}
+  /* 품목 버튼 */
+  .crop-card{border-color:#C5E1A5;background:#FAFDF5}
+  .crop-card h3 small{font-weight:400;font-size:13px;color:#666}
+  .crops{display:flex;flex-wrap:wrap;gap:8px}
+  .crop{font-family:inherit;font-size:15px;padding:8px 14px;border-radius:20px;border:1.5px solid #9CCC65;background:#fff;color:#33691E;cursor:pointer;font-weight:700}
+  .crop:hover{background:#F1F8E9}
+  .crop.on{background:var(--green);border-color:var(--green);color:#fff}
+  .crop-etc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:#444}
+  .crop-etc input[type=text]{width:200px;max-width:100%;padding:6px 10px}
+  .crop-etc .btn{padding:7px 14px;font-size:14px;border-color:var(--green);color:var(--green);font-weight:700}
+
+  /* 🐄 축산 버튼·패널 */
+  .btn-live{border:1.5px solid #8D6E63!important;color:#5D4037!important;background:#FBF6F2!important;font-weight:700}
+  .btn-live:hover,.btn-live.open{background:#EFE3DA!important}
+  .live-panel{margin:10px 0 14px;padding:12px;border:1px solid #D7C2B4;background:#FFFBF8;border-radius:8px}
+  .live-panel[hidden]{display:none}
+  .live-panel .lp-title{font-weight:700;color:#5D4037;margin-bottom:8px;font-size:15px}
+  .live-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .live-chip{font-family:inherit;font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid #A1887F;background:#fff;color:#5D4037;cursor:pointer}
+  .live-chip:hover{background:#EFE3DA}
+  .live-chip.on{background:#6D4C41;border-color:#6D4C41;color:#fff}
+  .live-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:700;color:#5D4037}
+  .live-row input{flex:1 1 200px;min-width:0;max-width:320px;font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid #bbb;border-radius:5px}
+  .live-row input.invalid{border-color:#C62828;background:#FFF6F6}
+  .btn-live-go{font-family:inherit;font-size:15px;font-weight:700;padding:8px 18px;border-radius:6px;border:1px solid #6D4C41;background:#6D4C41;color:#fff;cursor:pointer}
+  .btn-live-go:hover{background:#4E342E}
+  .live-msg{font-size:13px;color:#7a6a5a;margin-top:6px;min-height:16px}
+  .live-msg.ok{color:#2E7D32;font-weight:700}
+  .live-msg.fail{color:#C62828;font-weight:700}
+  @media print{.live-panel,.btn-live{display:none!important}}
+  .card{background:#fff;border:1px solid #d9dfd5;border-radius:10px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h3{margin:0 0 10px;font-size:16px;color:var(--green-dark)}
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .who label{display:block;font-size:14px;color:#444;margin-bottom:4px}
+  .req{color:#C62828}
+  input[type=text],input[type=tel],textarea{width:100%;font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid #bbb;border-radius:5px;background:#fff}
+  input:focus,textarea:focus{outline:2px solid #81C784;border-color:var(--green)}
+  .invalid{border-color:#C62828!important;background:#FFF6F6!important}
+  /* 양식(종이) */
+  .paper{background:#fff;border:1px solid #cfd6cb;border-radius:10px;padding:22px 22px 26px}
+  .title{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:21px;font-weight:700;margin-bottom:14px}
+  .title input{width:240px;font-size:19px;font-weight:700;text-align:center;padding:4px 8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line)}
+  .cell{border:1px solid var(--line);padding:0 12px 14px;min-height:230px}
+  .cell h4{margin:0 -12px 10px;padding:8px;text-align:center;font-size:16px;border-bottom:1px solid #999}
+  .cell.s h4{background:#E8F5E9}.cell.w h4{background:#FFF3E0}.cell.o h4{background:#E3F2FD}.cell.t h4{background:#FCE4EC}
+  .item{display:flex;gap:6px;align-items:flex-start;margin:8px 0}
+  .item .mark{font-size:17px;line-height:36px;width:18px;flex:none}
+  .item textarea{resize:none;overflow:hidden;min-height:38px;line-height:1.45}
+  .hint{font-size:13px;color:#777;margin:6px 0 0}
+  .err{display:none;color:#C62828;font-size:13px;margin-top:4px}
+  .err.show{display:block}
+  /* 하단 버튼 */
+  .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .actions .btn{font-size:17px;font-weight:700;padding:13px 26px;min-width:150px}
+  .b-submit{background:var(--green);color:#fff;border-color:var(--green)}
+  .b-submit:hover{background:var(--green-dark)}
+  .b-docx{background:#1565C0;color:#fff;border-color:#1565C0}
+  .b-pdf{background:#C62828;color:#fff;border-color:#C62828}
+  .desc{text-align:center;color:#555;font-size:13.5px;margin-top:10px;line-height:1.6}
+  .status{display:none;margin:16px auto 0;max-width:640px;padding:12px 14px;border-radius:8px;text-align:center;font-size:15px;line-height:1.6}
+  .status.show{display:block}
+  .status.ing{background:#FFF8E1;border:1px solid #FFE082}
+  .status.ok{background:#E8F5E9;border:1px solid #A5D6A7;color:var(--green-dark)}
+  .status.bad{background:#FFEBEE;border:1px solid #FFCDD2;color:#B71C1C}
+  .status a{display:inline-block;margin:6px 6px 0;color:#1565C0}
+  .saved{text-align:right;color:#888;font-size:12.5px;margin-top:8px}
+  /* PDF 렌더링용 (화면 밖) */
+  #printArea{position:fixed;left:-99999px;top:0;width:1123px;height:794px;background:#fff;padding:56px 60px 40px;font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#000}
+  #printArea .ptitle{font-size:22px;font-weight:700;margin-bottom:12px}
+  #printArea table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #printArea th{border:1px solid #000;padding:6px;font-size:15px;font-weight:700;text-align:center;height:34px}
+  #printArea td{border:1px solid #000;vertical-align:top;padding:10px 12px;height:270px;font-size:14.5px;line-height:1.55}
+  #printArea .pi{margin:0 0 12px;padding-left:20px;text-indent:-20px;white-space:pre-wrap;word-break:break-all}
+  #printArea .pfoot{text-align:center;margin-top:14px;font-size:12px;color:#555}
+  @media (max-width:760px){
+    .who{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .title{font-size:18px}.title input{width:100%;order:2}
+    .actions .btn{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="guide">작성 후 맨 아래 버튼을 누르면 <b>김유열 강사</b>에게 자동으로 전송됩니다.</div>
+    <div class="topbtns">
+      <button type="button" class="btn btn-reset" id="btnReset">↺ 초기화 (새로 작성)</button>
+    </div>
+  </div>
+
+  <div class="card crop-card">
+    <h3>🌱 품목명 선택 <small>— 내 품목을 누르면 그 품목의 SWOT 분석 예시가 아래 양식에 채워집니다</small></h3>
+    <div class="crops" id="cropBtns"></div>
+    <div class="crop-etc">
+      목록에 없는 품목 :
+      <input type="text" id="cropEtc" maxlength="15" placeholder="예) 아스파라거스">
+      <button type="button" class="btn" id="btnCropEtc">예시 채우기</button>
+    </div>
+    <div class="crop-etc">
+      <button type="button" class="btn btn-live" id="btnLive" aria-expanded="false">🐄 축산 ▾</button>
+      <span style="font-size:13px;color:#777">한우·젖소·돼지·닭·흑염소 등 축산 농가는 이 버튼을 눌러 축종을 입력하세요</span>
+    </div>
+<div class="live-panel" id="livePanel" hidden>
+  <div class="lp-title">🐄 축종을 입력(또는 축종 버튼 선택)한 뒤 [예시]를 누르면 그 축종의 SWOT 분석 예시가 아래 양식에 채워집니다.</div>
+  <div class="live-chips" id="liveChips"></div>
+  <div class="live-row">축종 :
+    <input type="text" id="liveInput" list="liveList" maxlength="15" autocomplete="off" placeholder="축종 입력 (예: 한우, 젖소, 흑염소, 거위)">
+    <datalist id="liveList"></datalist>
+    <button type="button" class="btn-live-go" id="btnLiveGo">예시</button>
+  </div>
+  <div class="live-msg" id="liveMsg">축종 버튼을 누르거나, 목록에 없는 축종은 직접 입력한 뒤 [예시]를 누르세요.</div>
+</div>
+  </div>
+
+  <div class="sample-ask" id="sampleAsk">
+    <span id="sampleAskMsg">이미 입력한 SWOT 내용이 있습니다. 예시로 바꿀까요?</span>
+    <button type="button" class="btn yes" id="btnSampleYes">예, 예시로 바꾸기</button>
+    <button type="button" class="btn" id="btnSampleNo">취소</button>
+  </div>
+  <div class="reset-ask" id="resetAsk">
+    입력한 내용을 모두 지울까요?
+    <button type="button" class="btn yes" id="btnResetYes">예, 모두 지우기</button>
+    <button type="button" class="btn" id="btnResetNo">취소</button>
+  </div>
+
+  <div class="card">
+    <h3>작성자 정보 <span style="font-weight:400;font-size:13px;color:#777">(메일 접수 확인용, 양식에는 인쇄되지 않습니다)</span></h3>
+    <div class="who">
+      <div>
+        <label for="writer">성명 <span class="req">*</span></label>
+        <input type="text" id="writer" maxlength="20" placeholder="예) 홍길동" autocomplete="name">
+        <div class="err" id="writerErr">성명을 입력해 주세요.</div>
+      </div>
+      <div>
+        <label for="phone">연락처</label>
+        <input type="tel" id="phone" maxlength="13" placeholder="예) 010-1234-5678" autocomplete="tel">
+      </div>
+    </div>
+  </div>
+
+  <form class="paper" id="swotForm" autocomplete="off" onsubmit="return false">
+    <div class="title">※ ( <input type="text" id="farmName" maxlength="20" placeholder="농장명"> )농장 SWOT 분석</div>
+    <div class="err" id="farmErr" style="margin:-8px 0 10px">농장명을 입력해 주세요.</div>
+
+    <div class="grid">
+      <div class="cell s" data-k="S"><h4>[ S, 강점 ]</h4></div>
+      <div class="cell w" data-k="W"><h4>[ W, 약점 ]</h4></div>
+      <div class="cell o" data-k="O"><h4>[ O, 기회 ]</h4></div>
+      <div class="cell t" data-k="T"><h4>[ T, 위협 ]</h4></div>
+    </div>
+    <p class="hint">※ 각 칸에 3가지씩 적어 주세요. 칸마다 최소 1가지는 필수입니다. (S·W: 농장 내부 요인 / O·T: 시장·정책·기후 등 외부 요인)</p>
+    <div class="err" id="gridErr">S·W·O·T 각 칸에 최소 1가지 이상 입력해 주세요.</div>
+
+    <div class="actions">
+      <button type="button" class="btn b-submit" id="btnSubmit" data-mode="both">제 출</button>
+      <button type="button" class="btn b-docx" id="btnDocx" data-mode="docx">docx파일</button>
+      <button type="button" class="btn b-pdf" id="btnPdf" data-mode="pdf">pdf파일</button>
+    </div>
+    <div class="desc">
+      <b>[제출]</b>을 누르면 작성한 SWOT 분석이 Word(docx)·PDF 파일로 <b>김유열 강사 Gmail(kyouyeol9287@gmail.com)</b>에 자동 전송됩니다.<br>
+      [docx파일]·[pdf파일]은 같은 내용을 내 기기(PC·휴대폰)에 파일로 저장합니다.
+    </div>
+    <div class="status" id="status"></div>
+    <div class="saved" id="savedNote">입력 중인 내용은 이 기기에 임시 저장됩니다.</div>
+  </form>
+</div>
+
+<!-- PDF 렌더링용 가로 A4 레이아웃 -->
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+ *  설정
+ * ============================================================ */
+var CONFIG = {
+  WEBHOOK_URL: 'https://hook.us2.make.com/lwwiv4ewq7v9yh55avxf1pkhopjf2js2',  // Make 「SWOT 입력폼 → 김유열 Gmail 자동발송(docx·pdf)」 시나리오 웹훅
+  TO_EMAIL: 'kyouyeol9287@gmail.com',
+  INSTRUCTOR: '김유열 강사'
+};
+var KEYS = ['S', 'W', 'O', 'T'];
+var LABEL = { S: '[ S, 강점 ]', W: '[ W, 약점 ]', O: '[ O, 기회 ]', T: '[ T, 위협 ]' };
+var PH = {
+  S: ['예) 20년 재배 경험과 안정적인 생산기술', '예) 단골 직거래 고객 300명 확보', '예) GAP 인증 보유'],
+  W: ['예) 온라인 마케팅 경험 부족', '예) 저온저장고 등 저장시설 부족', '예) 가족 노동력 의존, 인력 부족'],
+  O: ['예) 로컬푸드·직거래 소비 증가', '예) 지자체 6차산업·스마트팜 지원사업 확대', '예) 체험·치유농업 수요 증가'],
+  T: ['예) 기후변화로 인한 생산 불안정', '예) 인건비·자재비 상승', '예) 수입 농산물 증가와 가격 경쟁']
+};
+var DRAFT_KEY = 'swot_form_draft_v1';
+function $(id) { return document.getElementById(id); }
+
+/* ---------- 입력칸 만들기 ---------- */
+KEYS.forEach(function (k) {
+  var cell = document.querySelector('.cell[data-k="' + k + '"]');
+  for (var i = 1; i <= 3; i++) {
+    var d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = '<span class="mark">○</span><textarea rows="1" maxlength="150" id="' + k + i + '" placeholder="' + PH[k][i - 1] + '"></textarea>';
+    cell.appendChild(d);
+  }
+});
+function autoGrow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+document.querySelectorAll('textarea').forEach(function (t) { t.addEventListener('input', function () { autoGrow(t); }); });
+
+/* ---------- 연락처 자동 하이픈 ---------- */
+$('phone').addEventListener('input', function () {
+  var v = this.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 7) v = v.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
+  else if (v.length > 3) v = v.replace(/(\d{3})(\d+)/, '$1-$2');
+  this.value = v;
+});
+
+/* ---------- 임시 저장 ---------- */
+var FIELDS = ['writer', 'phone', 'farmName'].concat(KEYS.reduce(function (a, k) { return a.concat([k + 1, k + 2, k + 3]); }, []));
+var saveTimer;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; });
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(o)); $('savedNote').textContent = '임시 저장됨 ' + new Date().toLocaleTimeString('ko-KR'); } catch (e) {}
+  }, 500);
+}
+function loadDraft() {
+  try {
+    var o = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (!o) return;
+    FIELDS.forEach(function (f) { if (o[f] != null) $(f).value = o[f]; });
+  } catch (e) {}
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function refreshErrors() {
+  if ($('writer').value.trim()) $('writerErr').classList.remove('show');
+  if ($('farmName').value.trim()) $('farmErr').classList.remove('show');
+  var allOk = KEYS.every(function (k) { return [1, 2, 3].some(function (i) { return $(k + i).value.trim(); }); });
+  if (allOk) $('gridErr').classList.remove('show');
+  KEYS.forEach(function (k) { if ([1, 2, 3].some(function (i) { return $(k + i).value.trim(); })) $(k + 1).classList.remove('invalid'); });
+  if (!document.querySelector('.err.show') && $('status').classList.contains('bad')) $('status').className = 'status';
+}
+FIELDS.forEach(function (f) { $(f).addEventListener('input', function () { $(f).classList.remove('invalid'); refreshErrors(); saveDraft(); }); });
+
+/* ---------- 데이터 수집·검사 ---------- */
+function collect() {
+  var d = { writer: $('writer').value.trim(), phone: $('phone').value.trim(), farm: $('farmName').value.trim().replace(/농장$/, '') };
+  KEYS.forEach(function (k) { d[k] = [1, 2, 3].map(function (i) { return $(k + i).value.trim(); }); });
+  return d;
+}
+function validate(d) {
+  var ok = true, first = null;
+  document.querySelectorAll('.err').forEach(function (e) { e.classList.remove('show'); });
+  if (!d.writer) { ok = false; $('writer').classList.add('invalid'); $('writerErr').classList.add('show'); first = first || $('writer'); }
+  if (!d.farm) { ok = false; $('farmName').classList.add('invalid'); $('farmErr').classList.add('show'); first = first || $('farmName'); }
+  KEYS.forEach(function (k) {
+    if (!d[k].some(Boolean)) { ok = false; $(k + 1).classList.add('invalid'); $('gridErr').classList.add('show'); first = first || $(k + 1); }
+  });
+  if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { first.focus({ preventScroll: true }); }, 350); }
+  return ok;
+}
+
+/* ---------- 날짜·이스케이프 ---------- */
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function nowText() { var t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) + ' ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); }
+function ymd() { var t = new Date(); return '' + t.getFullYear() + pad2(t.getMonth() + 1) + pad2(t.getDate()); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function xesc(s) { return esc(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+function safeName(s) { return String(s).replace(/[\\\/:*?"<>|\s]+/g, '_'); }
+
+/* ============================================================
+ *  Word(docx) 만들기 - 가로 A4, 맑은 고딕, 원본 양식(2×2 표)
+ * ============================================================ */
+function buildDocx(d) {
+  var F = '<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" w:cs="Malgun Gothic"/>';
+  function run(text, sz, bold) {
+    return '<w:r><w:rPr>' + F + (bold ? '<w:b/><w:bCs/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + xesc(text) + '</w:t></w:r>';
+  }
+  function para(inner, opt) {
+    opt = opt || {};
+    return '<w:p><w:pPr>' + (opt.center ? '<w:jc w:val="center"/>' : '') +
+      '<w:spacing w:before="' + (opt.before || 0) + '" w:after="' + (opt.after || 0) + '" w:line="320" w:lineRule="auto"/>' +
+      (opt.hang ? '<w:ind w:left="340" w:hanging="340"/>' : '') + '</w:pPr>' + inner + '</w:p>';
+  }
+  var W = 7285;
+  function hdrCell(k) {
+    return '<w:tc><w:tcPr><w:tcW w:w="' + W + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>' + para(run(LABEL[k], 24, true), { center: true }) + '</w:tc>';
+  }
+  function bodyCell(k) {
+    var ps = d[k].map(function (v) { return para(run('○ ' + v, 22, false), { before: 200, after: 120, hang: true }); }).join('');
+    return '<w:tc><w:tcPr><w:tcW w:w="' + W + '" w:type="dxa"/></w:tcPr>' + ps + '</w:tc>';
+  }
+  function row(cells, h, rule) { return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + h + '" w:hRule="' + rule + '"/></w:trPr>' + cells + '</w:tr>'; }
+  var tbl =
+    '<w:tbl><w:tblPr><w:tblW w:w="14570" w:type="dxa"/><w:tblLayout w:type="fixed"/>' +
+    '<w:tblBorders><w:top w:val="single" w:sz="12" w:color="000000"/><w:left w:val="single" w:sz="12" w:color="000000"/><w:bottom w:val="single" w:sz="12" w:color="000000"/><w:right w:val="single" w:sz="12" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:color="000000"/></w:tblBorders>' +
+    '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="150" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+    '<w:tblGrid><w:gridCol w:w="' + W + '"/><w:gridCol w:w="' + W + '"/></w:tblGrid>' +
+    row(hdrCell('S') + hdrCell('W'), 460, 'atLeast') +
+    row(bodyCell('S') + bodyCell('W'), 3500, 'atLeast') +
+    row(hdrCell('O') + hdrCell('T'), 460, 'atLeast') +
+    row(bodyCell('O') + bodyCell('T'), 3500, 'atLeast') +
+    '</w:tbl>';
+  var body =
+    para(run('※ ( ' + d.farm + ' )농장 SWOT 분석', 32, true), { after: 200 }) + tbl +
+    '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+  var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>' + F +
+    '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+  var zip = new JSZip();
+  zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.folder('_rels').file('.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.folder('word').file('document.xml', docXml);
+  zip.folder('word').file('styles.xml', styles);
+  zip.folder('word').folder('_rels').file('document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  return zip.generateAsync({ type: 'base64', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+/* ============================================================
+ *  PDF 만들기 - 가로 A4 한 장 (화면 밖 레이아웃을 이미지로 변환)
+ * ============================================================ */
+function buildPdf(d) {
+  var pa = $('printArea');
+  function cell(k) { return d[k].map(function (v) { return '<p class="pi">○ ' + esc(v) + '</p>'; }).join(''); }
+  pa.innerHTML =
+    '<div class="ptitle">※ ( ' + esc(d.farm) + ' )농장 SWOT 분석</div>' +
+    '<table><tr><th>' + LABEL.S + '</th><th>' + LABEL.W + '</th></tr>' +
+    '<tr><td>' + cell('S') + '</td><td>' + cell('W') + '</td></tr>' +
+    '<tr><th>' + LABEL.O + '</th><th>' + LABEL.T + '</th></tr>' +
+    '<tr><td>' + cell('O') + '</td><td>' + cell('T') + '</td></tr></table>' +
+    '<div class="pfoot">- 1 -</div>';
+  return html2canvas(pa, { scale: 2, backgroundColor: '#ffffff', width: 1123, height: 794, windowWidth: 1123, logging: false })
+    .then(function (canvas) {
+      var pdf = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 297, 210);
+      return pdf.output('datauristring').split(',')[1];
+    });
+}
+
+/* ---------- 메일 본문 ---------- */
+function buildSubject(d, stamp, mode) {
+  var tag = mode === 'docx' ? 'docx' : mode === 'pdf' ? 'pdf' : 'docx+pdf';
+  return '[SWOT 분석 접수] ' + d.writer + '(' + d.farm + '농장) - ' + stamp;
+}
+function buildMailHtml(d, stamp, mode) {
+  var th = 'border:1px solid #555;background:#F2F2F2;padding:8px;text-align:center;font-weight:bold;width:50%;';
+  var td = 'border:1px solid #555;padding:8px 12px;vertical-align:top;line-height:1.6;';
+  function list(k) { return d[k].filter(Boolean).map(function (v) { return '○ ' + esc(v); }).join('<br>') || '-'; }
+  var files = mode === 'docx' ? 'Word(docx)' : mode === 'pdf' ? 'PDF' : 'Word(docx) · PDF';
+  return '<div style="font-family:\'Malgun Gothic\',sans-serif;font-size:14px;color:#222;max-width:820px">' +
+    '<p>새 「농장 SWOT 분석」이 접수되었습니다. (접수일시: ' + esc(stamp) + ' · 첨부: ' + files + ')</p>' +
+    '<h2 style="margin:14px 0">※ ( ' + esc(d.farm) + ' )농장 SWOT 분석</h2>' +
+    '<table style="border-collapse:collapse;width:100%">' +
+    '<tr><th style="' + th + '">[ S, 강점 ]</th><th style="' + th + '">[ W, 약점 ]</th></tr>' +
+    '<tr><td style="' + td + '">' + list('S') + '</td><td style="' + td + '">' + list('W') + '</td></tr>' +
+    '<tr><th style="' + th + '">[ O, 기회 ]</th><th style="' + th + '">[ T, 위협 ]</th></tr>' +
+    '<tr><td style="' + td + '">' + list('O') + '</td><td style="' + td + '">' + list('T') + '</td></tr></table>' +
+    '<p style="margin-top:16px">작성자 : <b>' + esc(d.writer) + '</b>' + (d.phone ? ' / ' + esc(d.phone) : '') + '</p>' +
+    '<p style="font-weight:bold;font-size:16px">' + esc(CONFIG.INSTRUCTOR) + ' 귀하</p></div>';
+}
+
+/* ============================================================
+ *  전송 - Make 웹훅 → 김유열 Gmail (첨부파일 포함)
+ * ============================================================ */
+function sendToMail(d, mode, files) {
+  if (navigator.onLine === false) return Promise.reject(new Error('인터넷에 연결되어 있지 않습니다.'));
+  var stamp = nowText();
+  var base = 'SWOT분석_' + safeName(d.farm) + '농장_' + safeName(d.writer) + '_' + ymd();
+  var body = new URLSearchParams();
+  body.append('mode', mode);
+  body.append('subject', buildSubject(d, stamp, mode));
+  body.append('html', buildMailHtml(d, stamp, mode));
+  body.append('name', d.writer);
+  body.append('phone', d.phone);
+  body.append('farmName', d.farm);
+  body.append('submittedAt', stamp);
+  if (files.docx) { body.append('docx', files.docx); body.append('docxName', base + '.docx'); }
+  if (files.pdf) { body.append('pdf', files.pdf); body.append('pdfName', base + '.pdf'); }
+  // Make 시나리오가 {"ok":true}와 CORS 허용 헤더로 응답하므로 실제 접수 여부를 확인함
+  // (예전 no-cors 방식은 웹훅이 삭제돼도 '제출 완료'로 표시되는 문제가 있었음)
+  return fetch(CONFIG.WEBHOOK_URL, { method: 'POST', body: body })
+    .catch(function () { throw new Error('전송 중 네트워크 오류가 발생했습니다.'); })
+    .then(function (res) {
+      if (!res.ok) throw new Error('메일 서버가 접수하지 않았습니다(오류 ' + res.status + ').');
+      return { stamp: stamp, base: base };
+    });
+}
+
+/* ---------- 내 기기 저장 링크 ---------- */
+function dlLink(b64, name, mime, label) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], { type: mime }));
+  return '<a href="' + url + '" download="' + esc(name) + '">' + label + '</a>';
+}
+function showStatus(cls, html) { var s = $('status'); s.className = 'status show ' + cls; s.innerHTML = html; }
+function setBusy(b) { ['btnSubmit', 'btnDocx', 'btnPdf'].forEach(function (id) { $(id).disabled = b; }); }
+
+/* ---------- 버튼 처리 ---------- */
+var busy = false;
+function handle(mode) {
+  if (busy) return;
+  var d = collect();
+  if (!validate(d)) { showStatus('bad', '빨간색으로 표시된 항목을 확인해 주세요.'); return; }
+  if (typeof JSZip === 'undefined' || typeof html2canvas === 'undefined' || !window.jspdf) {
+    showStatus('bad', '파일 변환 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.'); return;
+  }
+  busy = true; setBusy(true);
+  var label = mode === 'docx' ? 'Word(docx) 파일' : mode === 'pdf' ? 'PDF 파일' : 'Word·PDF 파일';
+  showStatus('ing', '⏳ ' + label + '을 만들어 전송하는 중입니다… 잠시만 기다려 주세요.');
+  var files = {};
+  var jobs = [];
+  if (mode !== 'pdf') jobs.push(buildDocx(d).then(function (b) { files.docx = b; }));
+  if (mode !== 'docx') jobs.push(buildPdf(d).then(function (b) { files.pdf = b; }));
+  Promise.all(jobs)
+    .then(function () { return sendToMail(d, mode, files); })
+    .then(function (r) {
+      var links = '';
+      if (files.docx) links += dlLink(files.docx, r.base + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '📄 Word 파일 내 기기에 저장');
+      if (files.pdf) links += dlLink(files.pdf, r.base + '.pdf', 'application/pdf', '📕 PDF 파일 내 기기에 저장');
+      showStatus('ok', '✔ 제출 완료! SWOT 분석(<b>' + label + '</b>)이 김유열 강사 Gmail로 전송되었습니다. (' + r.stamp + ')<br>' + links);
+    })
+    .catch(function (e) {
+      var links = '';
+      if (files.docx) links += dlLink(files.docx, 'SWOT분석_' + safeName(d.farm) + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '📄 Word 파일 저장');
+      if (files.pdf) links += dlLink(files.pdf, 'SWOT분석_' + safeName(d.farm) + '.pdf', 'application/pdf', '📕 PDF 파일 저장');
+      showStatus('bad', '전송하지 못했습니다: ' + esc(e.message || e) + '<br>잠시 후 다시 눌러 주세요. 계속 안 되면 아래 파일을 저장해 ' + CONFIG.TO_EMAIL + ' 로 직접 보내 주세요.<br>' + links);
+    })
+    .then(function () { busy = false; setBusy(false); });
+}
+/* ---------- 내 기기에 파일 저장 (docx파일 / pdf파일 버튼) ---------- */
+function saveLocal(kind) {
+  if (busy) return;
+  var d = collect();
+  if (!validate(d)) { showStatus('bad', '빨간색으로 표시된 항목을 확인해 주세요.'); return; }
+  if (typeof JSZip === 'undefined' || typeof html2canvas === 'undefined' || !window.jspdf) {
+    showStatus('bad', '파일 변환 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 페이지를 새로고침해 주세요.'); return;
+  }
+  busy = true; setBusy(true);
+  showStatus('ing', '⏳ ' + (kind === 'docx' ? 'Word' : 'PDF') + ' 파일을 만드는 중입니다…');
+  var name = 'SWOT분석_' + safeName(d.farm) + '농장_' + safeName(d.writer) + '_' + ymd() + '.' + kind;
+  var mime = kind === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf';
+  (kind === 'docx' ? buildDocx(d) : buildPdf(d)).then(function (b64) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([arr], { type: mime })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    showStatus('ok', '✔ ' + esc(name) + ' 파일을 내 기기에 저장했습니다.<br>강사님께 보내려면 <b>[제출]</b>을 눌러 주세요.');
+  }).catch(function (e) {
+    showStatus('bad', '파일을 만들지 못했습니다: ' + esc(e.message || e));
+  }).then(function () { busy = false; setBusy(false); });
+}
+$('btnSubmit').addEventListener('click', function () { handle('both'); });
+$('btnDocx').addEventListener('click', function () { saveLocal('docx'); });
+$('btnPdf').addEventListener('click', function () { saveLocal('pdf'); });
+
+/* ---------- 초기화 ---------- */
+function resetForm() {
+  clearTimeout(saveTimer);
+  FIELDS.forEach(function (f) { $(f).value = ''; $(f).classList.remove('invalid'); });
+  document.querySelectorAll('textarea').forEach(autoGrow);
+  document.querySelectorAll('.err').forEach(function (e) { e.classList.remove('show'); });
+  clearDraft();
+  $('status').className = 'status';
+  $('resetAsk').classList.remove('show');
+  $('savedNote').textContent = '모두 지웠습니다. 새로 작성해 주세요.';
+  window.scrollTo(0, 0);
+  setTimeout(function () { $('writer').focus({ preventScroll: true }); }, 300);
+}
+$('btnReset').addEventListener('click', function () { $('sampleAsk').classList.remove('show'); $('resetAsk').classList.add('show'); });
+$('btnResetNo').addEventListener('click', function () { $('resetAsk').classList.remove('show'); });
+$('btnResetYes').addEventListener('click', resetForm);
+
+/* ============================================================
+ *  품목별 SWOT 예시 (품목명 버튼)
+ *  형식: 이름, 이모지, 예시 농장명, S/W/O/T 각 3개
+ * ============================================================ */
+var CROPS = [
+  { n: '딸기', e: '🍓', farm: '햇살딸기',
+    S: ['시설하우스 고설 수경재배 시설과 양액기·복합환경제어기 보유', '설향·킹스베리 10년 재배 경험으로 11월~5월 장기 연속 수확 기술 확보', 'GAP 인증 보유, 로컬푸드 직매장 납품과 단골 직거래 고객 확보'],
+    W: ['겨울철 난방비와 수확기 인건비 부담이 커서 경영비 비중이 높음', '2~4월 출하 집중 시기 가격 하락에 대응할 저온저장·선별 시설 부족', '온라인 판매·SNS 마케팅 경험 부족, 잼·건조딸기 등 가공상품 없음'],
+    O: ['딸기 따기 체험·딸기 디저트 카페 등 체험관광·6차산업 수요 증가', '스마트팜 ICT 융복합 확산, 에너지 절감시설 등 정부·지자체 지원사업 확대', '홍콩·싱가포르·동남아 중심 K-딸기 수출 수요 증가와 프리미엄 선물시장 성장'],
+    T: ['기후변화에 따른 고온·일조량 부족으로 생육 불량, 탄저병·응애 등 병해충 증가', '유가·전기요금·자재비·인건비 상승으로 수익성 악화', '딸기 재배면적 확대와 신규 스마트팜 진입으로 산지 간 가격·품질 경쟁 심화'] },
+  { n: '토마토', e: '🍅', farm: '토마토향기',
+    S: ['시설하우스 수경재배와 복합환경제어로 연중 안정 생산 체계 확보', '대추방울토마토 등 고당도 품종 재배 기술과 당도 선별 출하', 'GAP 인증, 학교급식·로컬푸드 직매장 안정 납품처 확보'],
+    W: ['난방비·인건비 비중이 높고 수확·선별 작업 노동력 부족', '여름철 고온기 품질 저하와 열과 발생 대응 미흡', '자체 브랜드·온라인 판매 경험 부족, 가공상품 없음'],
+    O: ['건강 간식·샐러드용 방울토마토 소비 증가', '스마트팜 ICT·에너지 절감시설 정부·지자체 지원 확대', '토마토 주스·건조토마토 가공과 수확 체험 등 6차산업 수요'],
+    T: ['토마토뿔나방·황화잎말림바이러스 등 병해충 확산', '에너지·자재·인건비 상승으로 수익성 악화', '대규모 스마트팜 신규 진입으로 가격 경쟁 심화'] },
+  { n: '수박', e: '🍉', farm: '꿀수박',
+    S: ['하우스 시설수박 15년 재배 경험, 접목·착과 관리 기술 보유', '농협 공선출하회 참여로 당도 선별 출하, 품질 신뢰 확보', '봄·가을 2기작 작형으로 출하 시기 분산'],
+    W: ['고령화·인력 부족으로 덩굴 정리·수확 작업 부담 큼', '대과 위주 생산으로 1~2인 가구 소비 트렌드 대응 부족', '직거래·온라인 판로가 약하고 산지유통인 의존도 높음'],
+    O: ['애플수박 등 소형·이색 수박 수요 증가', '스마트팜 시설 현대화·자동 관수·환경제어 지원사업 확대', '컷팅수박·수박주스 등 편의형 가공 시장 성장'],
+    T: ['장마·폭염과 일조량 부족에 따른 품질 저하', '여름 날씨에 따라 소비와 가격 변동 폭이 큼', '덩굴마름병·탄저병 등 병해와 연작장해 증가'] },
+  { n: '참외', e: '🍈', farm: '금빛참외',
+    S: ['참외 주산지에 위치, 지역 공동 브랜드 인지도 활용 가능', '하우스 참외 20년 재배 경험, 조기 출하 기술 보유', '농협 공동선별·공동출하로 안정적 판로 확보'],
+    W: ['수확·선별 작업 집중으로 인력 부족, 외국인 근로자 의존', '발효과·기형과 등 비상품과 처리 방안 부족', '직거래 고객 기반과 온라인 마케팅 역량 부족'],
+    O: ['소포장·세척 참외 등 편의형 과일 수요 증가', '참외 장아찌·음료 등 가공품과 체험관광 연계 가능', '동남아 중심 K-과일 수출 확대와 수출 지원사업'],
+    T: ['이상고온·저온 등 기상이변에 따른 생육 장해', '수박·체리 등 다른 여름 과일과의 소비 경쟁', '인건비·비닐·자재비 상승과 연작에 따른 토양 문제'] },
+  { n: '오이', e: '🥒', farm: '아삭오이',
+    S: ['시설오이(백다다기·취청) 연 2작 재배로 안정적 출하', '양액 재배·자동 환기 등 시설 관리 기술 보유', '공판장·대형 유통업체와 장기 거래 관계 구축'],
+    W: ['생육이 빨라 매일 수확해야 해 노동 부담 큼', '가격 등락이 심한 도매시장 출하 의존도 높음', '저장성이 낮아 출하 조절이 어렵고 선별·포장 시설 부족'],
+    O: ['샐러드·피클·오이소박이 등 다양한 소비 수요', '스마트팜 환경제어·자동화 장비 지원사업 확대', '학교급식·로컬푸드 직매장 등 친환경 오이 판로 확대'],
+    T: ['노균병·흰가루병·총채벌레 등 병해충 피해', '겨울철 난방비와 자재비 상승', '신규 시설 증가에 따른 공급 과잉과 가격 하락'] },
+  { n: '파프리카', e: '🫑', farm: '컬러파프리카',
+    S: ['유리온실·양액시설 보유, 장기재배 생산 기술 확보', '색상별(빨강·노랑·주황) 고품질 생산으로 수출 규격 대응', '수출 조직(영농조합) 참여로 일본 수출 실적 보유'],
+    W: ['초기 시설 투자비와 감가상각비 부담 큼', '난방·전기 등 에너지 비용 비중이 높음', '일본 수출 의존도가 높아 환율 변동에 취약'],
+    O: ['건강식·샐러드·도시락 등 국내 소비 확대', '미니 파프리카 등 간식용 품종 시장 성장', '스마트팜 혁신밸리·에너지 절감 지원사업 확대'],
+    T: ['엔화 약세 등 환율 변동과 수출 단가 하락', '바이러스병·담배가루이 등 병해충 확산', '네덜란드 등 해외 파프리카와의 수출시장 경쟁'] },
+  { n: '사과', e: '🍎', farm: '사과향기',
+    S: ['고지대 과원으로 일교차가 커 착색·당도 우수', '후지·홍로·시나노골드 등 품종 다양화로 출하기 분산', '저온저장고 보유로 연중 분산 출하 가능'],
+    W: ['고령화로 적과·수확기 인력 부족, 인건비 부담', '다축형·밀식 재배 전환 지연으로 노동 생산성 낮음', '소비자 직거래·브랜드 마케팅 역량 부족'],
+    O: ['프리미엄 사과·명절 선물 수요 증가', '다축형 과원·스마트 과수원 조성 지원사업 확대', '사과즙·사과칩·사과따기 체험 등 6차산업화 기회'],
+    T: ['기후변화로 재배 적지 북상, 착색 불량·일소 피해 증가', '탄저병·과수화상병 등 병해 확산 위험', '봄철 저온 냉해·우박 등 기상재해 증가'] },
+  { n: '배', e: '🍐', farm: '황금배',
+    S: ['신고·원황 등 배 25년 재배 경험과 대과 생산 기술', '지역 배 브랜드와 명절 선물용 고정 고객 확보', '저온저장고 활용 장기 저장·분산 출하 가능'],
+    W: ['명절 선물 수요 의존으로 비명절기 판매 부진', '대과 위주 생산으로 1~2인 가구 소비 대응 미흡', '인공수분·봉지씌우기 등 노동력 소요 많음'],
+    O: ['배즙·배도라지청 등 건강 가공식품 수요 증가', '미국·대만·베트남 등 한국 배 수출 시장 확대', '소과·고당도 신품종 보급과 과원 현대화 지원'],
+    T: ['과수화상병·검은별무늬병 등 병해 위험', '개화기 저온 피해와 태풍 등 기상재해 증가', '젊은 층의 배 소비 감소와 다른 과일과의 경쟁'] },
+  { n: '포도', e: '🍇', farm: '샤인포도',
+    S: ['샤인머스캣·캠벨얼리 비가림 재배 기술 보유', '고당도 선별 출하로 품질 신뢰 확보', '직거래 단골 고객과 택배 판매 체계 구축'],
+    W: ['송이 다듬기·봉지씌우기 등 수작업 노동 부담 큼', '샤인머스캣 단일 품종 의존도가 높아 가격 하락에 취약', '저장·선별 시설 부족으로 출하 조절 어려움'],
+    O: ['적색·흑색 계열 신품종으로 품종 차별화 가능', '홍콩·베트남 등 K-포도 수출 수요 지속', '포도주·주스 가공, 포도따기 체험 등 6차산업화'],
+    T: ['샤인머스캣 재배면적 급증에 따른 가격 하락과 품질 편차', '노균병·탄저병 등 병해 증가', '고온으로 인한 착색 불량·열과 피해'] },
+  { n: '감귤', e: '🍊', farm: '제주감귤',
+    S: ['제주 노지·하우스 감귤 재배 경험과 지역 대표 품목 인지도', '한라봉·천혜향·레드향 등 만감류 병행으로 출하기 분산', '감귤농협 계통출하와 직거래 고객 병행 판로 확보'],
+    W: ['고령화·인력 부족으로 수확기 인건비 부담 큼', '해거리와 비상품과 처리에 따른 소득 불안정', '하우스 난방비 부담, 개인 브랜드·온라인 마케팅 역량 부족'],
+    O: ['관광객 대상 감귤따기 체험·농장 카페 수요', '감귤 주스·잼·초콜릿 등 가공과 6차산업화 기회', '고품질 감귤 생산 기반·스마트팜 지원사업 확대'],
+    T: ['기후변화로 일소·열과와 신규 병해충 발생 증가', '수입 오렌지·만다린 등 수입 과일과 경쟁 심화', '택배비·자재비·인건비 상승으로 수익성 악화'] },
+  { n: '블루베리', e: '🫐', farm: '블루베리힐',
+    S: ['블루베리 10년 재배 경험과 무농약 인증 보유', '생과 직거래 고객 확보와 블루베리 따기 체험 운영', '냉동·잼 등 가공품 생산으로 비상품과 활용'],
+    W: ['수확 기간이 짧고 손 수확으로 인력 부담 큼', '저장성이 낮아 출하 시기 집중, 판매 부담', '홍보·온라인 판매 역량과 상세페이지 콘텐츠 부족'],
+    O: ['건강·슈퍼푸드 인식으로 생과·냉동 블루베리 수요 증가', '체험·치유농업과 연계한 체험농장 수요 확대', '6차산업 인증·가공시설 지원사업 활용 가능'],
+    T: ['미국·칠레산 수입 블루베리 증가로 가격 경쟁', '장마·폭염에 따른 열과·품질 저하', '신규 농가 증가로 국내 공급 과잉 우려'] },
+  { n: '고추', e: '🌶️', farm: '붉은고추',
+    S: ['건고추 20년 재배 경험과 태양초 건조 기술 보유', '고춧가루 가공·판매 경험과 지역 고추 브랜드 활용', '고춧가루 직거래 단골 고객 확보'],
+    W: ['정식·수확 등 노동력 집중, 기계화율 낮음', '건조 시설 노후화로 품질 균일성 부족', '판로가 수집상·장날 판매에 치우침'],
+    O: ['고추장·김치 등 전통 장류·김치 가공 수요', '고추 수확기·정식기 등 밭농업 기계화 지원 확대', '친환경·HACCP 고춧가루 등 안전 먹거리 프리미엄 시장'],
+    T: ['탄저병·담배나방·바이러스병 피해 증가', '중국산 고춧가루·냉동고추 수입 증가로 가격 경쟁', '폭우·폭염 등 기상이변으로 생산량 변동'] },
+  { n: '마늘', e: '🧄', farm: '토종마늘',
+    S: ['난지형 마늘 재배 경험과 씨마늘 자가 생산', '파종기·수확기 등 마늘 기계화 장비 보유', '깐마늘·다진마늘 소포장 판매 경험'],
+    W: ['저장·건조 시설 부족으로 출하 시기 선택 어려움', '수확·손질 작업의 인력 의존도 높음', '가격 등락 시 대응할 가공·판로 다변화 부족'],
+    O: ['흑마늘·마늘즙 등 건강 가공식품 수요 증가', '밭작물 공동경영체·기계화 지원사업 확대', '간편식(HMR)·외식업체 식재료 시장 성장'],
+    T: ['중국산 마늘 수입 증가로 가격 경쟁', '생산 과잉 시 가격 폭락과 수급 불안정', '따뜻한 겨울·봄철 이상기온에 따른 벌마늘 피해'] },
+  { n: '양파', e: '🧅', farm: '햇양파',
+    S: ['대규모 노지 양파 재배와 정식·수확 기계화 기반', '저온저장고 보유로 저장 후 분산 출하 가능', '농협 계약재배로 기본 판로 확보'],
+    W: ['정식·수확기 인력 집중, 외국인 근로자 의존', '노동 대비 수익성이 낮고 가격 변동 위험 큼', '가공·브랜드 상품 없음'],
+    O: ['양파즙·건조양파 등 건강 가공식품 수요', '밭작물 기계화·주산지 공동경영체 지원 확대', '외식·급식·식자재 업체와의 계약 거래 확대'],
+    T: ['수입 양파 증가와 생산 과잉 시 가격 폭락', '노균병·잎마름병 등 병해와 이상기온 피해', '비료·인건비 상승으로 경영비 증가'] },
+  { n: '쌀(벼)', e: '🌾', farm: '황금들녘',
+    S: ['경지정리된 논과 이앙기·콤바인 등 벼농사 기계 일체 보유', '친환경(무농약) 인증 쌀 생산 경험', 'RPC 계약재배로 안정적 판로 확보'],
+    W: ['쌀값 하락 시 수익성이 크게 낮아지는 단일 작목 구조', '자체 도정·포장 시설이 없고 브랜드 인지도 부족', '드론·스마트 농기계 등 신기술 도입 미흡'],
+    O: ['논콩·가루쌀 등 논 타작물 직불 지원 확대', '가루쌀·가공용 쌀 등 쌀 가공식품 시장 성장', '들녘경영체·공동영농 지원과 농작업 대행 수요'],
+    T: ['1인당 쌀 소비량 지속 감소', '재배면적 감축 등 정부 수급 정책에 따른 불확실성', '비료·유류·농기계 비용 상승'] },
+  { n: '표고버섯', e: '🍄', farm: '숲속표고',
+    S: ['참나무 원목·톱밥배지 재배 병행으로 연중 생산 체계', '무농약 인증과 생표고·건표고 직거래 고객 확보', '버섯 건조기·저온저장고 보유'],
+    W: ['배지 구입비와 냉난방 에너지 비용 부담', '수확·선별 수작업으로 인력 부족', '분말·차·장아찌 등 가공품 개발과 마케팅 역량 부족'],
+    O: ['비건·건강식 수요로 버섯 소비 증가', '임산물 6차산업·스마트 재배사 지원사업 활용 가능', '표고 따기 체험·산림 치유프로그램 등 융복합 기회'],
+    T: ['중국산 톱밥배지·건표고 수입 증가로 가격 경쟁', '여름철 고온에 따른 발생 불량과 푸른곰팡이 피해', '원목·배지·에너지 가격 상승'] }
+];
+/* 목록에 없는 품목용 공통 예시 ({p} = 입력한 품목명) */
+var GENERIC = {
+  S: ['{p} 재배 경험과 기본 생산기술 보유', '단골 직거래 고객과 지역 판로 확보', 'GAP 등 안전 인증 보유(또는 준비 중)'],
+  W: ['수확기 인력 부족과 인건비 부담', '저장·선별·가공 시설 부족', '온라인 판매·SNS 마케팅 경험 부족'],
+  O: ['로컬푸드·직거래 등 안전한 국산 {p} 소비 증가', '스마트팜·6차산업 정부·지자체 지원사업 확대', '{p} 가공품·체험관광 등 6차산업화 수요'],
+  T: ['기후변화로 인한 {p} 생산 불안정과 병해충 증가', '인건비·자재비·에너지 비용 상승', '수입 농산물 증가와 산지 간 가격 경쟁 심화']
+};
+
+var SWOT_FIELDS = KEYS.reduce(function (a, k) { return a.concat([k + 1, k + 2, k + 3]); }, []);
+var lastFill = null;   // 마지막으로 채운 예시(그대로면 확인 없이 다른 품목으로 바꿈)
+var pending = null;    // 확인 대기 중인 품목
+
+function makeSample(crop) {
+  var s = { farmName: crop.farm };
+  KEYS.forEach(function (k) { [0, 1, 2].forEach(function (i) { s[k + (i + 1)] = crop[k][i]; }); });
+  return s;
+}
+function genericCrop(name) {
+  var c = { n: name, e: '🌱', farm: name };
+  KEYS.forEach(function (k) { c[k] = GENERIC[k].map(function (t) { return t.split('{p}').join(name); }); });
+  return c;
+}
+/* 직접 입력한 SWOT 내용이 있는지 (예시 그대로면 '없음'으로 봄) */
+function hasOwnSwot() {
+  return SWOT_FIELDS.some(function (f) {
+    var v = $(f).value.trim();
+    return v && !(lastFill && lastFill[f] === v);
+  });
+}
+function markCrop(name) {
+  document.querySelectorAll('.crop').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-n') === name); });
+}
+function fillCrop(crop) {
+  clearTimeout(saveTimer);
+  var s = makeSample(crop);
+  SWOT_FIELDS.forEach(function (f) { $(f).value = s[f]; $(f).classList.remove('invalid'); });
+  // 농장명: 비어 있거나 이전 예시 농장명일 때만 바꿈 (직접 쓴 농장명은 유지)
+  var fn = $('farmName').value.trim();
+  if (!fn || (lastFill && lastFill.farmName === fn)) $('farmName').value = s.farmName;
+  else s.farmName = null;
+  $('farmName').classList.remove('invalid');
+  lastFill = s;
+  document.querySelectorAll('textarea').forEach(autoGrow);
+  document.querySelectorAll('.err').forEach(function (e) { e.classList.remove('show'); });
+  $('sampleAsk').classList.remove('show');
+  $('resetAsk').classList.remove('show');
+  markCrop(crop.n);
+  saveDraft();
+  showStatus('ok', crop.e + ' <b>' + esc(crop.n) + '</b> 품목 SWOT 예시를 채웠습니다.<br>내 농장 실정에 맞게 내용을 고친 뒤 <b>[제출]</b>을 눌러 주세요.');
+  $('swotForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function askCrop(crop) {
+  if (hasOwnSwot()) {
+    pending = crop;
+    $('resetAsk').classList.remove('show');
+    $('sampleAskMsg').textContent = '직접 입력한 SWOT 내용이 있습니다. [' + crop.n + '] 예시로 바꿀까요? (작성자·연락처는 그대로 유지)';
+    $('sampleAsk').classList.add('show');
+    $('sampleAsk').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else fillCrop(crop);
+}
+
+/* 품목 버튼 만들기 */
+CROPS.forEach(function (c) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'crop'; b.setAttribute('data-n', c.n);
+  b.textContent = c.e + ' ' + c.n;
+  b.addEventListener('click', function () { askCrop(c); });
+  $('cropBtns').appendChild(b);
+});
+function applyEtc() {
+  var name = $('cropEtc').value.trim();
+  if (!name) { $('cropEtc').classList.add('invalid'); $('cropEtc').focus(); return; }
+  $('cropEtc').classList.remove('invalid');
+  var hit = CROPS.filter(function (c) { return c.n === name || c.n.replace(/\(.*\)/, '') === name; })[0];
+  askCrop(hit || genericCrop(name));
+}
+$('btnCropEtc').addEventListener('click', applyEtc);
+$('cropEtc').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyEtc(); } });
+$('btnSampleYes').addEventListener('click', function () { if (pending) fillCrop(pending); pending = null; });
+$('btnSampleNo').addEventListener('click', function () { pending = null; $('sampleAsk').classList.remove('show'); });
+$('btnResetYes').addEventListener('click', function () { lastFill = null; pending = null; markCrop(''); $('cropEtc').value = ''; });
+
+/* ============================================================
+ *  🐄 축산(축종별) 예시 데이터 — 3개 입력폼 공통
+ *  (작성 요령 안내용 가상 예시: 사육규모·매출은 일반 농가 수준 예시)
+ * ============================================================ */
+var LIVE_DB = [
+  { k: '한우', e: '🐂', al: ['한우', '소', '비육우', '번식우', '한우번식', '한우비육'], farm: '푸른한우목장', reg: '홍천',
+    prim: [['한우 비육우 80두(우사)', 2310], ['한우 번식우 30두(우사)', 990], ['조사료(옥수수 사일리지·호밀)', 19800]],
+    etc: '축산(한우 번식·비육 일관사육)', cat: '외식중심형', sales: 800000,
+    proc: ['한우 곰탕(레토르트)', '한우 육포', '한우 떡갈비·불고기 밀키트'],
+    exp: ['한우 정육식당 운영', '송아지 먹이주기 체험', '목장 캠핑·바비큐'],
+    tasks: ['사료값 상승과 한우 도매가격 하락으로 적자가 우려되어 조사료 자가 생산 확대와 사료비 절감 방안이 필요합니다.',
+            '번식우 분만간격이 길고 송아지 폐사가 있어 발정탐지기·CCTV 등 스마트 축사 장비 도입 지원사업을 알고 싶습니다.',
+            '정육식당·가공품으로 부가가치를 높이고 싶어 식육즉석판매가공업 등 인허가와 HACCP 인증 방법이 필요합니다.'],
+    S: ['번식·비육 일관사육 15년 경력, 1++ 출현율이 높은 사양관리 기술 보유', '조사료포 자가 생산으로 경축순환 체계 구축', '지역 한우 브랜드·축협 계통출하로 안정적 판로 확보'],
+    W: ['사료비가 생산비의 절반 이상으로 가격 하락기 적자 위험이 큼', '축사 노후화와 악취 민원, 분뇨 처리 비용 부담', '직판·가공 경험과 농장 자체 브랜드 부족'],
+    O: ['명절 선물·고급육 수요와 한우 수출(홍콩·싱가포르 등) 확대', '스마트 축사(ICT)·조사료 생산 지원사업 확대', '정육식당·목장 캠핑 등 축산 체험관광 수요 증가'],
+    T: ['사육두수 증가로 도매가격 하락, 수입 소고기와 가격 경쟁', '럼피스킨·구제역 등 가축전염병 발생 위험', '사료 원료 국제가격·금리 상승에 따른 경영비 증가'],
+    cust: ['축협 공판장 경매·지역 한우 브랜드 경영체(계통출하)', '명절 선물세트를 찾는 개인·기업·기관', '온라인 정육 직거래 30~50대 가정', '정육식당·한식당·급식업체'],
+    val: ['1++ 등급 고급육, 축산물 이력제로 생산이력 공개', '무항생제·HACCP 농장 인증으로 믿고 먹는 한우', '자가 조사료 급여·깨끗한 축산농장 지정', '부위별 소포장·선물세트·곰탕 등 가공품'],
+    chan: ['축협 공판장 경매·한우 브랜드 계통출하', '농장 직영 정육식당·정육판매장', '온라인 직거래: 스마트스토어·자사몰(냉장 택배)', '식당·급식 B2B 직납, 로컬푸드직매장'],
+    act: ['번식(인공수정·분만) → 송아지 육성 → 비육(약 30개월령) 출하', 'TMR·조사료 급여, 체중·등급 관리', '방역·소독, 럼피스킨·구제역 백신 접종', '분뇨 퇴비화(경축순환), 도축·가공 위탁 및 판매'],
+    res: ['우사 3,300㎡(1,000평), 한우 110두(비육 80·번식 30)', '자동급이기·급수기·CCTV·발정탐지기', '조사료포 19,800㎡·농기계·퇴비사', '경영주 15년 사육 경력, 무항생제·HACCP 인증'],
+    part: ['축협·한우 브랜드 경영체: 출하·사료·자금', '공수의·가축병원: 방역·진료', '경종농가: 볏짚·퇴비 교환(경축순환)', '도축장·식육가공업체: 도축·가공 위탁', '축산물품질평가원·지자체: 등급판정·지원사업'],
+    cost: ['사료비(배합사료·조사료): 생산비의 50% 이상', '송아지 입식·인공수정·방역약품비', '고정비: 축사 감가상각비, 전기료, 대출이자, 인건비', '분뇨 처리비, 도축·가공·택배비'],
+    note: '사료비 절감과 1++ 출현율 향상이 수익의 핵심',
+    rev: ['공판장·브랜드 계통출하 60%', '정육식당·직판장 20%', '온라인 정육·선물세트 10%', '가공품(곰탕·육포) 7%', '송아지·퇴비 판매 3%'] },
+
+  { k: '젖소', e: '🐄', al: ['젖소', '낙농', '젖소낙농', '낙농목장', '원유', '목장우유', '홀스타인'], farm: '초록들낙농목장', reg: '평창',
+    prim: [['젖소 착유우 60두(우사)', 2640], ['육성우·건유우 30두(우사)', 990], ['조사료(옥수수 사일리지·호밀)', 23100]],
+    etc: '축산(낙농·원유 생산)', cat: '가공중심형', sales: 1200000,
+    proc: ['목장 우유(저온살균)', '수제 치즈(스트링·리코타)', '요거트·아이스크림'],
+    exp: ['치즈·피자 만들기 체험', '송아지 우유주기 체험', '목장 카페 운영'],
+    tasks: ['사료비 상승으로 원유 1kg당 생산비가 올라 조사료 자가 생산과 착유 효율 개선 방안이 필요합니다.',
+            '목장형 유가공(치즈·요거트)을 하고 싶어 유가공업 허가와 HACCP, 낙농체험목장 인증 절차를 알고 싶습니다.',
+            '하루 2회 착유 노동이 힘들어 로봇착유기·자동포유기 도입 지원사업과 인력 확보 방법이 필요합니다.'],
+    S: ['체세포·세균수 1등급 원유 생산 기술 보유', '원유 납유처(유업체 집유) 확보로 안정적 기본 소득', '목초지·조사료포 자가 보유'],
+    W: ['하루 2회 착유로 노동 집중, 후계 인력 부족', '사료비·시설 투자비 부담이 큼', '유가공 기술과 판매·마케팅 경험 부족'],
+    O: ['목장형 유가공(치즈·요거트) 프리미엄 시장 성장', '낙농체험목장·치유농업 연계 교육 수요', '로봇착유기·스마트 축사 정부 지원 확대'],
+    T: ['저출산으로 흰 우유 소비 감소', '미국·EU산 유제품 관세 철폐에 따른 수입 유제품 경쟁', '럼피스킨 등 질병과 축산 탄소중립 규제 강화'],
+    cust: ['유업체·낙농진흥회(원유 납유)', '목장 우유·치즈를 찾는 건강 지향 가정', '카페·베이커리·피자 전문점(B2B)', '낙농체험 유치원·학교 단체'],
+    val: ['1등급 원유로 목장에서 바로 만든 신선 유제품', 'HACCP 목장·무항생제 인증', '수제 치즈·요거트 등 목장형 유가공품', '송아지·치즈 만들기 체험 교육'],
+    chan: ['원유 납유: 유업체 집유(기본 판로)', '목장 직영 카페·판매장', '온라인 정기배송(냉장 택배)', '카페·베이커리 B2B 직납, 로컬푸드직매장'],
+    act: ['착유(1일 2회)·원유 위생관리', '번식·송아지 육성, TMR 사양관리', '조사료 생산·사일리지 제조', '유가공(치즈·요거트) 생산·체험 운영'],
+    res: ['우사 3,630㎡, 착유우 60두·육성우 30두', '착유시설(파이프라인·밀크탱크)·TMR 배합기', '조사료포 23,100㎡, 유가공실·체험장', '경영주 20년 낙농 경력, HACCP 인증'],
+    part: ['유업체·낙농진흥회: 집유·원유대금 정산', '낙농조합·사료회사: 사료·자재 공급', '수의사·유질 검사기관: 질병·유질 관리', '교육청·학교: 체험학습 연계', '지자체·농협: 시설·자금 지원'],
+    cost: ['사료비(배합사료·조사료)', '착유·냉각 전기료, 시설 감가상각비, 대출이자', '송아지 육성·번식·방역비, 인건비', '유가공 원부재료·포장재·택배비'],
+    note: '원유 1kg당 생산비 관리와 유질 등급 유지가 핵심',
+    rev: ['원유 납유 70%', '유가공품 직판·온라인 15%', '목장 카페·체험 8%', '송아지·도태우 판매 5%', '퇴비 판매 2%'] },
+
+  { k: '돼지', e: '🐖', al: ['돼지', '양돈', '돈육', '흑돼지', '한돈', '비육돈', '모돈'], farm: '건강한돈농장', reg: '홍성',
+    prim: [['모돈 150두 일관사육(돈사)', 3300], ['비육돈 1,500두(돈사)', 3300], ['분뇨 퇴비·액비화 시설', 660]],
+    etc: '축산(양돈 일관사육)', cat: '생산중심형', sales: 2000000,
+    proc: ['수제 햄·소시지', '돈가스(냉동 간편식)', '양념 돼지갈비·떡갈비'],
+    exp: ['소시지 만들기 체험', '농장 직영 정육식당', '양돈 견학·축산 교육'],
+    tasks: ['돈사 악취 민원이 있어 악취 저감 시설(바이오필터·안개분무)과 깨끗한 축산농장 지정 방법이 필요합니다.',
+            '아프리카돼지열병(ASF) 차단방역을 강화하고 싶어 방역시설(울타리·소독시설) 지원사업을 알고 싶습니다.',
+            'MSY(모돈당 출하두수)를 높이고 사료비를 줄이기 위해 스마트 양돈(ICT) 장비 도입 방안이 필요합니다.'],
+    S: ['모돈 일관사육 경영 노하우와 번식 관리 기술', '무항생제 인증, 계열·브랜드 돈육 안정 출하', '퇴비·액비를 경종농가와 연계하는 자원순환 체계'],
+    W: ['악취·분뇨 처리 비용과 주민 민원', '돼지 가격 변동이 커 수익이 불안정', '직판·가공 역량과 자체 브랜드 부족'],
+    O: ['숙성 삼겹살·흑돼지 등 프리미엄 돈육과 간편식 수요 증가', '스마트 양돈·악취 저감 시설 지원사업 확대', '햄·소시지 가공 6차산업화 기회'],
+    T: ['ASF·PED 등 가축전염병 발생 위험', '수입 돼지고기 증가로 가격 경쟁 심화', '사료 원료 국제가격·환율 상승'],
+    cust: ['축협·양돈 계열사·도매시장(대량 출하)', '정육점·삼겹살 전문식당', '학교·단체급식, 식자재 업체', '온라인 정육 구매 가정'],
+    val: ['무항생제·HACCP 인증 한돈', '도축 후 바로 공급하는 신선 냉장육·숙성 삼겹살', '축산물 이력제로 생산이력 공개', '수제 햄·소시지 등 가공품'],
+    chan: ['계열사·축협 출하, 도매시장 경매', '정육점·식당 직납', '온라인 직거래: 스마트스토어·자사몰', '농장 직영 정육판매장'],
+    act: ['교배·분만·이유 → 자돈·육성 → 비육(약 6개월령, 115kg 내외) 출하', '사료·온도·환기 등 돈사 환경관리', 'ASF 차단방역·소독·백신 접종', '분뇨 퇴비·액비화와 경종농가 공급'],
+    res: ['돈사 6,600㎡, 모돈 150두·비육돈 1,500두', '자동급이·환기·안개분무 악취 저감 장치', '퇴비사·액비저장조', '경영주 18년 양돈 경력, 무항생제·HACCP 인증'],
+    part: ['계열사·축협: 출하·사료·자금', '수의사·방역기관: 질병 진단·방역', '경종농가: 액비·퇴비 공급', '도축장·식육가공업체: 도축·가공 위탁', '대한한돈협회·지자체: 정보·지원사업'],
+    cost: ['사료비: 생산비의 60% 내외', '방역·약품·인공수정비', '고정비: 돈사 감가상각비, 전기료, 인건비(외국인 근로자 포함), 대출이자', '분뇨 처리비, 도축·운송비'],
+    note: 'MSY 향상과 사료요구율 개선이 수익의 핵심',
+    rev: ['계열·축협 출하 75%', '정육점·식당 직납 10%', '가공품(햄·소시지) 7%', '온라인 정육 5%', '퇴비·액비 판매 3%'] },
+
+  { k: '산란계', e: '🥚', al: ['산란계', '계란', '달걀', '유정란', '양계', '닭', '채란'], farm: '햇살알농장', reg: '김해',
+    prim: [['산란계 3만 수(개선 케이지 계사)', 3300], ['동물복지 평사 산란계 5천 수', 1650], ['계분 건조·퇴비화 시설', 660]],
+    etc: '축산(산란계 채란)', cat: '유통중심형', sales: 1000000,
+    proc: ['구운란·훈제란', '액란·에그샐러드', '계분 유기질 퇴비'],
+    exp: ['달걀 줍기 체험(동물복지 평사)', '카스텔라·쿠키 만들기 체험', '동물복지 농장 견학'],
+    tasks: ['강화된 산란계 사육밀도 기준(마리당 0.075㎡)에 맞춰 계사를 개선해야 해 시설 개선 지원과 자금 계획이 필요합니다.',
+            '해마다 고병원성 조류인플루엔자(AI) 위험이 있어 차단방역 시설과 방역 매뉴얼을 보완하고 싶습니다.',
+            '자체 브랜드 계란을 직접 팔고 싶어 식용란선별포장업 허가와 온라인 정기배송 방법을 알고 싶습니다.'],
+    S: ['자동 급이·집란·선별 설비로 하루 2만 개 이상 안정 채란', '동물복지 인증 평사 운영 경험', '식자재·마트 등 고정 납품처 확보'],
+    W: ['사료비 비중이 크고 계란 가격 변동에 취약', '노후 케이지 교체·사육밀도 개선 투자 부담', '자체 브랜드·직판 경험 부족'],
+    O: ['동물복지·유정란 등 프리미엄 계란 수요 증가', '구운란·액란 등 계란 가공식품 시장 성장', '식용란 선별포장 직판으로 유통 마진 확보'],
+    T: ['고병원성 AI 반복 발생과 살처분 위험', '수입 계란·정부 가격 안정 정책에 따른 가격 하락', '사료가·전기요금 상승'],
+    cust: ['식용란선별포장업체(GP센터)·계란 유통상', '대형마트·식자재 업체·제과점', '동물복지·유정란을 찾는 가정', '학교급식·로컬푸드직매장'],
+    val: ['동물복지·HACCP 인증 신선란', '산란일자 표시, 당일 집란·당일 출하', '무항생제 사육으로 믿고 먹는 계란', '구운란·액란 등 간편 가공란'],
+    chan: ['GP센터(식용란선별포장업) 납품', '대형마트·식자재 업체 직납', '온라인 정기배송(동물복지란)', '로컬푸드직매장·농장 직판'],
+    act: ['병아리 입추 → 육성(약 18주령) → 산란(20주령~) → 노계 도태', '집란·선별·세척·포장', '사료·점등·환기 등 계사 환경관리', 'AI 차단방역·소독·출입 통제'],
+    res: ['계사 4,950㎡, 산란계 3.5만 수', '자동 급이기·집란기·계란 선별기', '계분 건조·퇴비화 시설', '경영주 12년 양계 경력, 동물복지·HACCP 인증'],
+    part: ['사료회사·부화장: 사료·병아리 공급', 'GP센터·계란 유통업체: 선별·판매', '방역기관·수의사: AI 예찰·방역', '대한산란계협회: 시세·정보', '지자체: 방역·시설 지원'],
+    cost: ['사료비: 생산비의 절반 이상', '병아리 구입·육성비', '고정비: 계사 감가상각비, 전기료, 인건비, 대출이자', '난좌·포장재·운송비'],
+    note: '산란율·폐사율 관리와 AI 차단방역이 수익의 핵심',
+    rev: ['GP센터·유통상 납품 55%', '마트·식자재 직납 20%', '온라인 동물복지란 10%', '가공란(구운란·액란) 10%', '노계·퇴비 판매 5%'] },
+
+  { k: '육계', e: '🍗', al: ['육계', '닭고기', '브로일러', '삼계', '육용닭'], farm: '맑은숲육계농장', reg: '익산',
+    prim: [['육계 5만 수(무창계사, 연 5~6회전)', 3300], ['삼계 2만 수(무창계사)', 1650], ['계분 퇴비화 시설', 660]],
+    etc: '축산(육계 계열 위탁사육)', cat: '생산중심형', sales: 450000,
+    proc: ['닭가슴살 간편식', '훈제 닭', '삼계탕(레토르트)'],
+    exp: ['농장 견학·축산 교육(방역구역 밖)', '닭백숙·삼계탕 식당 연계', '계분 퇴비 활용 텃밭 체험'],
+    tasks: ['계열사 위탁 사육수수료에 의존해 출하체중·사료요구율을 높여 생산성 인센티브를 받는 방안이 필요합니다.',
+            '여름철 폭염 폐사와 겨울철 난방비 부담이 커서 쿨링패드·자동환경제어 등 스마트 계사 지원사업을 알고 싶습니다.',
+            'AI 차단방역 강화와 깔짚·계분 퇴비 처리 방법을 개선하고 싶습니다.'],
+    S: ['계열 위탁계약으로 병아리·사료 안정 공급과 판로 확보', '무창계사 자동 환경관리 운영 경험', '연 5~6회전 안정 생산 체계'],
+    W: ['위탁수수료 구조로 수익 상한이 있음', '폭염·혹한기 에너지 비용과 폐사 위험', '자체 브랜드·직판 경로 없음'],
+    O: ['닭가슴살 등 단백질 간편식 수요 증가', '스마트 계사·에너지 절감 시설 지원 확대', '동물복지·무항생제 육계 프리미엄 시장'],
+    T: ['고병원성 AI 발생 시 입추 제한·살처분', '브라질 등 수입 닭고기 증가', '계열사 계약조건 변경과 경영비 상승'],
+    cust: ['육계 계열사(위탁 사육계약)', '치킨 프랜차이즈·식자재 업체(계열 유통)', '동물복지·무항생제 닭을 찾는 가정', '삼계탕·백숙 식당'],
+    val: ['무항생제·HACCP 인증 신선 닭', '균일한 출하체중과 높은 육성률', '동물복지 사육 환경', '삼계탕·훈제 등 가공품'],
+    chan: ['계열사 출하(기본 판로)', '삼계탕·백숙 식당 직납', '온라인 가공품 판매', '로컬푸드직매장'],
+    act: ['입추 → 육성(약 35일) → 출하 → 청소·소독(공사 기간)', '온습도·환기·조명 계사 환경관리', 'AI 차단방역·출입 통제', '깔짚 관리·계분 퇴비화'],
+    res: ['무창계사 4,950㎡, 연 35만 수 출하 규모', '자동환경제어·쿨링패드·자동급이 설비', '계분 퇴비사', '경영주 10년 육계 사육 경력, HACCP 인증'],
+    part: ['육계 계열사: 병아리·사료·출하', '수의사·방역기관: 질병 관리', '경종농가: 계분 퇴비 공급', '한국육계협회: 정보·교육', '지자체: 방역·시설 지원'],
+    cost: ['깔짚·연료·전기료(위탁 시 농가 부담 항목)', '인건비', '계사 감가상각비·대출이자', '계분 처리·방역비'],
+    note: '육성률·출하체중·사료요구율(생산성 지수) 향상이 수익의 핵심',
+    rev: ['계열 위탁 사육수수료 80%', '생산성 인센티브 10%', '계분 퇴비 판매 5%', '가공품·식당 납품 5%'] },
+
+  { k: '토종닭', e: '🐓', al: ['토종닭', '재래닭', '오골계', '방사닭', '토종계'], farm: '숲속토종닭농장', reg: '공주',
+    prim: [['토종닭 1만 수(평사·방사)', 2310], ['오골계 2천 수(평사)', 660], ['산지 방사장', 6600]],
+    etc: '축산(토종닭 방사 사육)', cat: '외식중심형', sales: 350000,
+    proc: ['토종닭 백숙·닭볶음탕 밀키트', '삼계탕(레토르트)', '토종닭 유정란'],
+    exp: ['토종닭 백숙 식당 운영', '유정란 줍기 체험', '숲속 방사 농장 견학'],
+    tasks: ['판매가 식당 수요에 좌우되어 백숙 밀키트 등 가공품과 온라인 판로를 만들고 싶습니다.',
+            '방사 사육이라 야생조류에 의한 AI 위험이 있어 방사장 차단방역 방법과 시설 지원이 필요합니다.',
+            '토종닭 품종 인증과 농장 브랜드를 만들어 일반 육계와 차별화하고 싶습니다.'],
+    S: ['산지 방사 사육으로 육질이 쫄깃한 토종닭 생산', '직영 백숙 식당 운영 경험과 단골 고객', '오골계 등 특수 품종 병행 사육'],
+    W: ['사육 기간이 길어(약 70~80일) 생산비가 높음', '도계·가공 시설이 없어 위탁 의존', '온라인 판매·마케팅 경험 부족'],
+    O: ['보양식·건강식 수요, 여름 복날 특수', '밀키트·간편식 시장 성장', '농가맛집·농촌관광 연계 지원사업'],
+    T: ['방사 사육의 AI·야생동물 피해 위험', '저가 육계와의 가격 경쟁', '사료비·인건비 상승'],
+    cust: ['토종닭 백숙·삼계탕 식당', '보양식을 찾는 40~60대 가정', '복날·명절 단체 주문(기업·모임)', '농촌관광 방문객'],
+    val: ['산지 방사로 키운 쫄깃한 국산 토종닭', '무항생제 사육·생산이력 공개', '농장 직영 백숙 식당의 신선한 맛', '밀키트·레토르트 간편 보양식'],
+    chan: ['식당 직납(생닭·도계육)', '농장 직영 식당·판매장', '온라인 밀키트 판매(냉장·냉동 택배)', '로컬푸드직매장·직거래 장터'],
+    act: ['병아리 입추 → 방사 육성(약 70~80일) → 출하', '방사장·계사 환경관리, 사료·풀 급여', 'AI 차단방역·야생동물 차단', '도계·가공 위탁, 식당 운영'],
+    res: ['평사 계사 2,970㎡·산지 방사장 6,600㎡', '토종닭 1만 수·오골계 2천 수', '직영 식당·판매장', '경영주 12년 사육 경력, 무항생제 인증'],
+    part: ['토종닭 종계·부화장: 병아리 공급', '도계장·가공 위탁업체', '수의사·방역기관', '지역 식당·관광업체: 판로', '지자체: 농가맛집·관광 지원'],
+    cost: ['사료비', '병아리 구입비', '고정비: 계사·식당 감가상각비, 인건비, 대출이자', '도계·가공 위탁비, 포장·택배비'],
+    note: '식당·가공 등 직판 비중을 높여 부가가치를 확보하는 것이 핵심',
+    rev: ['식당 직납 35%', '직영 식당 30%', '밀키트·가공품 20%', '유정란 판매 10%', '체험·기타 5%'] },
+
+  { k: '흑염소', e: '🐐', al: ['흑염소', '염소', '산양', '재래흑염소'], farm: '산골흑염소목장', reg: '화순',
+    prim: [['흑염소 150두(축사·방목)', 1650], ['번식 흑염소 50두(축사)', 990], ['조사료(목초지)', 13200]],
+    etc: '축산(흑염소 번식·비육)', cat: '가공중심형', sales: 300000,
+    proc: ['흑염소 진액(즙)', '흑염소탕(간편식)', '흑염소 곰탕'],
+    exp: ['아기 염소 먹이주기 체험', '흑염소 요리 식당 운영', '목장 산책·캠핑'],
+    tasks: ['흑염소 진액 가공을 위탁하고 있어 직접 가공을 위한 식품제조업 허가와 HACCP 방법을 알고 싶습니다.',
+            '흑염소 이력제 시행에 맞춰 개체 관리와 귀표 부착 등 사양관리 체계를 갖추고 싶습니다.',
+            '건강원 납품 위주라 가격이 불안정해 진액 브랜드와 온라인 판로를 만들고 싶습니다.'],
+    S: ['방목·축사 병행 사육으로 건강한 흑염소 생산', '목초지 자가 보유로 조사료비 절감', '진액 가공 위탁 판매 경험'],
+    W: ['번식률·증체 관리 기술 부족', '도축·가공 시설 부족으로 위탁 의존', '건강원 납품 위주로 판로 단조'],
+    O: ['보양·건강식품 수요 증가', '흑염소 이력제 도입으로 국산 신뢰도 상승', '체험목장·치유농업 연계'],
+    T: ['호주산 등 수입 염소고기 증가', '구제역 등 질병', '사료비 상승과 사육 노동력 부족'],
+    cust: ['건강원·흑염소 전문식당', '보양식을 찾는 40~60대', '출산·회복기 건강식을 찾는 가정', '명절 건강 선물 구매 고객'],
+    val: ['방목으로 키운 국산 흑염소, 이력 공개', '농장 직접 가공한 진액·탕', '무항생제 사육', '먹이주기 체험 등 가족 체험'],
+    chan: ['건강원·전문식당 직납', '온라인 직거래(진액 선물세트)', '농장 직영 식당·판매장', '로컬푸드직매장'],
+    act: ['번식(교배·분만) → 육성 → 출하(10~12개월령)', '방목·조사료 급여, 체중 관리', '구제역 예방접종·구충', '진액 가공(위탁)·포장 판매'],
+    res: ['축사 2,640㎡, 흑염소 200두', '목초지 13,200㎡·방목장', '가공 위탁처·진액 포장설비', '경영주 10년 사육 경력'],
+    part: ['축협·흑염소협회: 정보·출하', '가공 위탁업체(진액·탕 OEM)', '수의사: 방역·진료', '건강원·식당: 고정 판로', '지자체: 시설·가공 지원'],
+    cost: ['사료비(조사료·배합사료)', '종축 구입·방역·약품비', '고정비: 축사 감가상각비, 인건비, 대출이자', '도축·가공 위탁비, 포장·택배비'],
+    note: '번식률 향상과 진액 등 가공품 직판 비중 확대가 핵심',
+    rev: ['건강원·식당 생체 납품 45%', '진액·가공품 판매 35%', '온라인 선물세트 10%', '체험·식당 7%', '퇴비 3%'] },
+
+  { k: '오리', e: '🦆', al: ['오리', '육용오리', '유황오리', '훈제오리'], farm: '들녘오리농장', reg: '나주',
+    prim: [['육용오리 1만 수(축사, 연 6회전)', 3300], ['유황오리 2천 수(축사)', 990], ['왕겨 퇴비화 시설', 330]],
+    etc: '축산(육용오리 사육)', cat: '생산중심형', sales: 400000,
+    proc: ['훈제오리', '오리 백숙 밀키트', '오리 주물럭'],
+    exp: ['오리 요리 식당', '오리농법 논 견학', '농장 견학·축산 교육'],
+    tasks: ['겨울철 철새로 인한 AI 위험이 커서 휴지기 운영과 차단방역 시설 지원사업을 알고 싶습니다.',
+            '계열사 출하에만 의존하고 있어 훈제오리 등 가공품 직판 방안이 필요합니다.',
+            '축사 악취와 깔짚 처리 문제를 줄이는 시설 개선 방법이 필요합니다.'],
+    S: ['오리 사육 15년 경력, 계열 출하로 안정 판로', '왕겨 깔짚 퇴비화로 자원순환', '유황오리 등 특화 사육'],
+    W: ['겨울철 AI 휴지기로 연간 사육 회전 감소', '악취·깔짚 처리 부담', '가공·직판 경험 부족'],
+    O: ['훈제오리·간편식 수요 증가', '오리고기 건강 이미지(불포화지방산)', '스마트 축사·방역시설 지원'],
+    T: ['철새 도래기 고병원성 AI', '수입 오리고기·가격 변동', '사료비·인건비 상승'],
+    cust: ['오리 계열사·도계장', '오리 전문식당', '훈제오리 등 간편식 구매 가정', '급식·식자재 업체'],
+    val: ['무항생제·HACCP 인증 국산 오리', '훈제·주물럭 등 간편 조리 제품', '깨끗한 축사 관리', '유황오리 등 특화 상품'],
+    chan: ['계열사 출하', '오리 전문식당 직납', '온라인 가공품 판매', '로컬푸드직매장'],
+    act: ['입추 → 육성(약 42~45일) → 출하·축사 소독', '깔짚·온습도·환기 관리', 'AI 차단방역(휴지기 대응)', '가공 위탁·판매'],
+    res: ['오리 축사 4,290㎡, 1.2만 수 규모', '자동급이·급수·환기 설비', '왕겨 퇴비사', '경영주 15년 경력, HACCP 인증'],
+    part: ['오리 계열사: 새끼오리·사료·출하', '수의사·방역기관', '경종농가: 퇴비 공급', '가공 위탁업체: 훈제·양념육', '한국오리협회·지자체'],
+    cost: ['사료비·새끼오리 입추비', '깔짚(왕겨)·연료·전기료', '고정비: 축사 감가상각비, 인건비, 대출이자', '방역·분뇨 처리비'],
+    note: 'AI 휴지기 대응과 가공품 직판이 수익 안정의 핵심',
+    rev: ['계열 출하 70%', '식당 직납 10%', '훈제·가공품 판매 12%', '퇴비 판매 5%', '기타 3%'] },
+
+  { k: '양봉', e: '🐝', al: ['양봉', '꿀벌', '꿀', '벌꿀', '토종벌', '토봉'], farm: '꽃길양봉원', reg: '진안',
+    prim: [['서양종 꿀벌 200군', 990], ['토종벌 50군', 330], ['밀원수(아카시아·헛개) 식재', 6600]],
+    etc: '양봉(꿀벌)', cat: '가공중심형', sales: 150000,
+    proc: ['아카시아·야생화 꿀', '프로폴리스', '벌꿀 스틱·화분'],
+    exp: ['꿀 뜨기 체험', '밀랍초 만들기 체험', '양봉 생태교육'],
+    tasks: ['꿀벌 실종·응애 피해가 반복되어 봉군 관리와 친환경 응애 방제 기술이 필요합니다.',
+            '밀원수 부족으로 채밀량이 줄어 밀원수 조성 지원사업과 이동 양봉 계획을 알고 싶습니다.',
+            '꿀 소분·스틱 가공 판매를 위한 식품 표시·소분업 인허가와 온라인 판매 방법이 필요합니다.'],
+    S: ['양봉 15년 경력, 아카시아·밤꿀 채밀 기술', '토종벌 병행으로 고가 토종꿀 생산', '한국양봉협회 품질검사 통과 꿀'],
+    W: ['기상과 밀원 상태에 따라 채밀량 변동이 큼', '응애·말벌 피해 관리 부담', '브랜드·온라인 판매 경험 부족'],
+    O: ['천연 꿀·프로폴리스 등 건강식품 수요', '밀원수 조성·양봉산업 지원 확대', '양봉 체험·생태교육 수요'],
+    T: ['꿀벌 집단 폐사(월동 실패) 반복', '수입 꿀·사양꿀과 가격 경쟁', '기후변화로 아카시아 개화 불안정'],
+    cust: ['천연 꿀을 찾는 40~60대 건강 지향 소비자', '명절·기념일 선물 구매 개인·기업', '카페·베이커리·전통식품 업체(B2B)', '양봉농협 수매'],
+    val: ['숙성 천연꿀, 양봉협회 품질검사 결과 공개', '아카시아·밤꿀·토종꿀 등 밀원별 상품', '프로폴리스·화분 기능성 제품', '꿀 뜨기·밀랍초 체험'],
+    chan: ['양봉농협 수매·계통출하', '온라인 직거래: 스마트스토어·자사몰', '로컬푸드직매장·특산품 매장', '카페·베이커리 직납'],
+    act: ['월동·봄 육성 → 분봉 관리 → 이동 양봉 → 채밀(5~6월)', '응애·말벌 방제, 사양 관리', '숙성·여과·병입·품질검사', '가공품 상품화·체험 운영'],
+    res: ['벌통 250군(서양종 200·토종 50)', '채밀기·숙성 탱크·이동 차량', '밀원수 식재지 6,600㎡', '경영주 15년 양봉 경력'],
+    part: ['한국양봉협회·양봉농협: 품질검사·수매', '농업기술센터: 병해충·사양 기술', '산림청·지자체: 밀원수 식재 지원', '병·포장재 업체', '카페·특산품 매장: 고정 판로'],
+    cost: ['설탕(사양)·약제·벌통 자재', '이동 양봉 유류비·밀원지 임차료', '고정비: 장비·차량 감가상각비', '포장재·택배비·검사비'],
+    note: '봉군 관리(월동·응애)와 재해보험 가입이 핵심',
+    rev: ['벌꿀 온라인 직거래 40%', '양봉농협 수매 25%', '선물세트 15%', '프로폴리스·화분 15%', '체험 5%'] },
+
+  { k: '사슴', e: '🦌', al: ['사슴', '꽃사슴', '엘크', '녹용', '양록'], farm: '녹용사슴목장', reg: '홍천',
+    prim: [['꽃사슴 50두(사육장)', 3300], ['엘크 20두(사육장)', 1650], ['조사료(목초지)', 9900]],
+    etc: '축산(사슴·녹용 생산)', cat: '가공중심형', sales: 300000,
+    proc: ['녹용 진액', '녹용 절편', '사슴 육포'],
+    exp: ['아기 사슴 먹이주기 체험', '목장 산책', '목장 카페'],
+    tasks: ['녹용 가공품을 직접 만들기 위한 식품제조업 허가와 위생 기준을 알고 싶습니다.',
+            '뉴질랜드산 수입 녹용과 차별화하기 위해 국산 녹용 인증과 브랜드가 필요합니다.',
+            '사슴 체험목장을 운영하려고 하는데 안전관리와 관련 인허가를 알고 싶습니다.'],
+    S: ['녹용 절각·건조 기술 보유', '국산 생녹용 단골 고객 확보', '목초지 보유로 조사료 자급'],
+    W: ['사육 규모가 작고 출하 주기가 1년 1회', '가공 시설 미비', '젊은 소비자 대상 마케팅 부족'],
+    O: ['면역·건강식품 수요 증가', '체험목장·관광 연계', '녹용 기능성 제품 개발 지원'],
+    T: ['뉴질랜드·러시아산 수입 녹용 가격 경쟁', '결핵 등 질병 관리', '사료비 상승'],
+    cust: ['한의원·건강원', '건강식품을 찾는 50~60대', '명절 선물 구매 고객', '체험목장 방문 가족'],
+    val: ['국산 생녹용, 절각 시기·이력 공개', '농장 직접 가공 진액·절편', '체험목장 운영', '선물세트 구성'],
+    chan: ['한의원·건강원 직납', '온라인 직거래', '농장 직판장·카페', '지역 특산품 매장'],
+    act: ['번식·육성 → 녹용 절각(5~7월)', '건조·가공(위탁)·포장', '사양·방역 관리', '체험·카페 운영'],
+    res: ['사육장 4,950㎡, 사슴 70두', '녹용 건조실', '목초지 9,900㎡', '경영주 20년 사육 경력'],
+    part: ['한국양록협회', '가공 위탁업체', '수의사·방역기관', '한의원·건강원', '지자체: 관광·가공 지원'],
+    cost: ['사료비(조사료·배합사료)', '방역·약품비', '고정비: 시설 감가상각비, 인건비', '가공 위탁·포장·택배비'],
+    note: '녹용 품질 관리와 직판 가공품 비중 확대가 핵심',
+    rev: ['녹용 직판(한의원·건강원) 45%', '진액·절편 가공품 30%', '온라인 선물세트 10%', '체험·카페 10%', '기타 5%'] },
+
+  { k: '말', e: '🐎', al: ['말', '제주마', '경주마', '승마', '말산업', '한라마'], farm: '오름말목장', reg: '서귀포',
+    prim: [['번식 암말 20두(마사)', 1650], ['육성마 15두(마사·방목)', 990], ['초지(방목·조사료)', 33000]],
+    etc: '축산(말 번식·승용마 육성)', cat: '농촌관광중심형', sales: 350000,
+    proc: ['말뼈 진액(위탁 가공)', '마유 화장품 원료(위탁 생산)', '말 퇴비'],
+    exp: ['승마 체험(농어촌형 승마시설)', '말 먹이주기·교감 체험', '말 목장 투어·포토존'],
+    tasks: ['승용마 수요 확대에 맞춰 순치·조련 인력과 기술을 갖추고 싶습니다.',
+            '농어촌형 승마시설 등록과 체험 운영 시 안전관리·보험 기준을 알고 싶습니다.',
+            '말 부산물(마유·말뼈) 가공품 개발과 판로 확보 방법이 필요합니다.'],
+    S: ['넓은 초지 보유로 방목 사육', '번식·육성 경험', '관광지 인근 입지'],
+    W: ['조련 인력 부족', '시설 투자비 부담', '수익원 다변화 미흡'],
+    O: ['승마·말산업 육성 지원사업', '관광객 승마체험 수요', '말 부산물 기능성 제품'],
+    T: ['경마 수요 변화와 가격 불안', '말 질병·사고 위험', '사료비·초지 관리비 상승'],
+    cust: ['승마장·승마클럽(승용마 구매)', '관광객·가족 체험객', '학생 승마 체험(교육청)', '말 부산물 가공업체'],
+    val: ['방목으로 키운 건강한 승용마', '안전한 농어촌형 승마 체험', '말 교감 체험', '말 부산물 가공품'],
+    chan: ['승마장·말 경매 시장', '체험 예약 플랫폼', '관광지·여행사 연계', '온라인 가공품'],
+    act: ['번식 → 육성 → 순치·조련 → 판매', '승마 체험·안전 교육', '초지·마사 관리', '방역·장제(편자) 관리'],
+    res: ['마사 2,640㎡, 말 35두', '초지 33,000㎡·원형 마장', '조련사·체험 지도사', '경영주 15년 말 사육 경력'],
+    part: ['한국마사회·말산업 지원기관', '수의사·장제사', '여행사·관광업체', '교육청(학생 승마)', '지자체'],
+    cost: ['사료·조사료비', '조련·인건비', '고정비: 시설 감가상각비, 보험료', '장제·진료비'],
+    note: '승용마 조련과 체험 운영 안전관리가 핵심',
+    rev: ['승용마 판매 40%', '승마 체험 35%', '학생 승마 10%', '가공품 10%', '퇴비 5%'] },
+
+  { k: '메추리', e: '🐦', al: ['메추리', '메추라기', '메추리알'], farm: '알찬메추리농장', reg: '여주',
+    prim: [['산란 메추리 5만 수(계사)', 1650], ['육성 메추리 1만 수', 660], ['분뇨 퇴비화 시설', 330]],
+    etc: '축산(메추리 채란)', cat: '가공중심형', sales: 400000,
+    proc: ['깐 메추리알(장조림용)', '메추리알 장조림', '훈제 메추리알'],
+    exp: ['농장 견학', '메추리알 요리 체험', '어린이 생태 교육'],
+    tasks: ['깐 메추리알 가공을 위한 식품제조 시설과 HACCP 인증 방법을 알고 싶습니다.',
+            '여름철 산란율 저하를 줄이는 환경제어 장비 도입 지원이 필요합니다.',
+            '급식·반찬업체 등 안정적 납품처를 확보하고 싶습니다.'],
+    S: ['소규모 시설로 대량 채란 가능', '깐 메추리알 가공 경험', '반찬업체 고정 납품처'],
+    W: ['소비 시장이 작고 가격 협상력 약함', '가공 인력 부담', '브랜드 부족'],
+    O: ['간편 반찬·도시락 수요 증가', '급식·식자재 시장', '가공시설 지원사업'],
+    T: ['AI 등 조류 질병', '가격 변동', '사료비 상승'],
+    cust: ['반찬·도시락 제조업체', '학교·단체급식', '식자재 유통업체', '가정(장조림용)'],
+    val: ['당일 채란 신선 메추리알', 'HACCP 깐 메추리알', '장조림 등 간편 가공품', '생산이력 공개'],
+    chan: ['반찬업체 직납', '급식·식자재 업체', '온라인 가공품', '로컬푸드직매장'],
+    act: ['입추 → 육성 → 산란(약 6주령~)', '채란·선별·세척', '삶기·껍질 탈각 가공', 'AI 방역'],
+    res: ['계사 2,310㎡, 메추리 6만 수', '탈각기·가공실', '퇴비사', '경영주 10년 경력'],
+    part: ['부화장·사료회사', '반찬·식자재 업체', '방역기관', '가공 설비업체', '지자체'],
+    cost: ['사료비', '가공 인건비', '고정비: 시설 감가상각비, 전기료', '포장·운송비'],
+    note: '산란율 유지와 가공품 비중 확대가 핵심',
+    rev: ['반찬업체 납품 45%', '급식·식자재 25%', '가공품 온라인 15%', '로컬푸드 10%', '퇴비 5%'] }
+];
+
+/* 축종명 → 데이터 찾기 (없으면 null) */
+function liveNorm(s) { return String(s || '').replace(/[\s()\[\]·.,\-]/g, ''); }
+function findLive(raw) {
+  var n = liveNorm(raw); if (!n) return null;
+  var best = null, bestLen = 0;
+  for (var i = 0; i < LIVE_DB.length; i++) {
+    var al = LIVE_DB[i].al;
+    for (var j = 0; j < al.length; j++) {
+      if (n === al[j]) return LIVE_DB[i];
+      if (al[j].length >= 2 && n.indexOf(al[j]) >= 0 && al[j].length > bestLen) { best = LIVE_DB[i]; bestLen = al[j].length; }
+    }
+  }
+  return best;
+}
+/* 목록에 없는 축종: 공통 축산 예시 ({p} = 축종명) */
+function genericLive(raw) {
+  var p = String(raw).replace(/[<>"'&\\\/]/g, '').replace(/\s+/g, ' ').trim().slice(0, 15);
+  return { k: p, e: '🐾', al: [p], farm: p + '목장', reg: '',
+    prim: [[p + ' 사육(축사)', 1650], [p + ' 번식·육성(축사)', 990], ['조사료포·퇴비사', 6600]],
+    etc: '축산(' + p + ')', cat: '생산중심형', sales: 300000,
+    proc: [p + ' 정육 소포장', p + ' 가공식품(간편식·진액 등)', '유기질 퇴비'],
+    exp: [p + ' 먹이주기 체험', '목장 견학·축산 교육', '농장 직영 판매장·식당'],
+    tasks: ['사료값 상승으로 경영비 부담이 커서 자가 조사료 확대와 ' + p + ' 사양관리 개선 방안이 필요합니다.',
+            '축사 악취·분뇨 처리 민원 해결을 위한 악취 저감 시설과 깨끗한 축산농장 지정 방법을 알고 싶습니다.',
+            p + ' 가공·직판으로 부가가치를 높이기 위한 축산물 가공업 인허가와 HACCP 인증 방법이 필요합니다.'],
+    S: [p + ' 사육 경험과 기본 사양관리 기술 보유', '축사·조사료포 등 사육 기반 확보', '지역 고정 거래처와 단골 고객 확보'],
+    W: ['사료비 비중이 커 가격 하락기 수익 악화', '분뇨 처리·악취 관리 부담', '가공·직판·온라인 마케팅 경험 부족'],
+    O: ['국산·무항생제 축산물 등 안전 먹거리 수요 증가', '스마트 축사·축산 환경개선 지원사업 확대', p + ' 가공품·체험목장 등 6차산업화 기회'],
+    T: ['가축전염병 발생 위험', '수입 축산물 증가와 가격 경쟁', '사료 원료 국제가격·인건비 상승'],
+    cust: ['축협·도매시장·유통업체(대량 출하)', '정육점·전문식당·급식업체', '온라인 직거래 소비자(30~50대 가정)', '명절 선물을 찾는 개인·기업'],
+    val: ['국산 ' + p + ', 생산이력 공개', '무항생제·HACCP 인증', '체계적 사양관리로 균일한 품질', '소포장·가공품으로 편리한 구매'],
+    chan: ['축협·유통업체 출하', '정육점·식당 직납', '온라인 직거래: 스마트스토어·자사몰', '농장 직판장·로컬푸드직매장'],
+    act: ['입식·번식 → 육성·비육(사양관리) → 출하', '사료 급여·체중·건강 관리', '방역·소독·예방접종', '분뇨 퇴비화, 가공(위탁)·판매'],
+    res: ['축사 2,640㎡, ' + p + ' 사육 규모 기재', '자동급이·급수·환기·CCTV 장비', '조사료포·퇴비사', '경영주 사육 경력, 인증 현황'],
+    part: ['축협·관련 협회: 출하·정보', '수의사·방역기관: 질병 관리', '경종농가: 조사료·퇴비 교환', '도축·가공 위탁업체', '지자체: 시설·지원사업'],
+    cost: ['사료비(배합사료·조사료)', '가축 입식·방역·약품비', '고정비: 축사 감가상각비, 전기료, 인건비, 대출이자', '분뇨 처리·도축·가공·유통비'],
+    note: '사료비 절감과 생산성(증체·번식률) 관리가 핵심',
+    rev: ['축협·유통 출하 60%', '정육점·식당 직납 15%', '온라인 직거래 10%', '가공품 10%', '퇴비·기타 5%'], _generic: true };
+}
+function getLive(raw) { return findLive(raw) || genericLive(raw); }
+/* BM 9블록 만들기 */
+function liveBlocks(L) {
+  var li = function (h, a) { return '■ ' + h + '\n- ' + a.join('\n- '); };
+  return {
+    b1: li('핵심 고객', L.cust),
+    b4: li('차별화 가치', L.val),
+    b2: li('고객과 만나는 방법', ['카카오톡 채널·밴드로 단골 회원 관리(출하·할인 소식)', '명절 선물 사전예약·기업 단체 견적',
+      L.k + ' 사육 환경·사양관리 영상을 SNS로 공개(신뢰 확보)', '거래처(식당·납품처) 정기 방문·품질 피드백', '구매후기 이벤트·재구매 적립, 체험객 재방문 쿠폰']),
+    b3: li('유통채널', L.chan),
+    b5: li('핵심활동', L.act),
+    b6: li('핵심자원', L.res),
+    b7: li('핵심파트너', L.part),
+    b8: li('비용구조', L.cost) + '\n※ ' + L.note,
+    b9: li('수익원(매출 비중)', L.rev)
+  };
+}
+var LIVE_CHIPS = ['한우', '젖소', '돼지', '산란계', '육계', '토종닭', '흑염소', '오리', '양봉', '사슴', '말', '메추리'];
+
+function liveChipMark(k) {
+  document.querySelectorAll('.live-chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-k') === k); });
+}
+function liveMsgSet(t, cls) { var m = document.getElementById('liveMsg'); m.textContent = t; m.className = 'live-msg' + (cls ? ' ' + cls : ''); }
+(function () {
+  var box = document.getElementById('liveChips'), dl = document.getElementById('liveList');
+  LIVE_CHIPS.forEach(function (k) {
+    var L = findLive(k), b = document.createElement('button');
+    b.type = 'button'; b.className = 'live-chip'; b.setAttribute('data-k', L.k);
+    b.textContent = L.e + ' ' + L.k;
+    b.addEventListener('click', function () { document.getElementById('liveInput').value = L.k; liveApply(); });
+    box.appendChild(b);
+  });
+  LIVE_DB.forEach(function (L) { L.al.forEach(function (a) { var o = document.createElement('option'); o.value = a; dl.appendChild(o); }); });
+  document.getElementById('liveInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); liveApply(); } });
+  document.getElementById('liveInput').addEventListener('input', function () { this.classList.remove('invalid'); });
+  document.getElementById('btnLiveGo').addEventListener('click', function () { liveApply(); });
+})();
+function liveReadInput() {
+  var inp = document.getElementById('liveInput'), v = inp.value.replace(/[<>"'&\\\/]/g, '').trim();
+  if (!v) { inp.classList.add('invalid'); inp.focus(); liveMsgSet('축종을 입력하거나 위 축종 버튼을 눌러 주세요.', 'fail'); return null; }
+  return v;
+}
+
+function liveApply() {
+  var v = liveReadInput(); if (!v) return;
+  var L = getLive(v);
+  var crop = { n: L._generic ? v : L.k, e: L.e, farm: L.farm, S: L.S, W: L.W, O: L.O, T: L.T };
+  liveChipMark(L._generic ? '' : L.k);
+  liveMsgSet(L._generic ? '✔ "' + v + '"은(는) 목록에 없는 축종이라 축산 공통 예시로 만들었습니다. 내 농장 실정에 맞게 고쳐 주세요.'
+                        : '✔ ' + L.e + ' ' + L.k + ' 축종 SWOT 예시입니다.', 'ok');
+  askCrop(crop);
+}
+$('btnLive').addEventListener('click', function () {
+  var p = $('livePanel'), show = p.hidden;
+  p.hidden = !show; this.classList.toggle('open', show); this.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if (show) setTimeout(function () { $('liveInput').focus({ preventScroll: true }); }, 50);
+});
+$('btnResetYes').addEventListener('click', function () { $('liveInput').value = ''; liveChipMark(''); liveMsgSet('축종 버튼을 누르거나, 목록에 없는 축종은 직접 입력한 뒤 [예시]를 누르세요.'); });
+
+/* ---------- 시작 ---------- */
+loadDraft();
+document.querySelectorAll('textarea').forEach(autoGrow);
+</script>
+</body>
+</html>
