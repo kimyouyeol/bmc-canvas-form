@@ -12,3 +12,4 @@
 - 농장 SWOT 분석: https://kimyouyeol.github.io/bmc-canvas-form/swot-form.html
 - 농업인을 위한 비즈니스모델 캔버스(BM): https://kimyouyeol.github.io/bmc-canvas-form/bm-form.html
 - 농업인을 위한 비즈니스모델 캔버스(BM, 농장주소 추가): https://kimyouyeol.github.io/bmc-canvas-form/bm-form-v2.html
+- 농장 SWOT 분석(기타 품목·첨부파일 자동작성): https://kimyouyeol.github.io/bmc-canvas-form/swot-form-v2.html
