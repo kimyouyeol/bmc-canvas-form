@@ -8,5 +8,6 @@
 ## 교육생용 입력폼 (🐄 축산 축종별 예시 포함)
 
 - 농장현황: https://kimyouyeol.github.io/bmc-canvas-form/farm-status.html
+- 농장현황(첨부파일 자동작성): https://kimyouyeol.github.io/bmc-canvas-form/farm-status-v2.html
 - 농장 SWOT 분석: https://kimyouyeol.github.io/bmc-canvas-form/swot-form.html
 - 농업인을 위한 비즈니스모델 캔버스(BM): https://kimyouyeol.github.io/bmc-canvas-form/bm-form.html
